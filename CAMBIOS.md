@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.11.0
+
+- Memoria de Escritorio en el ícono de la bandeja: al pasar el ratón dice cuánta usa en total (la app y los navegadores de sus widgets, que son casi todo) y cuántos widgets hay abiertos. Se actualiza cada 10 segundos.
+- Si pasa de 1,5 GB avisa una vez. Si llega a 2 GB, se cierra y se vuelve a abrir sola para liberarla, en el mismo escritorio. Si vuelve a llegar al límite en los 10 minutos siguientes, se cierra del todo y explica por qué.
+
 ## 0.10.0
 
 - Tema y acento por escritorio: en Configuración → Escritorios, cada escritorio puede tener su propio tema (oscuro, claro o como Windows) y su color de acento. Sin ellos usa los generales. En Configuración → General hay además un color de acento general. Al cambiar de escritorio, los widgets que siguen en pantalla cambian de color en el momento.

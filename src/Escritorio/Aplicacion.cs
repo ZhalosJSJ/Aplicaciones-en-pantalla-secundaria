@@ -24,6 +24,7 @@ internal sealed class Aplicacion : ApplicationContext
     readonly Actualizaciones actualizaciones;
     readonly Fondos fondos;
     readonly ClicsEnEscritorio tripleClic;
+    readonly MedidorMemoria memoria;
     Action? accionDelGlobo;
     // Triple clic en el escritorio: los widgets siguen vivos, solo escondidos (no se guarda: al reiniciar se ven).
     bool widgetsOcultos;
@@ -51,7 +52,10 @@ internal sealed class Aplicacion : ApplicationContext
     /// <summary>Un solo entorno de WebView2 para todos los widgets: comparten procesos y perfil.</summary>
     public Task<CoreWebView2Environment> EntornoWeb { get; }
 
-    public Aplicacion(string? escritorioPedido = null, string? versionAnterior = null)
+    /// <summary>Si la app se cerró sola (por memoria), lo que hay que decirle al usuario después.</summary>
+    public static string? MotivoDeCierre { get; private set; }
+
+    public Aplicacion(string? escritorioPedido = null, string? versionAnterior = null, bool reiniciadaPorMemoria = false)
     {
         Rutas.Crear();
         Rutas.ExtraerIntegrados();
@@ -92,6 +96,8 @@ internal sealed class Aplicacion : ApplicationContext
         actualizaciones = new Actualizaciones(this);
         fondos = new Fondos(this);
         tripleClic = new ClicsEnEscritorio(this, AlternarOcultos);
+        memoria = new MedidorMemoria(this, reiniciadaPorMemoria);
+        memoria.Medido += _ => ActualizarTextoBandeja();
         if (escritorioPedido is not null)
         {
             Estado.Escritorio = IdEscritorio(escritorioPedido);
@@ -116,11 +122,14 @@ internal sealed class Aplicacion : ApplicationContext
         tripleClic.Activar(Config.OcultarConTripleClic);
         atenuador.Start();
         actualizaciones.Iniciar();
+        memoria.Iniciar();
         if (escritorioPedido is not null && EscritorioActual is not null)
             organizador.AlEntrarA(EscritorioActual);
         SystemEvents.DisplaySettingsChanged += PantallasCambiaron;
         Registro.Info($"Escritorio {Instalacion.Version} iniciado");
-        if (versionAnterior is not null)
+        if (reiniciadaPorMemoria)
+            Avisar($"Escritorio se reinició porque había llegado a {Memoria.Formatear(Memoria.Limite)} de memoria.");
+        else if (versionAnterior is not null)
             Avisar($"Escritorio se actualizó a la versión {Instalacion.Version} y quitó la anterior ({versionAnterior}).");
         else if (!Instalacion.ExisteAccesoEscritorio && !Estado.AccesoDirectoPreguntado)
             comandos.BeginInvoke(PreguntarAccesoDirecto);
@@ -944,6 +953,37 @@ internal sealed class Aplicacion : ApplicationContext
         bandeja.ShowBalloonTip(15000, "Escritorio", texto, ToolTipIcon.Info);
     }
 
+    // --- Memoria: el ícono de la bandeja la muestra; al pasar el límite, la app se reinicia ---
+
+    void ActualizarTextoBandeja()
+    {
+        int abiertos = widgets.Count(w => !w.IsDisposed && !w.Cerrando);
+        bandeja.Text = Memoria.TextoBandeja(memoria.Ultima, abiertos);
+    }
+
+    /// <summary>Se pasó del límite: se abre otra copia (que espera a que esta termine) y esta se cierra.</summary>
+    public void ReiniciarPorMemoria(long bytes)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--reemplazar --sin-actualizar --por-memoria") { UseShellExecute = false });
+        }
+        catch (Exception error)
+        {
+            Registro.Error("No se pudo volver a abrir Escritorio tras pasar el límite de memoria", error);
+            MotivoDeCierre = $"Escritorio se cerró porque llegó a {Memoria.Formatear(bytes)} de memoria y no pudo volver a abrirse solo. Ábralo de nuevo desde el menú Inicio.";
+        }
+        Salir();
+    }
+
+    /// <summary>Volvió a pasarse del límite poco después de reiniciarse: se cierra del todo y lo dice.</summary>
+    public void CerrarPorMemoria(long bytes)
+    {
+        MotivoDeCierre = $"Escritorio se cerró porque volvió a llegar a {Memoria.Formatear(bytes)} de memoria pocos minutos después de reiniciarse. "
+            + "Puede que un widget (por ejemplo, una página propia o el Gran Sabio) esté consumiendo demasiado. El detalle quedó en el registro.";
+        Salir();
+    }
+
     // --- Menú de la bandeja ---
 
     void ConstruirMenu()
@@ -1096,6 +1136,7 @@ internal sealed class Aplicacion : ApplicationContext
         reloj.Dispose();
         escalonado.Dispose();
         tripleClic.Dispose();
+        memoria.Dispose();
         if (atenuando)
             mezclador.Restaurar();
         comandos.QuitarAtajos();
