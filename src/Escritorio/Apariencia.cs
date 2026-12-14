@@ -16,6 +16,8 @@ public static class Apariencia
         ["rendimiento"] = ["barras", "anillos", "grafica", "compacto"],
         ["notas"] = ["simple", "adhesiva", "cuaderno"],
         ["carpeta"] = ["cuadricula", "lista", "dock"],
+        ["calendario"] = ["mes", "agenda"],
+        ["portapapeles"] = ["lista", "compacto"],
     };
 
     /// <summary>El diseño pedido si existe para ese widget; si no, el primero (o null si el widget no tiene diseños).</summary>

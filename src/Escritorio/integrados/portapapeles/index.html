@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Portapapeles</title>
+  <link rel="stylesheet" href="../comun/estilo.css">
+  <script src="../comun/puente.js"></script>
+  <style>
+    body { display: flex; flex-direction: column; padding: 10px 10px 8px; gap: 8px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
+    header .estado { font-size: 11px; color: var(--bien); transition: opacity .3s; }
+    header .estado.oculto { opacity: 0; }
+
+    .hojas { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
+    .hoja { flex: none; display: flex; align-items: center; gap: 4px; max-width: 140px; padding: 3px 6px 3px 10px; border-radius: 999px; background: var(--pista); color: var(--tenue); font-size: 12px; cursor: pointer; }
+    .hoja .nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hoja .cuenta { font-size: 10px; opacity: .75; }
+    .hoja.on { background: var(--acento); color: var(--sobre-acento); font-weight: 600; }
+    .hoja:not(.on) .x { display: none; }
+    .hoja .x { width: 16px; height: 16px; border-radius: 50%; line-height: 15px; text-align: center; opacity: 0; font-weight: 400; }
+    .hoja.on:hover .x { opacity: .8; }
+    .hoja .x:hover { opacity: 1; background: rgba(0,0,0,.2); }
+    .hoja input { width: 90px; font: inherit; color: inherit; background: transparent; border: 0; outline: 0; padding: 0; }
+    .mas { flex: none; width: 24px; height: 24px; border-radius: 50%; color: var(--tenue); font-size: 16px; display: grid; place-items: center; }
+    .mas:hover { background: var(--pista); color: var(--tinta); }
+
+    .buscar { font: inherit; color: var(--tinta); background: var(--panel); border: 1px solid var(--borde); border-radius: 6px; padding: 4px 8px; outline: 0; }
+    .buscar:focus { border-color: var(--acento); }
+
+    .lista { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; scrollbar-width: thin; scrollbar-color: var(--pista) transparent; }
+    .recorte { position: relative; padding: 6px 26px 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--panel) 70%, transparent); border: 1px solid transparent; cursor: pointer; }
+    .recorte:hover { border-color: var(--borde); background: var(--pista); }
+    .recorte:active { transform: scale(.99); }
+    .recorte .texto { white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: 12.5px; line-height: 1.35; }
+    .recorte .cuando { font-size: 10.5px; color: var(--tenue); margin-top: 2px; }
+    .recorte .x { position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; color: var(--tenue); visibility: hidden; }
+    .recorte:hover .x { visibility: visible; }
+    .recorte .x:hover { color: var(--alto); background: var(--fondo); }
+    .recorte.copiado { border-color: var(--bien); }
+
+    .pie { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--tenue); padding: 0 2px; }
+    .confirmar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--alto) 18%, var(--panel)); font-size: 12px; }
+    .confirmar[hidden] { display: none; }
+    .confirmar span { flex: 1; }
+
+    /* ——— Compacto: una línea por texto ——— */
+    [data-diseno="compacto"] .lista { gap: 1px; }
+    [data-diseno="compacto"] .recorte { padding: 3px 24px 3px 6px; background: transparent; border-radius: 6px; }
+    [data-diseno="compacto"] .recorte .texto { -webkit-line-clamp: 1; white-space: nowrap; display: block; text-overflow: ellipsis; }
+    [data-diseno="compacto"] .recorte .cuando { display: none; }
+    [data-diseno="compacto"] .recorte .x { top: 2px; }
+  </style>
+</head>
+<body>
+  <header><span class="encabezado" id="titulo">Portapapeles</span><span class="estado oculto" id="estado">Copiado</span></header>
+  <div class="hojas" id="hojas"></div>
+  <div class="confirmar" id="confirmar" hidden>
+    <span id="confirmar-texto"></span>
+    <button class="boton chico peligro" id="confirmar-si">Borrar</button>
+    <button class="boton chico" id="confirmar-no">No</button>
+  </div>
+  <input class="buscar" id="buscar" type="search" placeholder="Buscar en esta hoja…">
+  <div class="lista" id="lista"></div>
+  <div class="pie"><span id="resumen"></span><button class="boton chico" id="vaciar">Vaciar hoja</button></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let datos = { hojas: [], activa: null, maxPalabras: 2000, maxPorHoja: 50 };
+    let renombrando = null;
+    let alConfirmar = null;
+
+    const enviar = (accion, extra = {}) => Escritorio.enviar({ portapapeles: { accion, ...extra } });
+    const activa = () => datos.hojas.find(h => h.id === datos.activa) || datos.hojas[0];
+
+    function hace(fecha) {
+      const segundos = (Date.now() - new Date(fecha).getTime()) / 1000;
+      if (!isFinite(segundos)) return '';
+      if (segundos < 60) return 'ahora';
+      if (segundos < 3600) return `hace ${Math.floor(segundos / 60)} min`;
+      if (segundos < 86400) return `hace ${Math.floor(segundos / 3600)} h`;
+      return new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(fecha));
+    }
+
+    function confirmar(texto, accion) {
+      $('confirmar-texto').textContent = texto;
+      alConfirmar = accion;
+      $('confirmar').hidden = false;
+    }
+    $('confirmar-si').onclick = () => { $('confirmar').hidden = true; alConfirmar?.(); alConfirmar = null; };
+    $('confirmar-no').onclick = () => { $('confirmar').hidden = true; alConfirmar = null; };
+
+    function pintarHojas() {
+      const cont = $('hojas');
+      cont.replaceChildren();
+      for (const hoja of datos.hojas) {
+        const boton = document.createElement('div');
+        boton.className = 'hoja' + (hoja.id === datos.activa ? ' on' : '');
+        boton.title = 'Lo que copie va a la hoja marcada. Doble clic para cambiarle el nombre.';
+        if (renombrando === hoja.id) {
+          const entrada = Object.assign(document.createElement('input'), { value: hoja.nombre, maxLength: 40 });
+          let listo = false;
+          const terminar = aceptar => {
+            if (listo) return;
+            listo = true;
+            renombrando = null;
+            if (aceptar && entrada.value.trim() && entrada.value.trim() !== hoja.nombre) enviar('renombrar', { hoja: hoja.id, nombre: entrada.value.trim() });
+            else pintarHojas();
+          };
+          entrada.onkeydown = e => { if (e.key === 'Enter') terminar(true); if (e.key === 'Escape') terminar(false); };
+          entrada.onblur = () => terminar(true);
+          boton.append(entrada);
+          cont.append(boton);
+          setTimeout(() => { entrada.focus(); entrada.select(); });
+          continue;
+        }
+        boton.innerHTML = '<span class="nombre"></span><span class="cuenta"></span><span class="x" title="Borrar hoja">×</span>';
+        boton.children[0].textContent = hoja.nombre;
+        boton.children[1].textContent = hoja.elementos.length || '';
+        boton.onclick = e => {
+          if (e.target.classList.contains('x') && hoja.id === datos.activa) {
+            confirmar(`¿Borrar la hoja «${hoja.nombre}» y todo su historial?`, () => enviar('borrarHoja', { hoja: hoja.id }));
+            return;
+          }
+          if (hoja.id !== datos.activa) { datos.activa = hoja.id; pintar(); enviar('elegir', { hoja: hoja.id }); }
+        };
+        boton.ondblclick = () => { renombrando = hoja.id; pintarHojas(); };
+        cont.append(boton);
+      }
+      const mas = Object.assign(document.createElement('button'), { className: 'mas', textContent: '+', title: 'Nueva hoja' });
+      mas.onclick = () => enviar('nueva', { nombre: 'Hoja' });
+      cont.append(mas);
+      cont.querySelector('.hoja.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    }
+
+    function pintarLista() {
+      const hoja = activa();
+      const lista = $('lista');
+      lista.replaceChildren();
+      if (!hoja) return;
+      const filtro = $('buscar').value.trim().toLocaleLowerCase('es');
+      const elementos = hoja.elementos.filter(r => !filtro || r.texto.toLocaleLowerCase('es').includes(filtro));
+      for (const r of elementos) {
+        const fila = document.createElement('div');
+        fila.className = 'recorte';
+        fila.title = 'Clic para copiar';
+        fila.innerHTML = '<div class="texto"></div><div class="cuando"></div><button class="x" title="Quitar">×</button>';
+        fila.querySelector('.texto').textContent = r.texto.length > 600 ? r.texto.slice(0, 600) + '…' : r.texto;
+        fila.querySelector('.cuando').textContent = hace(r.fecha);
+        fila.onclick = e => {
+          if (e.target.classList.contains('x')) { enviar('borrar', { hoja: hoja.id, id: r.id }); return; }
+          enviar('copiar', { hoja: hoja.id, id: r.id });
+          fila.classList.add('copiado');
+          $('estado').classList.remove('oculto');
+          clearTimeout(pintarLista.t);
+          pintarLista.t = setTimeout(() => $('estado').classList.add('oculto'), 1200);
+        };
+        lista.append(fila);
+      }
+      if (!elementos.length)
+        lista.append(Object.assign(document.createElement('p'), { className: 'vacio', textContent: filtro ? 'Nada coincide.' : 'Copie un texto (Ctrl+C) y aparecerá aquí.' }));
+      $('resumen').textContent = `${hoja.elementos.length} de ${datos.maxPorHoja} · hasta ${datos.maxPalabras} palabras`;
+      $('vaciar').disabled = !hoja.elementos.length;
+    }
+    $('buscar').addEventListener('input', pintarLista);
+    $('vaciar').onclick = () => {
+      const hoja = activa();
+      if (hoja) confirmar(`¿Vaciar la hoja «${hoja.nombre}»?`, () => enviar('vaciar', { hoja: hoja.id }));
+    };
+
+    function pintar() { pintarHojas(); pintarLista(); }
+    setInterval(() => { if (!document.hidden) pintarLista(); }, 60000);  // «hace 3 min»
+
+    Escritorio.al('portapapeles', d => {
+      datos = { ...datos, ...d, hojas: Array.isArray(d.hojas) ? d.hojas.map(h => ({ ...h, elementos: h.elementos || [] })) : [] };
+      if (!renombrando) pintar();
+    });
+    $('titulo').textContent = Escritorio.opcion('titulo', '') || 'Portapapeles';
+    Escritorio.al('apariencia', d => { $('titulo').textContent = (d.titulo || '').trim() || 'Portapapeles'; });
+    Escritorio.diseno(['lista', 'compacto']);
+    pintar();
+    Escritorio.pedir('portapapeles');
+  </script>
+</body>
+</html>

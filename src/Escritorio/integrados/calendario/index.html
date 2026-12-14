@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Calendario</title>
+  <link rel="stylesheet" href="../comun/estilo.css">
+  <script src="../comun/puente.js"></script>
+  <style>
+    body { display: flex; flex-direction: column; padding: 10px 12px 8px; gap: 8px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pestanas { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--pista); }
+    .pestanas button { padding: 3px 10px; border-radius: 6px; font-size: 12px; color: var(--tenue); }
+    .pestanas button.on { background: var(--acento); color: var(--sobre-acento); font-weight: 600; }
+    .pestanas .cuenta { margin-left: 4px; font-size: 10px; opacity: .8; }
+    .icono-boton { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: var(--tenue); font-size: 16px; }
+    .icono-boton:hover { background: var(--pista); color: var(--tinta); }
+    .vista { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+    .vista[hidden] { display: none; }
+    .desplaza { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--pista) transparent; }
+
+    /* ——— Mes ——— */
+    .mes-cabeza { display: flex; align-items: center; gap: 4px; }
+    .mes-cabeza .nombre { flex: 1; font: 600 15px var(--fuente-titulo); }
+    .rejilla { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+    .rejilla .dia-semana { font-size: 10px; color: var(--tenue); text-transform: uppercase; padding-bottom: 2px; }
+    .dia { position: relative; aspect-ratio: 1 / .86; border-radius: 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; cursor: pointer; }
+    .dia:hover { background: var(--pista); }
+    .dia.fuera { color: var(--tenue); opacity: .45; }
+    .dia.hoy { color: var(--acento); font-weight: 700; }
+    .dia.elegido { background: var(--acento); color: var(--sobre-acento); font-weight: 600; opacity: 1; }
+    .puntos { display: flex; gap: 2px; height: 4px; margin-top: 2px; }
+    .puntos i { width: 4px; height: 4px; border-radius: 50%; background: var(--acento); }
+    .puntos i.pendiente { width: 6px; background: var(--medio); border-radius: 1px; }
+    .elegido .puntos i { background: var(--sobre-acento); }
+
+    /* ——— Lista del día y agenda ——— */
+    .titulo-dia { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--tenue); display: flex; justify-content: space-between; align-items: center; }
+    .item { display: flex; align-items: flex-start; gap: 8px; padding: 5px 6px; border-radius: 7px; }
+    .item:hover { background: var(--pista); }
+    .item .hora { flex: none; width: 40px; color: var(--acento); font-variant-numeric: tabular-nums; font-size: 12px; padding-top: 1px; }
+    .item .texto { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .item .marcas { flex: none; color: var(--tenue); font-size: 11px; }
+    .item.evento { cursor: pointer; border-left: 3px solid var(--acento); }
+    .grupo { margin-top: 8px; }
+    .grupo:first-child { margin-top: 0; }
+
+    /* ——— Tareas ——— */
+    .nueva { display: flex; gap: 6px; }
+    input[type=text], input[type=date], input[type=time], select, textarea {
+      font: inherit; color: var(--tinta); background: var(--panel); border: 1px solid var(--borde); border-radius: 6px; padding: 5px 8px; outline: 0; min-width: 0;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--acento); }
+    input[type=text] { flex: 1; }
+    .tarea { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 7px; }
+    .tarea:hover { background: var(--pista); }
+    .tarea input[type=checkbox] { accent-color: var(--acento); width: 15px; height: 15px; flex: none; margin: 0; cursor: pointer; }
+    .tarea .texto { flex: 1; min-width: 0; overflow-wrap: anywhere; user-select: text; cursor: text; }
+    .tarea.hecha .texto { text-decoration: line-through; color: var(--tenue); }
+    .tarea .fecha { font-size: 11px; color: var(--tenue); white-space: nowrap; }
+    .tarea .fecha.vencida { color: var(--alto); }
+    .tarea .quitar { visibility: hidden; color: var(--tenue); width: 18px; }
+    .tarea:hover .quitar { visibility: visible; }
+    .tarea .quitar:hover { color: var(--alto); }
+    .tarea .editor { flex: 1; }
+    details summary { cursor: pointer; color: var(--tenue); font-size: 12px; padding: 6px 2px; list-style: none; display: flex; justify-content: space-between; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* ——— Formulario del evento ——— */
+    .formulario { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 12px;
+      background: color-mix(in srgb, var(--fondo) 96%, transparent); backdrop-filter: blur(8px); overflow-y: auto; }
+    .formulario[hidden] { display: none; }
+    .formulario label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--tenue); }
+    .formulario .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .formulario textarea { resize: none; height: 54px; }
+    .formulario .botones { display: flex; gap: 6px; margin-top: auto; }
+    .formulario .botones .separa { flex: 1; }
+
+    /* ——— Agenda: la lista de los próximos días en lugar del mes ——— */
+    [data-diseno="agenda"] .solo-mes { display: none !important; }
+    body:not([data-diseno="agenda"]) .solo-agenda { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="encabezado" id="titulo">Calendario</span>
+    <div class="pestanas">
+      <button id="p-calendario" class="on">Calendario</button>
+      <button id="p-tareas">Tareas<span class="cuenta" id="pendientes"></span></button>
+    </div>
+  </header>
+
+  <section class="vista" id="v-calendario">
+    <div class="mes-cabeza solo-mes">
+      <button class="icono-boton" id="anterior" title="Mes anterior">‹</button>
+      <span class="nombre" id="mes"></span>
+      <button class="boton chico" id="hoy">Hoy</button>
+      <button class="icono-boton" id="siguiente" title="Mes siguiente">›</button>
+    </div>
+    <div class="rejilla solo-mes" id="rejilla"></div>
+    <div class="titulo-dia"><span id="titulo-dia"></span><button class="icono-boton" id="agregar" title="Nuevo evento">+</button></div>
+    <div class="desplaza" id="lista-dia"></div>
+  </section>
+
+  <section class="vista" id="v-tareas" hidden>
+    <div class="nueva">
+      <input type="text" id="nueva-tarea" placeholder="Nueva tarea… (Enter)" maxlength="200">
+      <input type="date" id="nueva-fecha" title="Para cuándo (opcional)">
+    </div>
+    <div class="desplaza" id="lista-tareas"></div>
+  </section>
+
+  <form class="formulario" id="formulario" hidden autocomplete="off">
+    <span class="encabezado" id="f-titulo">Nuevo evento</span>
+    <label>Título<input type="text" id="f-nombre" maxlength="200" required></label>
+    <div class="fila">
+      <label>Fecha<input type="date" id="f-fecha" required></label>
+      <label>Hora (vacía = todo el día)<input type="time" id="f-hora"></label>
+    </div>
+    <div class="fila">
+      <label>Repetir
+        <select id="f-repetir">
+          <option value="">No se repite</option>
+          <option value="diaria">Cada día</option>
+          <option value="semanal">Cada semana</option>
+          <option value="mensual">Cada mes</option>
+          <option value="anual">Cada año</option>
+        </select>
+      </label>
+      <label>Aviso en la bandeja
+        <select id="f-aviso">
+          <option value="">Sin aviso</option>
+          <option value="0">A la hora</option>
+          <option value="5">5 min antes</option>
+          <option value="10">10 min antes</option>
+          <option value="15">15 min antes</option>
+          <option value="30">30 min antes</option>
+          <option value="60">1 hora antes</option>
+          <option value="1440">1 día antes</option>
+        </select>
+      </label>
+    </div>
+    <label>Nota<textarea id="f-nota" maxlength="2000"></textarea></label>
+    <div class="botones">
+      <button type="button" class="boton peligro" id="f-borrar">Borrar</button>
+      <span class="separa"></span>
+      <button type="button" class="boton" id="f-cancelar">Cancelar</button>
+      <button type="submit" class="boton primario">Guardar</button>
+    </div>
+  </form>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let datos = { eventos: [], tareas: [] };
+    let mesVisto = primeroDelMes(new Date());
+    let elegido = iso(new Date());
+    let editando = null;  // id del evento abierto en el formulario
+
+    // ——— Fechas: siempre «aaaa-mm-dd» en hora local ———
+    function iso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function fecha(texto) { const [a, m, d] = texto.split('-').map(Number); return new Date(a, m - 1, d); }
+    function primeroDelMes(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+    function sumarDias(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+    const hoy = () => iso(new Date());
+    const nombreDia = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' });
+    const nombreCorto = new Intl.DateTimeFormat('es', { weekday: 'short', day: 'numeric', month: 'short' });
+    function describirDia(texto) {
+      if (texto === hoy()) return 'Hoy';
+      if (texto === iso(sumarDias(new Date(), 1))) return 'Mañana';
+      if (texto === iso(sumarDias(new Date(), -1))) return 'Ayer';
+      return nombreDia.format(fecha(texto));
+    }
+    function uid() { return Math.random().toString(36).slice(2, 12); }
+
+    // Igual que Calendario.Ocurre en la app: un mensual del 31 no aparece en meses cortos.
+    function ocurre(e, dia) {
+      if (!e.fecha || dia < e.fecha) return false;
+      const a = fecha(e.fecha), b = fecha(dia);
+      switch (e.repetir) {
+        case 'diaria': return true;
+        case 'semanal': return a.getDay() === b.getDay();
+        case 'mensual': return a.getDate() === b.getDate();
+        case 'anual': return a.getDate() === b.getDate() && a.getMonth() === b.getMonth();
+        default: return e.fecha === dia;
+      }
+    }
+    const eventosDe = dia => datos.eventos.filter(e => ocurre(e, dia)).sort((x, y) => (x.hora || '').localeCompare(y.hora || ''));
+    const tareasDe = dia => datos.tareas.filter(t => t.fecha === dia);
+
+    function guardar() {
+      Escritorio.enviar({ calendario: datos });
+      pintar();
+    }
+
+    // ——— Pestañas ———
+    function pestana(cual) {
+      $('p-calendario').classList.toggle('on', cual === 'calendario');
+      $('p-tareas').classList.toggle('on', cual === 'tareas');
+      $('v-calendario').hidden = cual !== 'calendario';
+      $('v-tareas').hidden = cual !== 'tareas';
+      localStorage.setItem('calendario.pestana', cual);
+    }
+    $('p-calendario').onclick = () => pestana('calendario');
+    $('p-tareas').onclick = () => pestana('tareas');
+
+    // ——— Mes ———
+    function pintarMes() {
+      const mes = new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' }).format(mesVisto);
+      $('mes').textContent = mes[0].toUpperCase() + mes.slice(1);
+      const rejilla = $('rejilla');
+      rejilla.replaceChildren(...['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'].map(d => Object.assign(document.createElement('span'), { className: 'dia-semana', textContent: d })));
+      const desplazamiento = (mesVisto.getDay() + 6) % 7;  // la semana empieza el lunes
+      let dia = sumarDias(mesVisto, -desplazamiento);
+      for (let i = 0; i < 42; i++, dia = sumarDias(dia, 1)) {
+        const texto = iso(dia);
+        const celda = document.createElement('div');
+        celda.className = 'dia' + (dia.getMonth() !== mesVisto.getMonth() ? ' fuera' : '') + (texto === hoy() ? ' hoy' : '') + (texto === elegido ? ' elegido' : '');
+        celda.innerHTML = `<span>${dia.getDate()}</span><span class="puntos"></span>`;
+        const puntos = celda.lastChild;
+        eventosDe(texto).slice(0, 3).forEach(() => puntos.append(document.createElement('i')));
+        if (tareasDe(texto).some(t => !t.hecha)) puntos.append(Object.assign(document.createElement('i'), { className: 'pendiente', title: 'Tareas para este día' }));
+        celda.onclick = () => { elegido = texto; if (dia.getMonth() !== mesVisto.getMonth()) mesVisto = primeroDelMes(fecha(texto)); pintar(); };
+        celda.ondblclick = () => abrirFormulario(null, texto);
+        rejilla.append(celda);
+      }
+      // Seis semanas solo si el mes las necesita.
+      if (desplazamiento + new Date(mesVisto.getFullYear(), mesVisto.getMonth() + 1, 0).getDate() <= 35)
+        [...rejilla.querySelectorAll('.dia')].slice(35).forEach(c => c.remove());
+    }
+    $('anterior').onclick = () => { mesVisto = new Date(mesVisto.getFullYear(), mesVisto.getMonth() - 1, 1); pintar(); };
+    $('siguiente').onclick = () => { mesVisto = new Date(mesVisto.getFullYear(), mesVisto.getMonth() + 1, 1); pintar(); };
+    $('hoy').onclick = () => { elegido = hoy(); mesVisto = primeroDelMes(new Date()); pintar(); };
+    $('rejilla').addEventListener('wheel', e => { e.preventDefault(); (e.deltaY > 0 ? $('siguiente') : $('anterior')).click(); }, { passive: false });
+
+    function filaEvento(e) {
+      const fila = document.createElement('div');
+      fila.className = 'item evento';
+      const marcas = (e.repetir ? '↻' : '') + (e.aviso != null ? ' 🔔' : '');
+      fila.innerHTML = `<span class="hora"></span><span class="texto"></span><span class="marcas"></span>`;
+      fila.children[0].textContent = e.hora || 'Día';
+      fila.children[1].textContent = e.titulo;
+      fila.children[2].textContent = marcas.trim();
+      if (e.nota) fila.title = e.nota;
+      fila.onclick = () => abrirFormulario(e);
+      return fila;
+    }
+
+    function pintarDia() {
+      const agenda = document.body.dataset.diseno === 'agenda';
+      $('titulo-dia').textContent = agenda ? 'Próximos 14 días' : describirDia(elegido);
+      const lista = $('lista-dia');
+      lista.replaceChildren();
+      const dias = agenda ? Array.from({ length: 14 }, (_, i) => iso(sumarDias(new Date(), i))) : [elegido];
+      for (const dia of dias) {
+        const eventos = eventosDe(dia), tareas = tareasDe(dia).filter(t => !agenda || !t.hecha);
+        if (agenda && eventos.length + tareas.length === 0) continue;
+        const grupo = document.createElement('div');
+        grupo.className = 'grupo';
+        if (agenda) grupo.append(Object.assign(document.createElement('div'), { className: 'titulo-dia', textContent: dia === hoy() ? 'Hoy' : dia === iso(sumarDias(new Date(), 1)) ? 'Mañana' : nombreCorto.format(fecha(dia)) }));
+        eventos.forEach(e => grupo.append(filaEvento(e)));
+        tareas.forEach(t => grupo.append(filaTarea(t)));
+        lista.append(grupo);
+      }
+      if (!lista.children.length)
+        lista.append(Object.assign(document.createElement('p'), { className: 'vacio', textContent: agenda ? 'Nada en los próximos días.' : 'Sin eventos. Doble clic en un día o «+» para agregar.' }));
+    }
+
+    // ——— Formulario de evento ———
+    function abrirFormulario(evento, dia) {
+      editando = evento?.id ?? null;
+      $('f-titulo').textContent = evento ? 'Editar evento' : 'Nuevo evento';
+      $('f-nombre').value = evento?.titulo ?? '';
+      $('f-fecha').value = evento?.fecha ?? dia ?? elegido;
+      $('f-hora').value = evento?.hora ?? '';
+      $('f-repetir').value = evento?.repetir ?? '';
+      $('f-aviso').value = evento?.aviso != null ? String(evento.aviso) : '';
+      $('f-nota').value = evento?.nota ?? '';
+      $('f-borrar').hidden = !evento;
+      $('formulario').hidden = false;
+      $('f-nombre').focus();
+    }
+    function cerrarFormulario() { $('formulario').hidden = true; editando = null; }
+    $('agregar').onclick = () => abrirFormulario(null, document.body.dataset.diseno === 'agenda' ? hoy() : elegido);
+    $('f-cancelar').onclick = cerrarFormulario;
+    $('formulario').addEventListener('keydown', e => { if (e.key === 'Escape') cerrarFormulario(); });
+    $('f-hora').addEventListener('input', () => { if (!$('f-hora').value) $('f-aviso').value = ''; });
+    $('f-borrar').onclick = () => {
+      datos.eventos = datos.eventos.filter(e => e.id !== editando);
+      cerrarFormulario();
+      guardar();
+    };
+    $('formulario').onsubmit = ev => {
+      ev.preventDefault();
+      const titulo = $('f-nombre').value.trim();
+      if (!titulo || !$('f-fecha').value) return;
+      const hora = $('f-hora').value || null;
+      const evento = {
+        id: editando ?? uid(),
+        titulo,
+        fecha: $('f-fecha').value,
+        hora,
+        repetir: $('f-repetir').value || null,
+        aviso: hora && $('f-aviso').value !== '' ? Number($('f-aviso').value) : null,
+        nota: $('f-nota').value.trim() || null,
+      };
+      const i = datos.eventos.findIndex(e => e.id === evento.id);
+      if (i >= 0) datos.eventos[i] = evento; else datos.eventos.push(evento);
+      elegido = evento.fecha;
+      mesVisto = primeroDelMes(fecha(evento.fecha));
+      cerrarFormulario();
+      guardar();
+    };
+
+    // ——— Tareas ———
+    function filaTarea(t) {
+      const fila = document.createElement('div');
+      fila.className = 'tarea' + (t.hecha ? ' hecha' : '');
+      const marca = Object.assign(document.createElement('input'), { type: 'checkbox', checked: t.hecha });
+      marca.onchange = () => { t.hecha = marca.checked; guardar(); };
+      const texto = Object.assign(document.createElement('span'), { className: 'texto', textContent: t.texto, title: 'Doble clic para editar' });
+      texto.ondblclick = () => editarTarea(fila, texto, t);
+      fila.append(marca, texto);
+      if (t.fecha) {
+        const vencida = !t.hecha && t.fecha < hoy();
+        fila.append(Object.assign(document.createElement('span'), { className: 'fecha' + (vencida ? ' vencida' : ''), textContent: describirDia(t.fecha) === 'Hoy' ? 'Hoy' : nombreCorto.format(fecha(t.fecha)) }));
+      }
+      const quitar = Object.assign(document.createElement('button'), { className: 'quitar', textContent: '×', title: 'Borrar tarea' });
+      quitar.onclick = () => { datos.tareas = datos.tareas.filter(x => x.id !== t.id); guardar(); };
+      fila.append(quitar);
+      return fila;
+    }
+    function editarTarea(fila, texto, t) {
+      const editor = Object.assign(document.createElement('input'), { type: 'text', className: 'editor', value: t.texto, maxLength: 200 });
+      texto.replaceWith(editor);
+      editor.focus();
+      editor.select();
+      let listo = false;
+      const terminar = aceptar => {
+        if (listo) return;
+        listo = true;
+        if (aceptar && editor.value.trim()) t.texto = editor.value.trim();
+        guardar();
+      };
+      editor.onkeydown = e => { if (e.key === 'Enter') terminar(true); if (e.key === 'Escape') terminar(false); };
+      editor.onblur = () => terminar(true);
+    }
+    function pintarTareas() {
+      const lista = $('lista-tareas');
+      // Pendientes: primero las que tienen fecha (la más cercana arriba), después en el orden en que se crearon.
+      const pendientes = datos.tareas.filter(t => !t.hecha).sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999'));
+      const hechas = datos.tareas.filter(t => t.hecha);
+      lista.replaceChildren(...pendientes.map(filaTarea));
+      if (!pendientes.length) lista.append(Object.assign(document.createElement('p'), { className: 'vacio', textContent: 'No hay tareas pendientes.' }));
+      if (hechas.length) {
+        const grupo = document.createElement('details');
+        grupo.open = localStorage.getItem('calendario.hechas') === 'si';
+        grupo.ontoggle = () => localStorage.setItem('calendario.hechas', grupo.open ? 'si' : 'no');
+        const resumen = document.createElement('summary');
+        resumen.innerHTML = `<span>Hechas (${hechas.length})</span>`;
+        const borrar = Object.assign(document.createElement('button'), { className: 'boton chico', textContent: 'Borrar hechas' });
+        borrar.onclick = e => { e.preventDefault(); datos.tareas = datos.tareas.filter(t => !t.hecha); guardar(); };
+        resumen.append(borrar);
+        grupo.append(resumen, ...hechas.map(filaTarea));
+        lista.append(grupo);
+      }
+      $('pendientes').textContent = pendientes.length ? String(pendientes.length) : '';
+    }
+    $('nueva-tarea').addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const texto = e.target.value.trim();
+      if (!texto) return;
+      datos.tareas.push({ id: uid(), texto, hecha: false, fecha: $('nueva-fecha').value || null });
+      e.target.value = '';
+      $('nueva-fecha').value = '';
+      guardar();
+    });
+
+    function pintar() {
+      if (document.body.dataset.diseno !== 'agenda') pintarMes();
+      pintarDia();
+      pintarTareas();
+    }
+
+    // A medianoche cambia «hoy».
+    let ultimoHoy = hoy();
+    setInterval(() => { if (hoy() !== ultimoHoy) { if (elegido === ultimoHoy) elegido = hoy(); ultimoHoy = hoy(); pintar(); } }, 30000);
+
+    Escritorio.al('calendario', d => {
+      datos = { eventos: Array.isArray(d.eventos) ? d.eventos : [], tareas: Array.isArray(d.tareas) ? d.tareas : [] };
+      if ($('formulario').hidden) pintar();
+    });
+    $('titulo').textContent = Escritorio.opcion('titulo', '') || 'Calendario';
+    Escritorio.al('apariencia', d => { $('titulo').textContent = (d.titulo || '').trim() || 'Calendario'; });
+    Escritorio.al('diseno', () => pintar());
+    Escritorio.diseno(['mes', 'agenda']);
+    pestana(localStorage.getItem('calendario.pestana') === 'tareas' ? 'tareas' : 'calendario');
+    pintar();
+    Escritorio.pedir('calendario');
+  </script>
+</body>
+</html>

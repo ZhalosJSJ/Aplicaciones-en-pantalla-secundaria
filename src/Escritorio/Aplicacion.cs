@@ -25,6 +25,8 @@ internal sealed class Aplicacion : ApplicationContext
     readonly Fondos fondos;
     readonly ClicsEnEscritorio tripleClic;
     readonly MedidorMemoria memoria;
+    readonly Agenda agenda;
+    readonly HistorialPortapapeles portapapeles;
     Action? accionDelGlobo;
     // Triple clic en el escritorio: los widgets siguen vivos, solo escondidos (no se guarda: al reiniciar se ven).
     bool widgetsOcultos;
@@ -71,7 +73,11 @@ internal sealed class Aplicacion : ApplicationContext
         comandos.Recibido += Ejecutar;
         comandos.Atajo += id => { if (accionesDeAtajo.TryGetValue(id, out var accion)) accion(); };
         atenuador.Tick += (_, _) => RevisarAtenuacion();
-        reloj.Tick += (_, _) => RevisarHorario();
+        reloj.Tick += (_, _) =>
+        {
+            RevisarHorario();
+            agenda!.RevisarAvisos();
+        };
 
         bandeja = new NotifyIcon { Icon = Icono, Text = "Escritorio", ContextMenuStrip = menu, Visible = true };
         bandeja.BalloonTipClicked += (_, _) =>
@@ -98,6 +104,9 @@ internal sealed class Aplicacion : ApplicationContext
         tripleClic = new ClicsEnEscritorio(this, AlternarOcultos);
         memoria = new MedidorMemoria(this, reiniciadaPorMemoria);
         memoria.Medido += _ => ActualizarTextoBandeja();
+        agenda = new Agenda(this);
+        portapapeles = new HistorialPortapapeles(this, comandos.EscucharPortapapeles);
+        comandos.PortapapelesCambio += portapapeles.AlCambiar;
         if (escritorioPedido is not null)
         {
             Estado.Escritorio = IdEscritorio(escritorioPedido);
@@ -387,6 +396,13 @@ internal sealed class Aplicacion : ApplicationContext
         ventana.Traer();
     }
 
+    /// <summary>Trae al frente el primer widget abierto de un widget incluido (por ejemplo, desde un aviso del calendario).</summary>
+    public void TraerIntegrado(string integrado)
+    {
+        if (WidgetsDe(integrado).FirstOrDefault(w => !w.IsDisposed && !w.Cerrando) is { } ventana)
+            TraerWidget(ventana.Id);
+    }
+
     // --- Ocultar los widgets: triple clic en el fondo del escritorio (o el atajo «ocultar») ---
 
     /// <summary>Lo que tarda la página en desvanecerse antes de esconder o cerrar la ventana.</summary>
@@ -426,6 +442,8 @@ internal sealed class Aplicacion : ApplicationContext
             case "reproductor": reproductor.Pedir(); break;
             case "rendimiento": rendimiento.Pedir(); break;
             case "carpeta": carpeta.Pedir(ventana); break;
+            case "calendario": agenda.Pedir(ventana); break;
+            case "portapapeles": portapapeles.Pedir(ventana); break;
         }
     }
 
@@ -537,6 +555,8 @@ internal sealed class Aplicacion : ApplicationContext
         _ = reproductor.Activar(atajosDeMusica || hay("reproductor"));
         rendimiento.Activar(hay("rendimiento"));
         carpeta.Activar(hay("carpeta"));
+        // El historial se guarda aunque el widget no esté en este escritorio ni a la vista.
+        portapapeles.Activar(Config.Widgets.Values.Any(w => w.Activo && w.Integrado == "portapapeles"));
     }
 
     void CerrarWidgets()
@@ -611,10 +631,16 @@ internal sealed class Aplicacion : ApplicationContext
                 case "carpeta": carpeta.Pedir(ventana); break;
                 case "ajustes": EnviarAjustes(ventana); break;
                 case "notas": EnviarNotas(ventana); break;
+                case "calendario": agenda.Pedir(ventana); break;
+                case "portapapeles": portapapeles.Pedir(ventana); break;
             }
         }
         if (mensaje.TryGetProperty("carpeta", out var orden) && orden.ValueKind == JsonValueKind.Object)
             carpeta.Accion(ventana, orden);
+        if (mensaje.TryGetProperty("calendario", out var calendario) && calendario.ValueKind == JsonValueKind.Object)
+            agenda.Guardar(ventana, calendario);
+        if (mensaje.TryGetProperty("portapapeles", out var recortes) && recortes.ValueKind == JsonValueKind.Object)
+            portapapeles.Accion(recortes);
         if (mensaje.TryGetProperty("notas", out var notas) && notas.ValueKind == JsonValueKind.Object && Texto(notas, "texto") is { } textoNotas)
             GuardarNotas(ventana, textoNotas);
         if (Texto(mensaje, "accion") is { } accion)
@@ -1137,6 +1163,7 @@ internal sealed class Aplicacion : ApplicationContext
         escalonado.Dispose();
         tripleClic.Dispose();
         memoria.Dispose();
+        portapapeles.Activar(false);
         if (atenuando)
             mezclador.Restaurar();
         comandos.QuitarAtajos();

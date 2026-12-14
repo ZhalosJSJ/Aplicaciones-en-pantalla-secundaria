@@ -15,6 +15,8 @@ internal static class Rutas
     public static readonly string WebView = Path.Combine(Datos, "webview");
     public static readonly string Integrados = Path.Combine(Datos, "integrados");
     public static readonly string WidgetsPropios = Path.Combine(Datos, "widgets");
+    public static readonly string Calendario = Path.Combine(Datos, "calendario.json");
+    public static readonly string Portapapeles = Path.Combine(Datos, "portapapeles.json");
 
     /// <summary>Direcciones virtuales con las que el navegador interno ve esas carpetas.</summary>
     public const string HostIntegrados = "app.escritorio";

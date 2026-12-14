@@ -1,5 +1,22 @@
 # Cambios
 
+## 0.12.0
+
+- Widget nuevo **Calendario y tareas** (en Widgets → Agregar widget incluido). Es propio de la app: no usa cuentas de Google ni de Microsoft, y todo se guarda en `calendario.json`.
+  - **Calendario:** un mes con puntos en los días que tienen algo (la rueda del ratón cambia de mes). Doble clic en un día o «+» para crear un evento. Cada evento tiene título, fecha, hora opcional, repetición (cada día, semana, mes o año) y nota.
+  - **Avisos:** un evento con hora puede avisar en la bandeja a la hora, unos minutos antes o un día antes. Avisa aunque el widget no esté en pantalla; al hacer clic en el aviso, el widget pasa al frente.
+  - **Tareas:** se agregan con Enter, con fecha opcional (si ya pasó, se ve en rojo). Las tareas con fecha aparecen también en ese día del calendario. Doble clic para editar una tarea; las hechas se agrupan aparte y se borran todas juntas.
+  - Diseños: «mes» y «agenda» (los próximos 14 días en lista).
+- Widget nuevo **Portapapeles**: guarda los textos que se copian (Ctrl+C) en hojas.
+  - Lo copiado va a la hoja marcada. Con «+» se crea otra hoja, y con doble clic se le cambia el nombre.
+  - Borrar una hoja descarta todo su historial.
+  - Clic en un texto lo vuelve a copiar. Hay buscador, botón para quitar un texto y «Vaciar hoja».
+  - Cada hoja guarda los últimos 50 textos. Un texto de más de 2000 palabras no se guarda.
+  - El historial queda en `portapapeles.json` y se mantiene al reiniciar.
+  - Lo que los gestores de contraseñas marcan como privado no se guarda.
+  - Mientras el widget esté activo en la configuración, guarda lo copiado aunque esté en otro escritorio o escondido.
+  - Diseños: «lista» y «compacto».
+
 ## 0.11.0
 
 - Memoria de Escritorio en el ícono de la bandeja: al pasar el ratón dice cuánta usa en total (la app y los navegadores de sus widgets, que son casi todo) y cuántos widgets hay abiertos. Se actualiza cada 10 segundos.

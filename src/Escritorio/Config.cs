@@ -56,7 +56,7 @@ public sealed class Config
     [JsonPropertyName("formato")]
     public int Formato { get; set; }
 
-    public const int FormatoActual = 6;
+    public const int FormatoActual = 7;
 
     public static readonly string[] AccionesDeAtajo = ["alternar", "siguiente", "anterior", "libre", "configuracion", "ocultar"];
 
@@ -127,6 +127,26 @@ public sealed class Config
                 Activo = false,
                 Ancho = 340,
                 Alto = 260,
+                Lado = "centro",
+            },
+            // Calendario y tareas propios de la app (calendario.json), con avisos en la bandeja.
+            ["calendario"] = new AjustesWidget
+            {
+                Titulo = "Calendario",
+                Integrado = "calendario",
+                Activo = false,
+                Ancho = 340,
+                Alto = 420,
+                Lado = "centro",
+            },
+            // Historial de lo copiado, en hojas (portapapeles.json).
+            ["portapapeles"] = new AjustesWidget
+            {
+                Titulo = "Portapapeles",
+                Integrado = "portapapeles",
+                Activo = false,
+                Ancho = 320,
+                Alto = 380,
                 Lado = "centro",
             },
         },
