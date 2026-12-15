@@ -16,6 +16,7 @@
   - Lo que los gestores de contraseñas marcan como privado no se guarda.
   - Mientras el widget esté activo en la configuración, guarda lo copiado aunque esté en otro escritorio o escondido.
   - Diseños: «lista» y «compacto».
+- Al instalar una versión nueva, si la copia anterior sigue bloqueada después de cerrarse, se aparta con otro nombre en lugar de fallar con «Cierre Escritorio desde la bandeja».
 
 ## 0.11.0
 
