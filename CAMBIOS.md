@@ -18,6 +18,7 @@
   - Diseños: «lista» y «compacto».
 - Portapapeles: lo que se copia desde una terminal (Windows Terminal, PowerShell, Git Bash…) no se guarda, porque muchas copian solas al seleccionar o con doble clic. Se puede activar en Configuración → Widgets → Portapapeles.
 - Diseños nuevos: el calendario suma «Semana» (siete días con una barra por evento) y «Hoy» (la fecha en grande, lo de hoy, las tareas vencidas y lo próximo). El portapapeles suma «Tarjetas» y «Código», y «Compacto» ahora se distingue más: numerado, una línea por texto y sin pie.
+- Rendimiento: fila nueva **TEMP** con la temperatura de la tarjeta de video, y al lado el punto más caliente y la memoria (en amarillo desde 80 °C, en rojo desde 90 °C). Las tarjetas **AMD** ahora se leen también (uso, VRAM y temperaturas, con la biblioteca de su controlador); antes solo las NVIDIA. La temperatura del procesador no se muestra: Windows solo la da a programas con un controlador instalado como administrador.
 - Al instalar una versión nueva, si la copia anterior sigue bloqueada después de cerrarse, se aparta con otro nombre en lugar de fallar con «Cierre Escritorio desde la bandeja».
 
 ## 0.11.0

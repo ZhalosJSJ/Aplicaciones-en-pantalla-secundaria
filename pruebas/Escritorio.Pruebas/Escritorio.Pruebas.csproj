@@ -22,6 +22,7 @@
     <Compile Include="../../src/Escritorio/Memoria.cs" Link="App/Memoria.cs" />
     <Compile Include="../../src/Escritorio/Calendario.cs" Link="App/Calendario.cs" />
     <Compile Include="../../src/Escritorio/Portapapeles.cs" Link="App/Portapapeles.cs" />
+    <Compile Include="../../src/Escritorio/Sensores.cs" Link="App/Sensores.cs" />
   </ItemGroup>
 
   <ItemGroup>

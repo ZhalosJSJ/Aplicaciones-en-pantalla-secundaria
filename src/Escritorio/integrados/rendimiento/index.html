@@ -12,6 +12,9 @@
     .fila .barra { grid-column: 1 / 4; }
     .detalle { color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
     .anillo, .grafica { display: none; }
+    /* Con cuatro filas (hay temperatura), más juntas para que quepan en el mismo alto. */
+    body:has(#temp:not([hidden])) { gap: 5px; padding-top: 8px; padding-bottom: 8px; }
+    body:has(#temp:not([hidden])) .fila { row-gap: 2px; }
 
     /* ——— Anillos: tres círculos lado a lado ——— */
     [data-diseno="anillos"] { flex-direction: row; justify-content: space-evenly; align-items: center; gap: 6px; padding: 8px 10px; }
@@ -38,7 +41,8 @@
     .alto .grafica polyline { stroke: var(--alto); } .alto .grafica polygon { fill: color-mix(in srgb, var(--alto) 18%, transparent); }
 
     /* ——— Compacto: una sola línea ——— */
-    [data-diseno="compacto"] { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 16px; padding: 6px 10px; }
+    [data-diseno="compacto"] { flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 4px 14px; padding: 6px 10px; }
+    body[data-diseno="compacto"]:has(#temp:not([hidden])) { gap: 4px 12px; }
     [data-diseno="compacto"] .fila { display: flex; gap: 6px; align-items: baseline; }
     [data-diseno="compacto"] .fila[hidden] { display: none; }
     [data-diseno="compacto"] .detalle, [data-diseno="compacto"] .barra { display: none; }
@@ -48,12 +52,13 @@
   <div class="fila" id="cpu"><span class="encabezado">CPU</span><span class="detalle">Procesador</span><span class="valor">—</span><div class="barra"><i></i></div></div>
   <div class="fila" id="ram"><span class="encabezado">RAM</span><span class="detalle">—</span><span class="valor">—</span><div class="barra"><i></i></div></div>
   <div class="fila" id="gpu" hidden><span class="encabezado">GPU</span><span class="detalle">—</span><span class="valor">—</span><div class="barra"><i></i></div></div>
+  <div class="fila" id="temp" hidden title="Temperatura de la tarjeta de video. La del procesador no se puede leer: Windows solo la da a programas con un controlador instalado como administrador."><span class="encabezado">TEMP</span><span class="detalle">—</span><span class="valor">—</span><div class="barra"><i></i></div></div>
   <p class="vacio" id="vacio">Midiendo…</p>
 
   <script>
     const gb = bytes => (bytes / 1073741824).toFixed(1);
     const PUNTOS = 60;
-    const historia = { cpu: [], ram: [], gpu: [] };
+    const historia = { cpu: [], ram: [], gpu: [], temp: [] };
     const SVG = 'http://www.w3.org/2000/svg';
 
     // Cada fila lleva también su anillo y su gráfica; el diseño decide qué se ve.
@@ -66,11 +71,12 @@
       fila.append(g);
     }
 
-    function pintar(id, porcentaje, detalle, valor) {
+    // limites: desde cuánto se pinta amarillo y rojo (en temperatura, °C sobre una escala de 0 a 100).
+    function pintar(id, porcentaje, detalle, valor, limites = [70, 90]) {
       const fila = document.getElementById(id);
       const p = Math.max(0, Math.min(100, porcentaje || 0));
       fila.hidden = false;
-      fila.className = 'fila' + (p >= 90 ? ' alto' : p >= 70 ? ' medio' : '');
+      fila.className = 'fila' + (p >= limites[1] ? ' alto' : p >= limites[0] ? ' medio' : '');
       fila.querySelector('.detalle').textContent = detalle;
       fila.querySelector('.valor').textContent = valor;
       fila.querySelector('.barra i').style.width = `${p}%`;
@@ -92,15 +98,23 @@
         pintar('ram', uso, `${gb(d.ram.usada)} de ${gb(d.ram.total)} GB`, `${Math.round(uso)} %`);
       }
       if (d.gpu) {
-        // El nombre completo va en el título; en la fila, lo que cambia: VRAM y temperatura.
-        const partes = [];
-        if (d.gpu.vram) partes.push(`VRAM ${gb(d.gpu.vram.usada)} de ${gb(d.gpu.vram.total)} GB`);
-        if (d.gpu.temperatura) partes.push(`${d.gpu.temperatura} °C`);
-        const nombre = (d.gpu.nombre || 'GPU').replace(/^NVIDIA (GeForce )?/i, '');
-        pintar('gpu', d.gpu.uso, partes.join(' · ') || nombre, `${d.gpu.uso} %`);
+        // El nombre completo va en el título; en la fila, lo que cambia: la VRAM.
+        const nombre = (d.gpu.nombre || 'GPU').replace(/^(NVIDIA (GeForce )?|AMD (Radeon )?)/i, '');
+        const vram = d.gpu.vram ? `VRAM ${gb(d.gpu.vram.usada)} de ${gb(d.gpu.vram.total)} GB` : '';
+        pintar('gpu', d.gpu.uso, vram || nombre, `${d.gpu.uso} %`);
         document.getElementById('gpu').title = d.gpu.nombre || '';
       } else {
         document.getElementById('gpu').hidden = true;
+      }
+      // Temperatura: la principal es la de la tarjeta (borde); el punto más caliente y la memoria van al lado.
+      const t = d.gpu && d.gpu.temperatura;
+      if (t) {
+        const partes = [];
+        if (d.gpu.puntoCaliente) partes.push(`pico ${d.gpu.puntoCaliente} °C`);
+        if (d.gpu.temperaturaMemoria) partes.push(`VRAM ${d.gpu.temperaturaMemoria} °C`);
+        pintar('temp', t, partes.length ? partes.join(' · ') : 'Tarjeta de video', `${t} °C`, [80, 90]);
+      } else {
+        document.getElementById('temp').hidden = true;
       }
     });
     Escritorio.diseno(['barras', 'anillos', 'grafica', 'compacto']);
