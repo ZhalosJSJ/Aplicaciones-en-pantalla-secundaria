@@ -196,6 +196,7 @@
             w.integrado === 'reloj' ? campo('Formato', selector([{ valor: '24', texto: '24 horas' }, { valor: '12', texto: '12 horas' }], (w.opciones || {}).formato || '24', v => { w.opciones = w.opciones || {}; w.opciones.formato = v ?? '24'; })) : null,
             w.integrado === 'reloj' ? marca('Segundos', (w.opciones || {}).segundos === 'si', v => { w.opciones = w.opciones || {}; w.opciones.segundos = v ? 'si' : 'no'; }) : null,
             w.integrado === 'reloj' ? marca('Fecha', (w.opciones || {}).fecha !== 'no', v => { w.opciones = w.opciones || {}; w.opciones.fecha = v ? 'si' : 'no'; }) : null,
+            w.integrado === 'portapapeles' ? marca('Guardar lo que se copia en terminales (muchas copian solas al seleccionar o con doble clic)', (w.opciones || {}).terminales === 'si', v => { w.opciones = w.opciones || {}; if (v) w.opciones.terminales = 'si'; else delete w.opciones.terminales; }) : null,
             w.integrado === 'notas' ? campo('Archivo donde se guardan (vacío = carpeta de datos; puede ser OneDrive)', texto((w.opciones || {}).archivo, v => { w.opciones = w.opciones || {}; if (v.trim()) w.opciones.archivo = v.trim(); else delete w.opciones.archivo; }, 'largo', { placeholder: '%OneDrive%\\Notas\\escritorio.txt' })) : null,
             w.url ? campo('Programa que lo inicia si no responde', texto(w.iniciar, v => w.iniciar = v, 'largo', { placeholder: 'C:\\…\\iniciar.bat' })) : null,
           ),
@@ -223,6 +224,7 @@
       clasico: 'Clásico', digital: 'Digital', analogico: 'Analógico', texto: 'En palabras',
       lista: 'Lista', anillos: 'Anillos', compacto: 'Compacto', barras: 'Barras', grafica: 'Gráfica',
       simple: 'Simple', adhesiva: 'Nota adhesiva', cuaderno: 'Cuaderno', cuadricula: 'Cuadrícula', dock: 'Dock',
+      mes: 'Mes', agenda: 'Agenda', semana: 'Semana', hoy: 'Hoy', tarjetas: 'Tarjetas', codigo: 'Código',
     };
     const disenosDe = w => (w.integrado && datos.disenos && datos.disenos[w.integrado]) || null;
 

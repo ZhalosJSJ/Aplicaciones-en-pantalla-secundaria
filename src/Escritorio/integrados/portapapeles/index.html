@@ -43,12 +43,43 @@
     .confirmar[hidden] { display: none; }
     .confirmar span { flex: 1; }
 
-    /* ——— Compacto: una línea por texto ——— */
-    [data-diseno="compacto"] .lista { gap: 1px; }
-    [data-diseno="compacto"] .recorte { padding: 3px 24px 3px 6px; background: transparent; border-radius: 6px; }
-    [data-diseno="compacto"] .recorte .texto { -webkit-line-clamp: 1; white-space: nowrap; display: block; text-overflow: ellipsis; }
-    [data-diseno="compacto"] .recorte .cuando { display: none; }
-    [data-diseno="compacto"] .recorte .x { top: 2px; }
+    .recorte .n { display: none; }
+
+    /* ——— Compacto: una línea numerada por texto, sin pie ——— */
+    [data-diseno="compacto"] { padding: 8px 8px 6px; gap: 6px; }
+    [data-diseno="compacto"] .buscar { padding: 2px 6px; font-size: 12px; }
+    [data-diseno="compacto"] .lista { gap: 0; }
+    [data-diseno="compacto"] .recorte { display: flex; align-items: baseline; gap: 8px; padding: 4px 22px 4px 4px; background: transparent; border: 0; border-bottom: 1px solid var(--borde); border-radius: 0; }
+    [data-diseno="compacto"] .recorte:hover { background: var(--pista); border-radius: 5px; }
+    [data-diseno="compacto"] .recorte.copiado { border-bottom-color: var(--bien); }
+    [data-diseno="compacto"] .recorte .n { display: block; flex: none; width: 1.6em; text-align: right; font-size: 10.5px; color: var(--acento); font-variant-numeric: tabular-nums; }
+    [data-diseno="compacto"] .recorte .texto { flex: 1; min-width: 0; -webkit-line-clamp: 1; white-space: nowrap; display: block; text-overflow: ellipsis; font-size: 12px; }
+    [data-diseno="compacto"] .recorte .cuando, [data-diseno="compacto"] .pie { display: none; }
+    [data-diseno="compacto"] .recorte .x { top: 3px; width: 16px; height: 16px; }
+
+    /* ——— Tarjetas: una cuadrícula de fichas con más texto a la vista ——— */
+    [data-diseno="tarjetas"] .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); grid-auto-rows: min-content; align-content: start; gap: 7px; padding: 2px; }
+    [data-diseno="tarjetas"] .recorte { display: flex; flex-direction: column; justify-content: space-between; min-height: 78px; padding: 8px 20px 7px 9px;
+      background: var(--panel); border: 1px solid var(--borde); border-top: 3px solid var(--acento); border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
+    [data-diseno="tarjetas"] .recorte:hover { background: color-mix(in srgb, var(--acento) 10%, var(--panel)); }
+    [data-diseno="tarjetas"] .recorte.copiado { border-color: var(--bien); border-top-color: var(--bien); }
+    [data-diseno="tarjetas"] .recorte .texto { -webkit-line-clamp: 5; font-size: 12px; }
+    [data-diseno="tarjetas"] .recorte .cuando { margin-top: 6px; font-size: 10px; }
+    [data-diseno="tarjetas"] .vacio { grid-column: 1 / -1; }
+    [data-diseno="tarjetas"] .hoja { border-radius: 6px; }
+
+    /* ——— Código: letra de ancho fijo, como bloques de un editor ——— */
+    [data-diseno="codigo"] { font-family: var(--fuente-mono); }
+    [data-diseno="codigo"] .hoja, [data-diseno="codigo"] .buscar, [data-diseno="codigo"] .pie { font-family: var(--fuente-mono); border-radius: 4px; }
+    [data-diseno="codigo"] .lista { gap: 6px; }
+    [data-diseno="codigo"] .recorte { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; padding: 6px 24px 6px 0; border-radius: 5px;
+      background: color-mix(in srgb, #000 38%, var(--panel)); border: 1px solid var(--borde); }
+    [data-tema="claro"] [data-diseno="codigo"] .recorte { background: color-mix(in srgb, #000 5%, var(--panel)); }
+    [data-diseno="codigo"] .recorte:hover { border-color: var(--acento); }
+    [data-diseno="codigo"] .recorte .n { display: block; grid-row: span 2; padding: 0 7px 0 9px; border-right: 1px solid var(--borde); color: var(--acento); font-size: 11px; opacity: .8; }
+    [data-diseno="codigo"] .recorte .texto { font-size: 11.5px; line-height: 1.45; -webkit-line-clamp: 6; }
+    [data-diseno="codigo"] .recorte .cuando { font-size: 10px; opacity: .8; }
+    [data-diseno="codigo"] .recorte .cuando::before { content: "// "; }
   </style>
 </head>
 <body>
@@ -139,11 +170,12 @@
       if (!hoja) return;
       const filtro = $('buscar').value.trim().toLocaleLowerCase('es');
       const elementos = hoja.elementos.filter(r => !filtro || r.texto.toLocaleLowerCase('es').includes(filtro));
-      for (const r of elementos) {
+      for (const [i, r] of elementos.entries()) {
         const fila = document.createElement('div');
         fila.className = 'recorte';
         fila.title = 'Clic para copiar';
-        fila.innerHTML = '<div class="texto"></div><div class="cuando"></div><button class="x" title="Quitar">×</button>';
+        fila.innerHTML = '<span class="n"></span><div class="texto"></div><div class="cuando"></div><button class="x" title="Quitar">×</button>';
+        fila.querySelector('.n').textContent = i + 1;
         fila.querySelector('.texto').textContent = r.texto.length > 600 ? r.texto.slice(0, 600) + '…' : r.texto;
         fila.querySelector('.cuando').textContent = hace(r.fecha);
         fila.onclick = e => {
@@ -176,7 +208,7 @@
     });
     $('titulo').textContent = Escritorio.opcion('titulo', '') || 'Portapapeles';
     Escritorio.al('apariencia', d => { $('titulo').textContent = (d.titulo || '').trim() || 'Portapapeles'; });
-    Escritorio.diseno(['lista', 'compacto']);
+    Escritorio.diseno(['lista', 'compacto', 'tarjetas', 'codigo']);
     pintar();
     Escritorio.pedir('portapapeles');
   </script>

@@ -16,6 +16,8 @@
   - Lo que los gestores de contraseñas marcan como privado no se guarda.
   - Mientras el widget esté activo en la configuración, guarda lo copiado aunque esté en otro escritorio o escondido.
   - Diseños: «lista» y «compacto».
+- Portapapeles: lo que se copia desde una terminal (Windows Terminal, PowerShell, Git Bash…) no se guarda, porque muchas copian solas al seleccionar o con doble clic. Se puede activar en Configuración → Widgets → Portapapeles.
+- Diseños nuevos: el calendario suma «Semana» (siete días con una barra por evento) y «Hoy» (la fecha en grande, lo de hoy, las tareas vencidas y lo próximo). El portapapeles suma «Tarjetas» y «Código», y «Compacto» ahora se distingue más: numerado, una línea por texto y sin pie.
 - Al instalar una versión nueva, si la copia anterior sigue bloqueada después de cerrarse, se aparta con otro nombre en lugar de fallar con «Cierre Escritorio desde la bandeja».
 
 ## 0.11.0

@@ -43,6 +43,20 @@ public static class Portapapeles
     public const int MaxNombre = 40;
     public const string NombrePorDefecto = "General";
 
+    /// <summary>
+    /// Programas de terminal (nombre del proceso, sin .exe). Muchos copian solos al seleccionar o con doble clic
+    /// (Windows Terminal con «copiar al seleccionar», Git Bash…): por defecto, lo que copian no se guarda.
+    /// </summary>
+    static readonly HashSet<string> Terminales = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "WindowsTerminal", "wt", "OpenConsole", "conhost", "cmd", "powershell", "pwsh", "mintty", "bash", "wsl",
+        "alacritty", "wezterm-gui", "Tabby", "Hyper", "kitty", "ConEmu", "ConEmu64", "Cmder", "putty", "kitty_portable",
+    };
+
+    /// <summary>Si el programa que copió es una terminal. Sin nombre (no se supo quién copió): no.</summary>
+    public static bool EsTerminal(string? proceso) =>
+        !string.IsNullOrWhiteSpace(proceso) && Terminales.Contains(Path.GetFileNameWithoutExtension(proceso.Trim()));
+
     public static int Palabras(string texto)
     {
         int palabras = 0;

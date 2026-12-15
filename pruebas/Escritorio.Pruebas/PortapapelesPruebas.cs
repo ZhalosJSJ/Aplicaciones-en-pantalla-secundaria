@@ -14,6 +14,18 @@ public class PortapapelesPruebas
     public void CuentaPalabras(string texto, int esperadas) =>
         Assert.Equal(esperadas, Portapapeles.Palabras(texto));
 
+    [Theory]
+    [InlineData("WindowsTerminal", true)]
+    [InlineData("windowsterminal.exe", true)]
+    [InlineData("mintty", true)]
+    [InlineData("pwsh", true)]
+    [InlineData("chrome", false)]
+    [InlineData("Code", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void ReconoceTerminales(string? proceso, bool esperado) =>
+        Assert.Equal(esperado, Portapapeles.EsTerminal(proceso));
+
     [Fact]
     public void LoCopiadoVaALaHojaActivaPrimero()
     {

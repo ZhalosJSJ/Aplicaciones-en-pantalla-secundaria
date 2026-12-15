@@ -54,6 +54,9 @@ internal sealed class HistorialPortapapeles
     {
         if (!activo || Excluido())
             return;
+        // Las terminales copian solas al seleccionar o con doble clic: no se guarda, salvo que se pida.
+        if (!GuardarTerminales && Portapapeles.EsTerminal(QuienCopio()))
+            return;
         string? texto = null;
         // Quien copió puede tenerlo abierto todavía: unos reintentos cortos.
         for (int intento = 0; intento < 4 && texto is null; intento++)
@@ -71,6 +74,27 @@ internal sealed class HistorialPortapapeles
             return;
         Guardar();
         Repartir();
+    }
+
+    /// <summary>«Guardar lo que se copia en terminales» (opción terminales=si de algún widget de portapapeles).</summary>
+    bool GuardarTerminales => app.Config.Widgets.Values.Any(w =>
+        w.Activo && w.Integrado == "portapapeles" && w.Opciones?.GetValueOrDefault("terminales") == "si");
+
+    /// <summary>El nombre del proceso dueño de lo copiado, o null si no se sabe.</summary>
+    static string? QuienCopio()
+    {
+        var dueno = GetClipboardOwner();
+        if (dueno == IntPtr.Zero || GetWindowThreadProcessId(dueno, out uint pid) == 0 || pid == 0)
+            return null;
+        try
+        {
+            using var proceso = System.Diagnostics.Process.GetProcessById((int)pid);
+            return proceso.ProcessName;
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException)
+        {
+            return null;  // ya terminó
+        }
     }
 
     static bool Excluido()
@@ -173,6 +197,8 @@ internal sealed class HistorialPortapapeles
     [DllImport("user32.dll")] static extern bool IsClipboardFormatAvailable(uint formato);
     [DllImport("user32.dll")] static extern bool OpenClipboard(IntPtr dueno);
     [DllImport("user32.dll")] static extern bool CloseClipboard();
+    [DllImport("user32.dll")] static extern IntPtr GetClipboardOwner();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr ventana, out uint proceso);
     [DllImport("user32.dll")] static extern IntPtr GetClipboardData(uint formato);
     [DllImport("kernel32.dll")] static extern IntPtr GlobalLock(IntPtr memoria);
     [DllImport("kernel32.dll")] static extern bool GlobalUnlock(IntPtr memoria);
