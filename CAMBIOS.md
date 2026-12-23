@@ -3,6 +3,7 @@
 ## 0.10.1
 
 - Mezclador: dejarlo abierto llenaba poco a poco la memoria de Windows («Bloque paginado» y «no paginado» en el Administrador de tareas). Cada lectura dejaba vivos objetos de audio a los que Windows seguía mandando avisos. Ahora se sueltan al terminar y el audio se lee en un hilo propio. Afectaba a todas las versiones publicadas hasta la 0.10.0.
+- El repositorio cambió de nombre a `Aplicaciones-en-pantalla-secundaria`. La app busca ahí las versiones nuevas, y corrige sola la dirección guardada en `config.json`.
 - Documentación: portada nueva en `README.md`, y el manual (`docs/MANUAL.md`) al día con las versiones 0.8.1 a 0.10.0.
 - Las versiones de GitHub llevan como descripción los cambios de este archivo.
 

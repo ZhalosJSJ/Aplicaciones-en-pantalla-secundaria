@@ -60,7 +60,7 @@ internal sealed class Aplicacion : ApplicationContext
         if (Config.Completar())
         {
             GuardarConfig();
-            Registro.Info("Configuración puesta al día: se agregaron los widgets incluidos que faltaban");
+            Registro.Info("Configuración puesta al día con esta versión");
         }
         Estado = CargarEstado();
         EntornoWeb = CoreWebView2Environment.CreateAsync(null, Rutas.WebView);

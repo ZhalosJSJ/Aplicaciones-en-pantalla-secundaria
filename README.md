@@ -1,6 +1,6 @@
 # Escritorio
 
-[![Compilar](https://github.com/ZhalosJSJ/juego-secreto/actions/workflows/compilar.yml/badge.svg?branch=main)](https://github.com/ZhalosJSJ/juego-secreto/actions/workflows/compilar.yml)
+[![Compilar](https://github.com/ZhalosJSJ/Aplicaciones-en-pantalla-secundaria/actions/workflows/compilar.yml/badge.svg?branch=main)](https://github.com/ZhalosJSJ/Aplicaciones-en-pantalla-secundaria/actions/workflows/compilar.yml)
 
 Widgets para Windows 11 que viven en su segunda pantalla, junto con un organizador de ventanas. Todo se agrupa en «escritorios» entre los que se cambia con un clic, una tecla, un horario o al abrir un programa.
 
@@ -18,7 +18,7 @@ Widgets para Windows 11 que viven en su segunda pantalla, junto con un organizad
 
 ## Instalar
 
-1. Descargue `Escritorio-<versión>.exe` de la [última versión](https://github.com/ZhalosJSJ/juego-secreto/releases/latest).
+1. Descargue `Escritorio-<versión>.exe` de la [última versión](https://github.com/ZhalosJSJ/Aplicaciones-en-pantalla-secundaria/releases/latest).
 2. Ábralo. Windows puede mostrar «Windows protegió su PC», porque el archivo no está firmado: **Más información → Ejecutar de todas formas**.
 3. Clic derecho en el ícono de la bandeja → **Instalar en este equipo**.
 

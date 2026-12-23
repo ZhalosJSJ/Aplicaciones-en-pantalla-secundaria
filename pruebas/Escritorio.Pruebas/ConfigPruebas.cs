@@ -68,6 +68,22 @@ public class ConfigPruebas
     }
 
     [Fact]
+    public void ElNombreAnteriorDelRepositorioSeCorrigeSinTocarLoDemas()
+    {
+        var config = Config.PorDefecto();
+        config.Widgets.Remove("notas");
+        config.Actualizaciones.Repositorio = "ZhalosJSJ/juego-secreto";
+        Assert.True(config.Completar());
+        Assert.Equal(AjustesActualizaciones.RepositorioOficial, config.Actualizaciones.Repositorio);
+        Assert.DoesNotContain("notas", config.Widgets.Keys);
+        Assert.False(config.Completar());
+
+        config.Actualizaciones.Repositorio = "otra/copia";
+        Assert.False(config.Completar());
+        Assert.Equal("otra/copia", config.Actualizaciones.Repositorio);
+    }
+
+    [Fact]
     public void CaratulasEnLineaEstanActivasPorDefectoYSePuedenApagar()
     {
         Assert.True(JsonSerializer.Deserialize<Config>("{}", Json.Opciones)!.Reproductor.CaratulasEnLinea);

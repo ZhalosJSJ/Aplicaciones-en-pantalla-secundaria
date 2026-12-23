@@ -190,8 +190,12 @@ public sealed class Config
     /// </summary>
     public bool Completar()
     {
+        // Aparte de «formato»: subirlo volvería a agregar los widgets incluidos que el usuario quitó.
+        bool renombrado = string.Equals(Actualizaciones.Repositorio, AjustesActualizaciones.RepositorioAnterior, StringComparison.OrdinalIgnoreCase);
+        if (renombrado)
+            Actualizaciones.Repositorio = AjustesActualizaciones.RepositorioOficial;
         if (Formato >= FormatoActual)
-            return false;
+            return renombrado;
         foreach (var (id, plantilla) in IncluidosQueFaltan())
             Widgets[IdLibre(id)] = plantilla;
         if (Formato < 5)
@@ -393,7 +397,12 @@ public sealed class AjustesActualizaciones
     [JsonPropertyName("automatico")] public bool Automatico { get; set; } = true;
 
     /// <summary>Repositorio público de donde se descargan: «usuario/repositorio».</summary>
-    [JsonPropertyName("repositorio")] public string Repositorio { get; set; } = "ZhalosJSJ/juego-secreto";
+    [JsonPropertyName("repositorio")] public string Repositorio { get; set; } = RepositorioOficial;
+
+    public const string RepositorioOficial = "ZhalosJSJ/Aplicaciones-en-pantalla-secundaria";
+
+    /// <summary>Cómo se llamaba antes: quedó escrito en las configuraciones guardadas (ver Config.Completar).</summary>
+    internal const string RepositorioAnterior = "ZhalosJSJ/juego-secreto";
 }
 
 /// <summary>El widget de reproductor.</summary>
