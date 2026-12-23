@@ -4,7 +4,7 @@
 
 Widgets para Windows 11 que viven en su segunda pantalla, junto con un organizador de ventanas. Todo se agrupa en «escritorios» entre los que se cambia con un clic, una tecla, un horario o al abrir un programa.
 
-![Widgets de Escritorio: reloj, rendimiento, reproductor, baterías y carpeta de aplicaciones](docs/imagenes/widgets.png)
+![Widgets de Escritorio: reloj, rendimiento, baterías, reproductor, portapapeles, calendario y carpeta de aplicaciones](docs/imagenes/widgets.png)
 
 *Los widgets reales de la app, con datos de ejemplo.*
 
@@ -12,6 +12,8 @@ Widgets para Windows 11 que viven en su segunda pantalla, junto con un organizad
 
 - **Reproductor**: lo que suene en cualquier programa, con diez diseños y un mezclador de volumen por aplicación.
 - **Aplicaciones**: una carpeta como las del celular, con los programas abiertos o los que usted elija.
+- **Calendario y tareas**: propio de la app, sin cuentas, con eventos que se repiten y avisos.
+- **Portapapeles**: guarda en hojas los textos que copia. Omite lo que los gestores de contraseñas marcan como privado.
 - **Baterías** de los aparatos Bluetooth, **rendimiento** del equipo, **reloj** y **notas**.
 - **Escritorios**: qué widgets se ven, dónde va cada ventana, y su propio tema, color y fondo.
 - **Widgets propios**: cualquier página HTML o dirección web.
@@ -26,7 +28,7 @@ Es un solo archivo: no hace falta instalar .NET ni nada más, ni ser administrad
 
 ## Privacidad
 
-La configuración y los datos quedan en `%LOCALAPPDATA%\Escritorio`. La app solo sale a Internet para dos cosas, y ambas se apagan en la configuración:
+La configuración y los datos quedan en `%LOCALAPPDATA%\Escritorio`, en su equipo. El historial del portapapeles se guarda ahí sin cifrar, y solo si activa ese widget. La app solo sale a Internet para dos cosas, y ambas se apagan en la configuración:
 
 - consultar en GitHub si hay una versión nueva;
 - buscar en iTunes la carátula de lo que suena en el navegador, enviando el título y el artista.
