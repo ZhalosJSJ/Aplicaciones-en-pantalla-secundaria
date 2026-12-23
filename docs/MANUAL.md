@@ -224,7 +224,21 @@ Mientras mantiene **Espacio** sobre el Gran Sabio (es decir, mientras graba), lo
 
 ## Rendimiento
 
-El widget `rendimiento` muestra el uso del procesador, la memoria y, con tarjeta NVIDIA, la GPU (uso, VRAM y temperatura), cada segundo. Con otra tarjeta, muestra solo CPU y memoria.
+El widget `rendimiento` muestra el uso del procesador, la memoria y la tarjeta de video (NVIDIA o AMD: uso, VRAM y temperatura), cada segundo. La temperatura del procesador no aparece: Windows solo la da a programas con un controlador instalado como administrador.
+
+## Calendario y tareas
+
+El widget **Calendario** es propio de la app: no usa cuentas, y guarda todo en `calendario.json`. Doble clic en un día (o **+**) crea un evento, con hora, repetición, nota y aviso en la bandeja si los quiere. La pestaña **Tareas** es una lista con fecha opcional. Diseños: mes, agenda, semana y hoy.
+
+## Portapapeles
+
+El widget **Portapapeles** guarda los textos que copia, en hojas; un clic los vuelve a copiar. Lo nuevo va a la hoja marcada, y borrar una hoja borra su historial. No guarda lo que los gestores de contraseñas marcan como privado ni lo copiado en terminales (esto último se puede cambiar).
+
+El historial queda **sin cifrar** en `portapapeles.json`, en su equipo. Mientras el widget esté encendido en la configuración, guarda lo copiado aunque no se vea; para detenerlo, apáguelo en Configuración → Widgets.
+
+## Memoria
+
+Al pasar el ratón por el ícono de la bandeja se ve cuánta memoria usa Escritorio con todos sus widgets. A 1,5 GB avisa; a 2 GB se reinicia sola para liberarla.
 
 ## Carpeta de aplicaciones
 

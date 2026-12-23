@@ -127,7 +127,7 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 4. Cambie entre General, Trabajo y Juegos: el tema y el acento cambian en el momento.
 5. Ponga en un escritorio una franja que empiece en dos minutos: debe activarse sola. Bandeja → «Pausar horario»: la siguiente franja no cambia nada.
 
-## 16. Menú y diseño nuevos (0.11.0)
+## 16. Menú y diseño nuevos (0.13.0)
 
 1. Clic derecho en el ícono: menú corto, oscuro, con esquinas redondeadas. Abra los submenús, pase el mouse por las opciones y compruebe que las marcas y las flechas se ven bien, en las dos pantallas si tienen escalas distintas.
 2. Tema «Claro»: el menú también pasa a claro.
@@ -135,6 +135,14 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 4. Cambie algo y pulse **Descartar**: vuelve a lo guardado, también en los widgets.
 5. Avanzado → **Recargar**, **Restablecer** y abrir el registro. Widgets → **Elegir archivo…** con un widget propio.
 6. La letra es Figtree en widgets y configuración: la «g» y la «a» son simples y redondeadas.
+
+## 17. Calendario, portapapeles y memoria
+
+1. Sus eventos, tareas y hojas de la versión anterior siguen ahí después de instalar.
+2. Cree un evento para dentro de dos minutos con aviso «A la hora»: sale el globo.
+3. Copie un texto: aparece en la hoja marcada. Un clic en otro lo vuelve a copiar.
+4. Pase el ratón por el ícono de la bandeja: dice la memoria y los widgets abiertos.
+5. Rendimiento: la fila TEMP coincide con el programa de su tarjeta de video.
 
 ## Si algo falla
 

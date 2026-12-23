@@ -11,6 +11,7 @@ internal sealed class Comandos : Form
     const string TituloVentana = "Escritorio.Comandos";
     const int WM_COPYDATA = 0x004A;
     const int WM_HOTKEY = 0x0312;
+    const int WM_CLIPBOARDUPDATE = 0x031D;
     const uint MOD_NOREPEAT = 0x4000;
 
     [StructLayout(LayoutKind.Sequential)]
@@ -29,6 +30,31 @@ internal sealed class Comandos : Form
 
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modificadores, uint tecla);
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr hwnd, int id);
+    [DllImport("user32.dll")] static extern bool AddClipboardFormatListener(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern bool RemoveClipboardFormatListener(IntPtr hwnd);
+
+    bool escuchandoPortapapeles;
+
+    /// <summary>El contenido del portapapeles cambió (solo mientras se escucha).</summary>
+    public event Action? PortapapelesCambio;
+
+    /// <summary>Empieza o deja de recibir los avisos de Windows cuando algo se copia.</summary>
+    public void EscucharPortapapeles(bool escuchar)
+    {
+        if (escuchar == escuchandoPortapapeles)
+            return;
+        if (escuchar)
+        {
+            escuchandoPortapapeles = AddClipboardFormatListener(Handle);
+            if (!escuchandoPortapapeles)
+                Registro.Error("Windows no dejó escuchar el portapapeles (AddClipboardFormatListener)");
+        }
+        else
+        {
+            RemoveClipboardFormatListener(Handle);
+            escuchandoPortapapeles = false;
+        }
+    }
 
     readonly List<int> atajos = new();
 
@@ -56,7 +82,10 @@ internal sealed class Comandos : Form
     protected override void Dispose(bool disposing)
     {
         if (disposing && IsHandleCreated)
+        {
             QuitarAtajos();
+            EscucharPortapapeles(false);
+        }
         base.Dispose(disposing);
     }
 
@@ -72,6 +101,11 @@ internal sealed class Comandos : Form
 
     protected override void WndProc(ref Message m)
     {
+        if (m.Msg == WM_CLIPBOARDUPDATE)
+        {
+            PortapapelesCambio?.Invoke();
+            return;
+        }
         if (m.Msg == WM_HOTKEY)
         {
             Atajo?.Invoke((int)m.WParam);

@@ -10,6 +10,7 @@ internal static class Program
     /// --escritorio &lt;id&gt;: cambia de escritorio («libre» = ninguno). Si la app ya está abierta, se lo pide a esa copia.
     /// --sin-actualizar: abre este .exe tal cual, sin reemplazar la copia instalada (para probar una compilación).
     /// --actualizado &lt;versión&gt;: lo pasa la actualización a la copia instalada recién abierta, para que avise.
+    /// --por-memoria: la copia anterior se cerró por pasar el límite de memoria (con --reemplazar).
     /// </param>
     [STAThread]
     static int Main(string[] args)
@@ -39,7 +40,9 @@ internal static class Program
         string? versionAnterior = marca >= 0 && marca + 1 < args.Length ? args[marca + 1] : null;
         try
         {
-            Application.Run(new Aplicacion(escritorioPedido, versionAnterior));
+            Application.Run(new Aplicacion(escritorioPedido, versionAnterior, args.Contains("--por-memoria")));
+            if (Aplicacion.MotivoDeCierre is { } motivo)
+                MessageBox.Show(motivo, "Escritorio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return 0;
         }
         catch (Exception error)

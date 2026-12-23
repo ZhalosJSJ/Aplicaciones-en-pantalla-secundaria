@@ -1,6 +1,10 @@
 # Cambios
 
-## 0.11.0
+## 0.13.0
+
+Reúne lo hecho desde la 0.10.0, la última publicada.
+
+### Menú, configuración y diseño
 
 - Menú de la bandeja más corto: escritorios, widgets, ventanas, ocultar, bloquear, configuración y salir. Lo demás pasó a Configuración. El menú tiene los colores de los widgets, en claro o en oscuro.
 - Configuración rehecha: secciones a la izquierda, una opción por fila, y widgets, escritorios y reglas en listas que se despliegan. Lo que se usa menos queda en «Más opciones». Hay secciones nuevas de Apariencia, Sonido y Avanzado.
@@ -9,8 +13,33 @@
 - Baterías: los íconos se ven de trazo, como debían. Salían rellenos.
 - Mezclador: dejarlo abierto llenaba poco a poco la memoria de Windows («Bloque paginado» y «no paginado» en el Administrador de tareas). Cada lectura dejaba vivos objetos de audio a los que Windows seguía mandando avisos. Ahora se sueltan al terminar y el audio se lee en un hilo propio. Afectaba a todas las versiones publicadas hasta la 0.10.0.
 - El repositorio cambió de nombre a `Aplicaciones-en-pantalla-secundaria`. La app busca ahí las versiones nuevas, y corrige sola la dirección guardada en `config.json`.
-- Documentación: portada nueva en `README.md`, y el manual (`docs/MANUAL.md`) al día con las versiones 0.8.1 a 0.10.0.
+- Documentación: portada nueva en `README.md`, y el manual (`docs/MANUAL.md`) al día.
 - Las versiones de GitHub llevan como descripción los cambios de este archivo.
+
+### Calendario, portapapeles y rendimiento
+
+- Widget nuevo **Calendario y tareas** (en Configuración → Widgets). Es propio de la app: no usa cuentas de Google ni de Microsoft, y todo se guarda en `calendario.json`.
+  - **Calendario:** un mes con puntos en los días que tienen algo (la rueda del ratón cambia de mes). Doble clic en un día o «+» para crear un evento. Cada evento tiene título, fecha, hora opcional, repetición (cada día, semana, mes o año) y nota.
+  - **Avisos:** un evento con hora puede avisar en la bandeja a la hora, unos minutos antes o un día antes. Avisa aunque el widget no esté en pantalla; al hacer clic en el aviso, el widget pasa al frente.
+  - **Tareas:** se agregan con Enter, con fecha opcional (si ya pasó, se ve en rojo). Las tareas con fecha aparecen también en ese día del calendario. Doble clic para editar una tarea; las hechas se agrupan aparte y se borran todas juntas.
+  - Diseños: mes, agenda (los próximos 14 días), semana y hoy.
+- Widget nuevo **Portapapeles**: guarda los textos que se copian (Ctrl+C) en hojas.
+  - Lo copiado va a la hoja marcada. Con «+» se crea otra hoja, y con doble clic se le cambia el nombre.
+  - Borrar una hoja descarta todo su historial.
+  - Clic en un texto lo vuelve a copiar. Hay buscador, botón para quitar un texto y «Vaciar hoja».
+  - Cada hoja guarda los últimos 50 textos. Un texto de más de 2000 palabras no se guarda.
+  - El historial queda en `portapapeles.json` y se mantiene al reiniciar.
+  - Lo que los gestores de contraseñas marcan como privado no se guarda.
+  - Mientras el widget esté activo en la configuración, guarda lo copiado aunque esté en otro escritorio o escondido.
+  - Diseños: lista, compacto, tarjetas y código.
+- Portapapeles: lo que se copia desde una terminal (Windows Terminal, PowerShell, Git Bash…) no se guarda, porque muchas copian solas al seleccionar o con doble clic. Se puede activar en Configuración → Widgets → Portapapeles.
+- Rendimiento: fila nueva **TEMP** con la temperatura de la tarjeta de video, y al lado el punto más caliente y la memoria (en amarillo desde 80 °C, en rojo desde 90 °C). Las tarjetas **AMD** ahora se leen también (uso, VRAM y temperaturas, con la biblioteca de su controlador); antes solo las NVIDIA. La temperatura del procesador no se muestra: Windows solo la da a programas con un controlador instalado como administrador.
+- Al instalar una versión nueva, si la copia anterior sigue bloqueada después de cerrarse, se aparta con otro nombre en lugar de fallar al pedir que se cierre a mano.
+
+### Memoria
+
+- Memoria de Escritorio en el ícono de la bandeja: al pasar el ratón dice cuánta usa en total (la app y los navegadores de sus widgets, que son casi todo) y cuántos widgets hay abiertos. Se actualiza cada 10 segundos.
+- Si pasa de 1,5 GB avisa una vez. Si llega a 2 GB, se cierra y se vuelve a abrir sola para liberarla, en el mismo escritorio. Si vuelve a llegar al límite en los 10 minutos siguientes, se cierra del todo y explica por qué.
 
 ## 0.10.0
 
