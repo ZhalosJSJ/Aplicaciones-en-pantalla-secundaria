@@ -9,13 +9,13 @@
     :root {
       color-scheme: dark;
       --fondo: #0b1220; --tinta: #d9e8ff; --tenue: #8fa6c8; --pista: #1a2740;
-      --acento: #86e6ff; --sobre-acento: #06101c; --radio: 10px;
-      --fuente: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --acento: #86e6ff; --sobre-acento: #06101c; --radio: 12px;
+      --fuente: "Figtree", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; }
     body {
-      position: relative; overflow: hidden; background: var(--fondo); color: var(--tinta);
+      position: relative; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--fondo) 94%, var(--alza)), var(--fondo) 70%) var(--fondo); color: var(--tinta);
       font: 14px/1.35 var(--fuente); cursor: default; user-select: none;
     }
     button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -31,30 +31,30 @@
       grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto;
       grid-template-areas: "arte info" "linea linea" "controles controles";
     }
-    .arte { grid-area: arte; position: relative; width: 84px; height: 84px; border-radius: var(--radio); overflow: hidden; background: var(--pista); align-self: center; }
+    .arte { grid-area: arte; position: relative; width: 84px; height: 84px; border-radius: var(--radio); overflow: hidden; background: var(--pista); align-self: center; box-shadow: var(--sombra); }
     .arte img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .arte img[hidden] { display: none; }
     .sin-arte { position: absolute; inset: 0; display: grid; place-items: center; color: var(--tenue); }
     .arte img:not([hidden]) + .sin-arte { display: none; }
     .info { grid-area: info; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
-    .fuente { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); display: flex; align-items: center; gap: 6px; }
+    .fuente { font-size: 12px; font-weight: 500; color: var(--tenue); display: flex; align-items: center; gap: 6px; }
     .fuente select { font: inherit; color: inherit; background: transparent; border: 0; padding: 0 18px 0 0; letter-spacing: inherit; text-transform: inherit; cursor: pointer; max-width: 100%; appearance: none; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%238fa6c8"><path d="M7 10l5 5 5-5z"/></svg>') right center / 16px no-repeat; }
-    .fuente .medida { position: absolute; visibility: hidden; white-space: nowrap; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    .fuente .medida { position: absolute; visibility: hidden; white-space: nowrap; font-size: 12px; font-weight: 500; }
     .fuente select option { background: var(--fondo); color: var(--tinta); text-transform: none; letter-spacing: 0; }
-    .titulo { font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; }
+    .titulo { font-weight: 600; font-size: 17px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; }
     .titulo span { display: inline-block; }
     .titulo.largo span { animation: desplazar 14s ease-in-out infinite; }
     @keyframes desplazar { 0%, 15% { transform: translateX(0); } 85%, 100% { transform: translateX(var(--d)); } }
     .artista, .album { color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .album { font-size: 12px; }
     .linea { grid-area: linea; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 11px; color: var(--tenue); font-variant-numeric: tabular-nums; }
-    .barra { height: 4px; border-radius: 2px; background: var(--pista); position: relative; cursor: pointer; }
+    .barra { height: 5px; border-radius: 3px; background: var(--pista); position: relative; cursor: pointer; overflow: visible; }
     .barra::before { content: ""; position: absolute; inset: -8px 0; }  /* zona de clic más alta */
-    .barra i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 2px; background: var(--acento); }
+    .barra i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 3px; background: var(--acento); }
     .controles { grid-area: controles; display: flex; justify-content: center; align-items: center; gap: 14px; }
     .controles button { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; }
     .controles button:not(:disabled):hover { background: rgba(255, 255, 255, .08); }
-    #alternar { width: 40px; height: 40px; background: var(--acento); color: var(--sobre-acento); }
+    #alternar { width: 42px; height: 42px; background: linear-gradient(180deg, color-mix(in srgb, var(--acento) 88%, white), var(--acento)); color: var(--sobre-acento); box-shadow: var(--sombra); }
     #alternar:not(:disabled):hover { background: var(--acento); filter: brightness(1.1); }
     .icono-pausa, [data-estado="reproduciendo"] .icono-play { display: none; }
     [data-estado="reproduciendo"] .icono-pausa { display: block; }
@@ -184,7 +184,7 @@
     /* ——— Mezclador ——— */
     .mezclador { position: absolute; inset: 0; background: color-mix(in srgb, var(--fondo) 94%, black); display: flex; flex-direction: column; padding: 10px 12px; gap: 6px; }
     .mezclador[hidden] { display: none; }
-    .mezclador header { display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); }
+    .mezclador header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: var(--tenue); }
     .mezclador header button { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; }
     .lista { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; scrollbar-width: thin; }
     .fila { display: grid; grid-template-columns: 22px minmax(0, 1fr) 96px 24px; align-items: center; gap: 8px; padding: 2px 0; }

@@ -188,19 +188,12 @@ internal sealed class Organizador : IDisposable
 
     public ToolStripMenuItem CrearMenu()
     {
-        var raiz = new ToolStripMenuItem("Organizar ventanas");
-        raiz.DropDownItems.Add(new ToolStripMenuItem("Acomodar las nuevas automáticamente", null, (_, _) =>
-        {
-            Ajustes.Activo = !Ajustes.Activo;
-            app.GuardarConfig();
-        })
-        { Checked = Ajustes.Activo });
-        raiz.DropDownItems.Add("Acomodar las abiertas ahora", null, (_, _) =>
+        var raiz = new ToolStripMenuItem("Ventanas");
+        raiz.DropDownItems.Add("Acomodar ahora", null, (_, _) =>
         {
             int movidas = OrdenarAhora();
             app.Avisar(movidas == 1 ? "Se acomodó 1 ventana." : $"Se acomodaron {movidas} ventanas.");
         });
-        raiz.DropDownItems.Add(new ToolStripSeparator());
 
         var escritorio = app.EscritorioActual;
         var nombreEscritorio = escritorio?.Nombre(app.EscritorioActualId!);
@@ -221,20 +214,7 @@ internal sealed class Organizador : IDisposable
         recordar.Enabled = recordar.DropDownItems.Count > 0;
         raiz.DropDownItems.Add(recordar);
 
-        var olvidar = new ToolStripMenuItem("Olvidar regla");
-        if (escritorio is not null)
-            foreach (var regla in escritorio.Ventanas.ToList())
-                olvidar.DropDownItems.Add(Aplicacion.Recortar($"«{nombreEscritorio}»: {regla.Describir()}"), null, (_, _) => Olvidar(escritorio.Ventanas, regla));
-        foreach (var regla in Ajustes.Reglas.ToList())
-            olvidar.DropDownItems.Add(Aplicacion.Recortar($"Siempre: {regla.Describir()}"), null, (_, _) => Olvidar(Ajustes.Reglas, regla));
-        olvidar.Enabled = olvidar.DropDownItems.Count > 0;
-        raiz.DropDownItems.Add(olvidar);
+        raiz.DropDownItems.Add("Ver las reglas…", null, (_, _) => app.AbrirAjustes("ventanas"));
         return raiz;
-    }
-
-    void Olvidar(List<Regla> lista, Regla regla)
-    {
-        lista.Remove(regla);
-        app.GuardarConfig();
     }
 }

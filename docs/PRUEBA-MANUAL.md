@@ -26,7 +26,7 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 2. Arrástrelo desde ahí a otro lugar.
 3. Bandeja → **Salir**, y vuelva a abrir `Escritorio.exe`: el reloj debe estar donde lo dejó.
 4. Bandeja → **Bloquear posición**: la franja desaparece. Vuelva a pulsarlo: reaparece.
-5. Bandeja → **Restablecer posiciones**: el reloj vuelve arriba a la izquierda.
+5. Configuración → Avanzado → **Restablecer**: el reloj vuelve arriba a la izquierda.
 
 ## 4. Baterías
 
@@ -53,14 +53,14 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 ## 7. Organizar ventanas
 
 1. Abra el Bloc de notas, póngalo donde quiera en la segunda pantalla.
-2. Bandeja → **Organizar ventanas → Recordar dónde está… → notepad — …** (en un escritorio pregunta: elija **En todos los escritorios**).
+2. Bandeja → **Ventanas → Recordar dónde está… → notepad — …** (en un escritorio pregunta: elija **En todos los escritorios**).
 3. Cierre el Bloc de notas y vuelva a abrirlo: debe aparecer en ese mismo lugar.
 4. **Organizar ventanas → Olvidar regla → Siempre: notepad.exe**. Al abrirlo de nuevo, ya no se mueve.
 5. Pruebe lo mismo con una app de la Tienda (Calculadora): la regla debe incluir su título.
 
 ## 8. Pantallas
 
-1. Bandeja → **Pantalla de los widgets → Pantalla 1**: los widgets deben pasar a esa pantalla.
+1. Configuración → General → Pantalla de los widgets → **Pantalla 1** → Guardar: los widgets deben pasar a esa pantalla.
 2. Si sus pantallas tienen escalas distintas (100 % y 125 %, por ejemplo): al cambiar de pantalla el tamaño de los widgets debe verse proporcional, no diminuto ni gigante.
 3. Desconecte la segunda pantalla (o apáguela desde Configuración): los widgets deben pasar a la principal. Al reconectarla, vuelven.
 
@@ -88,7 +88,7 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 
 1. Si venía de una versión anterior: al abrir la nueva, en **Libre** deben aparecer el reproductor y el rendimiento sin tocar nada (la configuración se completa sola; `registro.log` lo anota).
 2. Bandeja → **Widgets**: lista con marca en los visibles. Desmarque el reloj: desaparece. Vuelva a marcarlo: vuelve. En el escritorio «Trabajo», marque el reproductor: debe entrar en la columna.
-3. Bandeja → **Configuración…**: se abre una ventana normal (con marco, en la barra de tareas) en la pantalla donde está el mouse. Cambie el lado del reloj y pulse **Guardar y aplicar**: el reloj se mueve al momento. Pruebe cada pestaña.
+3. Bandeja → **Configuración…**: se abre una ventana normal (con marco, en la barra de tareas) en la pantalla donde está el mouse. Cambie el lado del reloj y pulse **Guardar cambios**: el reloj se mueve al momento. Pruebe cada sección.
 4. En **Atajos**, ponga `Ctrl+Alt+P` en «Reproducir o pausar» y guarde: con Spotify sonando, la combinación debe pausar. Ponga un atajo a un escritorio y pruébelo.
 5. En **Escritorios**, cree «juego» con `activarCon` = `notepad.exe` (para probar) y pantalla principal. Abra el Bloc de notas: debe cambiar a «juego»; ciérrelo: debe volver al escritorio anterior.
 6. **Atenuar**: con música sonando, haga clic en el Gran Sabio y mantenga Espacio: la música baja; al soltar, vuelve. Compruebe en el mezclador de Windows que el volumen de Spotify cambia y se restaura.
@@ -96,36 +96,45 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 
 ## 12. Tema, notas, fondos, atajo «activar» y actualizaciones
 
-1. Configuración → General → Tema «Claro» → Guardar: todos los widgets incluidos deben pasar a fondo claro (el reproductor, en sus diseños «tarjeta» y «mínimo»). Vuelva a «Oscuro».
+1. Configuración → Apariencia → Tema «Claro» → Guardar: todos los widgets incluidos deben pasar a fondo claro (el reproductor, en sus diseños «tarjeta» y «mínimo»). Vuelva a «Oscuro».
 2. Bandeja → Widgets → marque **Notas**: aparece un bloc. Escriba algo; al segundo dice «Guardado». Salir y abrir: el texto sigue. En Configuración → Widgets → Notas ponga un archivo en OneDrive y guarde: el archivo debe crearse ahí.
 3. En un escritorio ponga «Fondos de pantalla» con una imagen para la pantalla 2 y actívelo: debe cambiar solo esa pantalla. Cambie a Libre: vuelve el fondo original.
 4. Atajos → «Traer un widget al frente» → Gran Sabio = `Ctrl+Alt+G`. Con otra app al frente, pulse la combinación: el Gran Sabio sube y, manteniendo Espacio, graba.
 5. Reloj: en Configuración → Widgets → Reloj active «Segundos» y «12 horas» y guarde.
-6. Bandeja → **Buscar actualizaciones**: si no hay Releases publicadas, debe decir «Ya tiene la última versión» (o avisar que no pudo consultar GitHub si no hay conexión). Cuando exista una Release más nueva, debe ofrecer instalarla y reiniciarse sola.
+6. Configuración → General → **Buscar ahora**: si no hay Releases publicadas, debe decir «Ya tiene la última versión» (o avisar que no pudo consultar GitHub si no hay conexión). Cuando exista una Release más nueva, debe ofrecer instalarla y reiniciarse sola.
 
 ## 13. Acceso directo y navegadores
 
 1. Borre `Escritorio.lnk` del escritorio de Windows (si existe) y en `%LOCALAPPDATA%\Escritorio\estado.json` quite `"accesoDirectoPreguntado"`. Abra la app: debe preguntar si crear el acceso directo; diga que sí y compruebe que abre la app.
-2. Con Brave cerrado del todo, Configuración → General → *Reproductor y navegadores* → **Activar** junto a Brave: debe decir «Listo…» y el estado pasar a «Controles multimedia activos». Abra Brave, reproduzca un video de YouTube: debe aparecer en el reproductor (y en los controles multimedia de Windows al tocar el volumen).
+2. Con Brave cerrado del todo, Configuración → Sonido → **Activar** junto a Brave: debe decir «Listo…» y el estado pasar a «Controles multimedia activos». Abra Brave, reproduzca un video de YouTube: debe aparecer en el reproductor (y en los controles multimedia de Windows al tocar el volumen).
 3. Con Brave abierto, pulse Activar: debe pedir cerrarlo, sin tocar nada.
 4. Carátula en el navegador: reproduzca una canción conocida en YouTube (Brave). Debe verse la carátula del álbum (no el logo de Brave) en unos segundos; cambie de canción y debe cambiar. Con un video que no es música, no debe aparecer una carátula ajena (sin imagen o la miniatura del video). En `registro.log` queda «Miniatura del navegador: AxB, transparencia=…, logo=…»: si sigue saliendo el logo, mande esa línea.
-5. En Configuración → General → *Reproductor y navegadores*, desmarque «Buscar en Internet la carátula…», guarde y repita: ya no debe consultar nada (y Spotify sigue mostrando su carátula).
+5. En Configuración → Sonido, desmarque «Buscar en Internet la carátula…», guarde y repita: ya no debe consultar nada (y Spotify sigue mostrando su carátula).
 
 ## 14. Carpeta de aplicaciones
 
-1. Bandeja → Widgets → Agregar widget incluido → **Aplicaciones**: aparece una cuadrícula con los programas abiertos (Discord, el navegador, el explorador…), cada uno con su ícono y un punto verde. No deben aparecer la barra de tareas, el escritorio ni «Escritorio».
+1. Configuración → Widgets → Agregar → Widget incluido → **Aplicaciones** → Guardar: aparece una cuadrícula con los programas abiertos (Discord, el navegador, el explorador…), cada uno con su ícono y un punto verde. No deben aparecer la barra de tareas, el escritorio ni «Escritorio».
 2. Clic en un ícono de una aplicación minimizada: se restaura y queda al frente. Con un navegador de dos ventanas: el ícono muestra «2» y clics seguidos alternan entre ellas.
 3. Abra y cierre un programa: aparece y desaparece en unos 2 segundos. El ícono de la ventana activa lleva un borde.
 4. ✎ → «Las que yo elija» → **+**: lista lo abierto; agregue dos. Cierre una de ellas: queda atenuada; clic: la abre. **—** la quita. Cierre y abra Escritorio: se conserva.
-5. Agregue una segunda carpeta (Agregar widget incluido → Aplicaciones otra vez) con otra selección: cada una conserva la suya.
+5. Agregue una segunda carpeta (Aplicaciones otra vez) con otra selección: cada una conserva la suya.
 
 ## 15. Apariencia, ocultar y horario
 
 1. Triple clic en una parte vacía del fondo del escritorio: los widgets se esconden. Otro triple clic los devuelve, con datos del momento.
 2. Configuración → Widgets: cambie el diseño, la opacidad y el tamaño de uno; debe verse en vivo. Cierre sin guardar: vuelve a como estaba.
-3. Configuración → General → Efecto «Acrílico»: los widgets incluidos se ven como vidrio, también sin foco.
+3. Configuración → Apariencia → Transparencia «Vidrio esmerilado»: los widgets incluidos se ven como vidrio, también sin foco.
 4. Cambie entre General, Trabajo y Juegos: el tema y el acento cambian en el momento.
 5. Ponga en un escritorio una franja que empiece en dos minutos: debe activarse sola. Bandeja → «Pausar horario»: la siguiente franja no cambia nada.
+
+## 16. Menú y diseño nuevos (0.11.0)
+
+1. Clic derecho en el ícono: menú corto, oscuro, con esquinas redondeadas. Abra los submenús, pase el mouse por las opciones y compruebe que las marcas y las flechas se ven bien, en las dos pantallas si tienen escalas distintas.
+2. Tema «Claro»: el menú también pasa a claro.
+3. **Widgets → Agregar o cambiar…** abre Configuración en Widgets; **Ventanas → Ver las reglas…**, en Ventanas (también si la ventana ya estaba abierta).
+4. Cambie algo y pulse **Descartar**: vuelve a lo guardado, también en los widgets.
+5. Avanzado → **Recargar**, **Restablecer** y abrir el registro. Widgets → **Elegir archivo…** con un widget propio.
+6. La letra es Figtree en widgets y configuración: la «g» y la «a» son simples y redondeadas.
 
 ## Si algo falla
 

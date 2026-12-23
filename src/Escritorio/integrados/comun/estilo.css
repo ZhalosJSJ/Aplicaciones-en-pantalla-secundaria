@@ -3,6 +3,9 @@
      <link rel="stylesheet" href="https://app.escritorio/comun/estilo.css">
    El tema lo pone comun/puente.js en <html data-tema="oscuro|claro|auto">. */
 
+/* Figtree (licencia abierta OFL, en comun/fuente/): va dentro del .exe, no se instala ni se descarga nada. */
+@font-face { font-family: "Figtree"; src: url("fuente/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: block; }
+
 :root {
   color-scheme: dark;
   --fondo: #0b1220;
@@ -16,9 +19,14 @@
   --bien: #6ef0be;
   --medio: #ffc46b;
   --alto: #ff8a98;
-  --radio: 10px;
-  --fuente: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --fuente-titulo: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  /* Relieve: una luz tenue arriba y una sombra suave debajo. Es lo que separa las superficies, en vez de bordes. */
+  --alza: #8fb4f5;  /* hacia dónde aclaran los degradados */
+  --luz: rgba(190, 215, 255, .08);
+  --sombra: 0 1px 2px rgba(0, 0, 0, .28), 0 6px 16px -6px rgba(0, 0, 0, .38);
+  --hundido: inset 0 1px 2px rgba(0, 0, 0, .35);
+  --radio: 12px;
+  --fuente: "Figtree", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --fuente-titulo: "Figtree", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --fuente-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
 }
 
@@ -35,6 +43,10 @@
   --bien: #1f9d6a;
   --medio: #c47a00;
   --alto: #d8415a;
+  --alza: #ffffff;
+  --luz: rgba(255, 255, 255, .9);
+  --sombra: 0 1px 2px rgba(22, 35, 58, .08), 0 6px 16px -6px rgba(22, 35, 58, .16);
+  --hundido: inset 0 1px 2px rgba(22, 35, 58, .12);
 }
 
 @media (prefers-color-scheme: light) {
@@ -51,15 +63,20 @@
     --bien: #1f9d6a;
     --medio: #c47a00;
     --alto: #d8415a;
+  --alza: #ffffff;
+  --luz: rgba(255, 255, 255, .9);
+  --sombra: 0 1px 2px rgba(22, 35, 58, .08), 0 6px 16px -6px rgba(22, 35, 58, .16);
+  --hundido: inset 0 1px 2px rgba(22, 35, 58, .12);
   }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  background: var(--fondo);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fondo) 94%, var(--alza)), var(--fondo) 70%) var(--fondo);
   color: var(--tinta);
-  font: 13px/1.4 var(--fuente);
+  font: 13px/1.45 var(--fuente);
+  -webkit-font-smoothing: antialiased;
   cursor: default;
   user-select: none;
   overflow: hidden;
@@ -79,29 +96,31 @@ html.saliendo body { animation: none; opacity: 0; transition: opacity .11s ease-
 
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button:disabled { opacity: .35; cursor: default; }
-svg { display: block; fill: currentColor; }
+svg { display: block; }
+svg:where(:not([fill])) { fill: currentColor; }
 ::selection { background: var(--acento); color: var(--sobre-acento); }
 
 /* ——— Texto ——— */
-.encabezado { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); }
+.encabezado { font-size: 13px; font-weight: 600; color: var(--tenue); }
 .tenue { color: var(--tenue); }
-.valor { font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
+.valor { font-weight: 600; font-size: 16px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .recortado { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vacio { color: var(--tenue); text-align: center; margin: 8px 0; }
 
 /* ——— Barra de nivel: <div class="barra"><i></i></div>, con .medio o .alto en el contenedor ——— */
-.barra { height: 4px; border-radius: 2px; background: var(--pista); overflow: hidden; }
-.barra i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--bien); transition: width .5s, background .5s; }
+.barra { height: 6px; border-radius: 3px; background: var(--pista); box-shadow: var(--hundido); overflow: hidden; }
+.barra i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--bien); transition: width .5s, background .5s; }
 .medio .barra i { background: var(--medio); }
 .alto .barra i { background: var(--alto); }
 .alto .valor { color: var(--alto); }
 .sin-dato .valor { color: var(--tenue); font-weight: 400; }
 
 /* ——— Componentes chicos ——— */
-.insignia { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--pista); color: var(--tenue); white-space: nowrap; }
-.boton { font: inherit; color: var(--tinta); background: var(--pista); border: 1px solid var(--borde); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
-.boton:hover { filter: brightness(1.15); }
-.boton.primario { background: var(--acento); color: var(--sobre-acento); border-color: transparent; font-weight: 600; }
+.insignia { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--pista); color: var(--tenue); white-space: nowrap; }
+.boton { font: inherit; color: var(--tinta); background: var(--pista); border: 0; border-radius: 8px; padding: 6px 13px; font-weight: 500; cursor: pointer; box-shadow: inset 0 1px 0 var(--luz), 0 1px 2px rgba(0, 0, 0, .2); transition: filter .12s; }
+.boton:hover:not(:disabled) { filter: brightness(1.12); }
+:root[data-tema="claro"] .boton:hover:not(:disabled) { filter: brightness(.97); }
+.boton.primario { background: var(--acento); color: var(--sobre-acento); font-weight: 600; }
 .boton.peligro { color: var(--alto); }
-.boton.chico { padding: 2px 7px; font-size: 12px; }
+.boton.chico { padding: 3px 9px; font-size: 12px; }
 input[type=range] { accent-color: var(--acento); }

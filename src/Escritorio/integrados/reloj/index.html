@@ -7,8 +7,8 @@
   <script src="../comun/puente.js"></script>
   <style>
     body { display: grid; place-content: center; text-align: center; gap: 2px; padding: 8px 12px; }
-    .hora { font-family: var(--fuente-titulo); font-size: 46px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .hora small { font-size: .4em; font-weight: 500; color: var(--tenue); margin-left: 6px; letter-spacing: .04em; }
+    .hora { font-family: var(--fuente-titulo); font-size: 52px; font-weight: 500; line-height: 1.05; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .hora small { font-size: .36em; font-weight: 500; color: var(--tenue); margin-left: 6px; letter-spacing: 0; }
     .fecha { font-size: 14px; color: var(--tenue); }
     .fecha[hidden], .analogico, .palabras { display: none; }
 
@@ -24,7 +24,7 @@
     [data-diseno="analogico"] .hora { display: none; }
     [data-diseno="analogico"] .analogico { display: block; width: min(86vh, 120px); height: min(86vh, 120px); }
     [data-diseno="analogico"] .fecha { font-size: 15px; color: var(--tinta); max-width: 9em; }
-    .analogico .esfera { fill: var(--panel); stroke: var(--borde); stroke-width: 1.5; }
+    .analogico .esfera { fill: var(--panel); stroke: var(--borde); stroke-width: 1; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3)); }
     .analogico .marca { stroke: var(--tenue); stroke-width: 1.2; stroke-linecap: round; }
     .analogico .marca.grande { stroke: var(--tinta); stroke-width: 2.4; }
     .analogico .aguja { stroke: var(--tinta); stroke-linecap: round; }

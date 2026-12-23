@@ -1,7 +1,12 @@
 # Cambios
 
-## 0.10.1
+## 0.11.0
 
+- Menú de la bandeja más corto: escritorios, widgets, ventanas, ocultar, bloquear, configuración y salir. Lo demás pasó a Configuración. El menú tiene los colores de los widgets, en claro o en oscuro.
+- Configuración rehecha: secciones a la izquierda, una opción por fila, y widgets, escritorios y reglas en listas que se despliegan. Lo que se usa menos queda en «Más opciones». Hay secciones nuevas de Apariencia, Sonido y Avanzado.
+- «Descartar» devuelve lo que no se ha guardado, y se avisa cuando hay cambios sin guardar.
+- Diseño nuevo con los mismos colores: letra Figtree (abierta, incluida en la app), relieve suave en lugar de bordes y más aire entre elementos.
+- Baterías: los íconos se ven de trazo, como debían. Salían rellenos.
 - Mezclador: dejarlo abierto llenaba poco a poco la memoria de Windows («Bloque paginado» y «no paginado» en el Administrador de tareas). Cada lectura dejaba vivos objetos de audio a los que Windows seguía mandando avisos. Ahora se sueltan al terminar y el audio se lee en un hilo propio. Afectaba a todas las versiones publicadas hasta la 0.10.0.
 - El repositorio cambió de nombre a `Aplicaciones-en-pantalla-secundaria`. La app busca ahí las versiones nuevas, y corrige sola la dirección guardada en `config.json`.
 - Documentación: portada nueva en `README.md`, y el manual (`docs/MANUAL.md`) al día con las versiones 0.8.1 a 0.10.0.

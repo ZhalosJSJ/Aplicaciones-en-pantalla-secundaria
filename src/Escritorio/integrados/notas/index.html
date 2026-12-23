@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="../comun/estilo.css">
   <script src="../comun/puente.js"></script>
   <style>
-    body { display: grid; grid-template-rows: auto 1fr; padding: 10px 12px 8px; gap: 6px; }
+    body { display: grid; grid-template-rows: auto 1fr; padding: 14px 18px 12px; gap: 8px; }
     header { display: flex; justify-content: space-between; align-items: baseline; }
     header .estado { font-size: 11px; color: var(--tenue); transition: opacity .4s; }
     header .estado.oculto { opacity: 0; }
@@ -25,7 +25,7 @@
     [data-diseno="adhesiva"] .encabezado { color: var(--tenue); }
 
     /* ——— Cuaderno: renglones y margen rojo ——— */
-    [data-diseno="cuaderno"] { --renglon: 24px; padding-left: 40px; }
+    [data-diseno="cuaderno"] { --renglon: 24px; padding-left: 42px; }
     /* Con :root para ganarle a la regla del vidrio de estilo.css, que pone «background» entero. */
     :root body[data-diseno="cuaderno"] { background-image:linear-gradient(90deg, transparent 30px, color-mix(in srgb, var(--alto) 55%, transparent) 30px 31px, transparent 31px); }
     [data-diseno="cuaderno"] textarea {

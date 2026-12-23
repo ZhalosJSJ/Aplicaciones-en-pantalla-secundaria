@@ -8,7 +8,7 @@ Es un solo archivo, `Escritorio.exe`. No necesita instalar Python, .NET ni nada 
 
 En GitHub, **Releases** tiene cada versión publicada con su `Escritorio-<versión>.exe`. Las compilaciones de cada cambio están en **Actions** → la ejecución de **Compilar** → **Artifacts** (un .zip con el .exe adentro).
 
-Una vez instalada, la app **busca versiones nuevas sola** una vez al día (y con bandeja → **Buscar actualizaciones**): si hay una, avisa con un globo; al hacerle clic la descarga y la instala. Se desactiva en Configuración → General.
+Una vez instalada, la app **busca versiones nuevas sola** una vez al día (y con Configuración → General → **Buscar ahora**): si hay una, avisa con un globo; al hacerle clic la descarga y la instala. Se desactiva en Configuración → General.
 
 La primera vez, Windows puede mostrar «Windows protegió su PC», porque el .exe no está firmado: **Más información → Ejecutar de todas formas**.
 
@@ -16,28 +16,24 @@ La primera vez, Windows puede mostrar «Windows protegió su PC», porque el .ex
 
 1. Abra `Escritorio.exe`. Aparece un ícono en la bandeja, junto al reloj.
 2. Clic derecho en el ícono → **Instalar en este equipo**. Se copia a `%LOCALAPPDATA%\Programs\Escritorio`, aparece en el menú Inicio y en **Configuración → Aplicaciones** (desde ahí se desinstala). No pide permisos de administrador.
-3. Si quiere que arranque solo: **Iniciar con Windows**. La primera vez la app ofrece crear un **acceso directo en el escritorio** de Windows; también se crea desde la bandeja o desde Configuración → General.
+3. Si quiere que arranque solo: Configuración → General → **Iniciar con Windows**. La primera vez la app ofrece crear un **acceso directo en el escritorio** de Windows; también se crea desde Configuración → General.
 
 **Actualizar:** abra el `Escritorio.exe` nuevo, nada más. Él cierra la copia que esté abierta, reemplaza la instalada, borra lo que sobre de la versión anterior y se vuelve a abrir desde la instalación (avisa con un globo). Si abre por error un `.exe` más viejo que el instalado, no lo degrada: abre el instalado. Para probar una compilación sin tocar la instalada: `Escritorio.exe --sin-actualizar`.
 
 ## El menú de la bandeja
 
+Tiene solo lo de todos los días. Lo demás está en **Configuración**.
+
 | Opción | Qué hace |
 |---|---|
 | Escritorios | Cambia de escritorio (ver abajo), o vuelve al modo libre. |
-| Widgets | Todos los widgets disponibles, con una marca en los que se ven: clic para mostrar u ocultar. Desde ahí también se agregan los incluidos que falten y los propios. |
-| Configuración… | Una ventana con todo lo configurable, por pestañas: general, widgets, escritorios, ventanas y atajos. Guarda y aplica al momento (Ctrl+S). |
-| Pantalla de los widgets | Elige en qué pantalla van los widgets. |
+| Widgets | Todos los widgets, con una marca en los que se ven: clic para mostrar u ocultar. **Agregar o cambiar…** abre esa página de la configuración. |
+| Ventanas | Acomoda las ventanas de otros programas, recuerda dónde está una, o abre las reglas (ver abajo). |
 | Ocultar widgets | Los esconde todos hasta que los vuelva a mostrar. Lo mismo hace un triple clic en una parte vacía del fondo del escritorio (se apaga en Configuración → General o con `"ocultarConTripleClic": false`). |
-| Pausar horario | Deja de cambiar de escritorio por horario hasta que lo reanude. |
 | Bloquear posición | Oculta la franja de arrastre para no moverlos sin querer. |
-| Restablecer posiciones | Los devuelve a su lugar inicial. |
-| Recargar | Vuelve a leer `config.json` y a abrir los widgets. |
-| Organizar ventanas | Ver abajo. |
-| Iniciar con Windows | Arranca solo al iniciar sesión. |
-| Abrir configuración / carpeta de widgets | Abre `config.json` o la carpeta de sus widgets propios. |
-| Buscar actualizaciones | Consulta GitHub Releases y, si hay una versión nueva, la descarga e instala. |
-| Ver registro | Abre `registro.log`, donde quedan los errores. |
+| Pausar horario | Deja de cambiar de escritorio por horario hasta que lo reanude. Aparece si algún escritorio tiene horario. |
+| Instalar en este equipo | Aparece solo si todavía no está instalada. |
+| Configuración… | Todo lo configurable. |
 | Salir | Cierra todo. |
 
 Para mover un widget, arrástrelo desde la franja delgada de su borde superior. Los widgets no aparecen en la barra de tareas ni en Alt+Tab, y vuelven detrás de las demás ventanas cuando deja de usarlos. Si conecta o desconecta una pantalla, se reacomodan solos.
@@ -110,13 +106,12 @@ Un escritorio puede activarse solo a ciertas horas (Configuración → Escritori
 Para que, por ejemplo, Discord se abra siempre en la segunda pantalla:
 
 1. Abra Discord y déjelo donde y del tamaño que lo quiere (o maximizado).
-2. Bandeja → **Organizar ventanas → Recordar dónde está… → Discord**.
+2. Bandeja → **Ventanas → Recordar dónde está… → Discord**.
 
 Desde entonces, cada vez que se abra, va a ese lugar. Solo se acomoda al aparecer: después puede moverlo libremente. Si está en un escritorio, el menú pregunta si la regla vale **solo en ese escritorio** o **en todos**.
 
-- **Acomodar las abiertas ahora** aplica las reglas a lo que ya está abierto.
-- **Olvidar regla** quita una.
-- **Acomodar las nuevas automáticamente** las activa o desactiva todas.
+- **Acomodar ahora** aplica las reglas a lo que ya está abierto.
+- **Ver las reglas…** abre Configuración → Ventanas, donde se cambian, se quitan o se apagan todas. Las de un escritorio están dentro de ese escritorio.
 
 Las reglas quedan en `config.json` y se pueden escribir a mano:
 
@@ -146,7 +141,7 @@ Usa el mismo dato que muestra **Configuración → Bluetooth y dispositivos**. P
 
 ## Tema y estilo de los widgets
 
-Los widgets incluidos comparten un sistema de estilos y un **tema**: oscuro (por defecto), claro, o «como Windows» (`"tema": "oscuro" | "claro" | "auto"`, o Configuración → General). Un widget propio puede usar el mismo estilo y el tema con dos líneas en su `index.html`:
+Los widgets incluidos comparten un sistema de estilos y un **tema**: oscuro (por defecto), claro, o «como Windows» (`"tema": "oscuro" | "claro" | "auto"`, o Configuración → Apariencia). Un widget propio puede usar el mismo estilo y el tema con dos líneas en su `index.html`:
 
 ```html
 <link rel="stylesheet" href="https://app.escritorio/comun/estilo.css">
@@ -187,13 +182,18 @@ Un escritorio puede cambiar el fondo de cada pantalla al activarse, y al salir d
 
 ## Configuración sin editar archivos
 
-Bandeja → **Configuración…** abre una ventana con pestañas:
+Bandeja → **Configuración…** abre una ventana con las secciones a la izquierda. Los widgets, los escritorios y las reglas salen en listas: pulse uno para ver sus opciones, y **Más opciones** para lo que se usa menos.
 
-- **General**: pantalla de los widgets, iniciar con Windows, acomodar ventanas y «atenuar al hablar».
-- **Widgets**: cada widget con su título, tamaño, lado, pantalla, si es fijo, su color de fondo y, en el reproductor, el diseño. Abajo se agregan los incluidos que falten, un widget propio o una dirección web.
-- **Escritorios**: título, atajo de teclado, pantalla, si apila los widgets, con qué programas se activa solo, qué widgets muestra y en qué orden (flechas), y sus reglas de ventanas.
+- **General**: pantalla de los widgets, triple clic, inicio con Windows, acceso directo y actualizaciones.
+- **Apariencia**: tema, color y transparencia.
+- **Widgets**: cuáles se ven, su nombre, diseño y tamaño. Abajo se agregan los incluidos, un widget propio o una página web.
+- **Escritorios**: qué widgets muestra cada uno y en qué orden, su tema, su atajo, cuándo se activa solo y sus reglas de ventanas.
 - **Ventanas**: las reglas generales.
+- **Sonido**: carátulas, navegadores y «atenuar al hablar».
 - **Atajos**: las teclas globales.
+- **Avanzado**: restablecer posiciones, volver a leer la configuración, y abrir `config.json`, el registro o la carpeta de widgets.
+
+La apariencia, el diseño, la opacidad y el zoom se ven al instante. **Guardar cambios** (Ctrl+S) los deja fijos y **Descartar** vuelve a lo guardado.
 
 Lo que no esté ahí sigue en `config.json` («Abrir config.json»). Al instalar una versión nueva, los widgets incluidos que falten se agregan solos a su configuración (una sola vez: si después quita uno, no vuelve).
 
@@ -220,7 +220,7 @@ Un escritorio puede activarse solo cuando se abre un programa, y volver al anter
 
 ## Atenuar al hablar
 
-Mientras mantiene **Espacio** sobre el Gran Sabio (es decir, mientras graba), los demás programas bajan a un cuarto de su volumen y vuelven al soltar. Se ajusta en Configuración → General (`"atenuar": { "activo": true, "widget": "gran-sabio", "nivel": 0.25 }`). El propio Escritorio, donde suena la voz del Gran Sabio, no se baja.
+Mientras mantiene **Espacio** sobre el Gran Sabio (es decir, mientras graba), los demás programas bajan a un cuarto de su volumen y vuelven al soltar. Se ajusta en Configuración → Sonido (`"atenuar": { "activo": true, "widget": "gran-sabio", "nivel": 0.25 }`). El propio Escritorio, donde suena la voz del Gran Sabio, no se baja.
 
 ## Rendimiento
 
@@ -228,7 +228,7 @@ El widget `rendimiento` muestra el uso del procesador, la memoria y, con tarjeta
 
 ## Carpeta de aplicaciones
 
-El widget **Aplicaciones** funciona como una carpeta del celular: íconos de los programas con ventana abierta, para dejarlos a mano en un escritorio. Se agrega desde la bandeja (**Widgets → Agregar widget incluido → Aplicaciones**) o en Configuración → Widgets, y se puede repetir para tener varias carpetas.
+El widget **Aplicaciones** funciona como una carpeta del celular: íconos de los programas con ventana abierta, para dejarlos a mano en un escritorio. Se agrega en Configuración → Widgets → Agregar, y se puede repetir para tener varias carpetas.
 
 - **Clic en un ícono**: trae esa aplicación al frente (si estaba minimizada, la restaura). Si tiene varias ventanas, un número lo indica y el siguiente clic pasa a la otra.
 - **✎ (editar)**: elige entre **Todo lo abierto** (la carpeta sigue lo que abre y cierra) y **Las que yo elija** (solo las suyas). En ese modo, **+** agrega una aplicación de las abiertas y **—** la quita. Las elegidas que están cerradas se ven atenuadas: un clic las abre. Un punto verde marca las abiertas.
@@ -239,9 +239,9 @@ El widget **Aplicaciones** funciona como una carpeta del celular: íconos de los
 
 El widget muestra **lo que se esté escuchando**, venga de donde venga: Spotify, YouTube en el navegador, el Reproductor multimedia de Windows… Usa el mismo control que las teclas de reproducción del teclado, así que no hay que configurar nada por app. Trae carátula, progreso (clic en la barra para saltar), anterior/pausa/siguiente, y las teclas **Espacio**, **←** y **→** cuando el widget tiene el foco. Si varias apps suenan a la vez, aparece un selector para elegir cuál mostrar.
 
-**Carátula de lo que suena en el navegador:** Brave y compañía mandan su propio logo cuando la página no publica carátula. Por eso, para los navegadores, la app busca la carátula del álbum en **iTunes (Apple)** con el título y el artista de la pista (nada más sale del equipo) y la muestra si coincide con la canción; si no la encuentra, no inventa nada. Se apaga en Configuración → General → *Reproductor y navegadores*, o con `"reproductor": { "caratulasEnLinea": false }` en `config.json`. Spotify y las demás apps usan su propia carátula, sin consultar nada.
+**Carátula de lo que suena en el navegador:** Brave y compañía mandan su propio logo cuando la página no publica carátula. Por eso, para los navegadores, la app busca la carátula del álbum en **iTunes (Apple)** con el título y el artista de la pista (nada más sale del equipo) y la muestra si coincide con la canción; si no la encuentra, no inventa nada. Se apaga en Configuración → Sonido, o con `"reproductor": { "caratulasEnLinea": false }` en `config.json`. Spotify y las demás apps usan su propia carátula, sin consultar nada.
 
-**Si lo que suena en Brave (u otro navegador) no aparece:** el navegador tiene que publicarlo en los controles multimedia de Windows, y Brave trae esa opción («Hardware Media Key Handling») apagada. Cierre Brave del todo y, en Configuración → General → *Reproductor y navegadores*, pulse **Activar** junto a Brave: la app anota la opción en la configuración del navegador (deja una copia `Local State.escritorio.bak`). Es lo mismo que poner `brave://flags/#hardware-media-key-handling` en *Enabled*.
+**Si lo que suena en Brave (u otro navegador) no aparece:** el navegador tiene que publicarlo en los controles multimedia de Windows, y Brave trae esa opción («Hardware Media Key Handling») apagada. Cierre Brave del todo y, en Configuración → Sonido, pulse **Activar** junto a Brave: la app anota la opción en la configuración del navegador (deja una copia `Local State.escritorio.bak`). Es lo mismo que poner `brave://flags/#hardware-media-key-handling` en *Enabled*.
 
 Tiene **diez diseños**; el botón ◐ del widget los va rotando y recuerda el último. En su tarjeta de la configuración se elige por cuáles pasa. También se fija en `config.json` con `"opciones": { "diseno": "vinilo" }`.
 
@@ -271,7 +271,7 @@ Aparece a la derecha de la pantalla de los widgets, de arriba abajo.
 
 ## Configuración (`config.json`)
 
-Está en `%LOCALAPPDATA%\Escritorio\config.json` (bandeja → **Abrir configuración**). Después de editarlo, use **Recargar**.
+Está en `%LOCALAPPDATA%\Escritorio\config.json` (Configuración → Avanzado). Después de editarlo, use **Recargar** en esa misma página.
 
 ```json
 {
@@ -303,9 +303,9 @@ Cada widget acepta:
 
 ## Crear un widget propio
 
-1. Bandeja → **Abrir carpeta de widgets**. Cree una carpeta, por ejemplo `notas`, con un `index.html`.
+1. Configuración → Widgets → **Abrir carpeta**. Cree una carpeta, por ejemplo `notas`, con un `index.html`.
 2. En `config.json` agregue: `"notas": { "archivo": "notas/index.html", "ancho": 320, "alto": 240, "lado": "abajo-derecha" }`.
-3. Bandeja → **Recargar**.
+3. Configuración → Avanzado → **Recargar**.
 
 Su `localStorage` se conserva entre reinicios. Los widgets de `src/Escritorio/integrados/` sirven de ejemplo.
 

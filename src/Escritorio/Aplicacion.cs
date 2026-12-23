@@ -350,7 +350,7 @@ internal sealed class Aplicacion : ApplicationContext
                 "siguiente" => () => _ = reproductor.Accion("siguiente", null, 0),
                 "anterior" => () => _ = reproductor.Accion("anterior", null, 0),
                 "libre" => () => CambiarEscritorio(null),
-                "configuracion" => AbrirAjustes,
+                "configuracion" => () => AbrirAjustes(),
                 "ocultar" => AlternarOcultos,
                 _ when accion.StartsWith(prefijoActivar, StringComparison.Ordinal) => () => TraerWidget(accion[prefijoActivar.Length..]),
                 _ => null,
@@ -614,6 +614,12 @@ internal sealed class Aplicacion : ApplicationContext
             {
                 case "abrirJson": Abrir(Rutas.Config); break;
                 case "abrirCarpeta": Abrir(Rutas.WidgetsPropios); break;
+                case "verRegistro": Abrir(Rutas.Registro); break;
+                case "restablecerPosiciones": Restablecer(); break;
+                // Después de atender el mensaje: abren diálogos, y WebView2 no admite esperar uno dentro de su aviso.
+                case "buscarActualizaciones": comandos.BeginInvoke(() => { _ = actualizaciones.Revisar(manual: true); }); break;
+                case "recargar": comandos.BeginInvoke(() => { Recargar(); EnviarAjustes(ventana); }); break;
+                case "agregarPropio": comandos.BeginInvoke(() => { AgregarWidgetPropio(); EnviarAjustes(ventana); }); break;
                 default: _ = reproductor.Accion(accion, Texto(mensaje, "sesion"), Numero(mensaje, "posicion")); break;
             }
         }
@@ -652,7 +658,7 @@ internal sealed class Aplicacion : ApplicationContext
                 Registro.Error($"No se pudo habilitar los controles multimedia en «{idNavegador}»", error);
                 ventana.Enviar(JsonSerializer.Serialize(new { tipo = "navegador", ok = false, mensaje = error.Message }));
             }
-            EnviarAjustes(ventana);
+            EnviarAjustes(ventana, conservar: true);
         }
         if (mensaje.TryGetProperty("volumen", out var volumen) && volumen.ValueKind == JsonValueKind.Object && Texto(volumen, "app") is { } app1)
         {
@@ -712,18 +718,25 @@ internal sealed class Aplicacion : ApplicationContext
 
     // --- Ventana de configuración ---
 
-    void AbrirAjustes()
+    const int AnchoAjustes = 980, AltoAjustes = 720;  // a escala 100 %
+
+    public void AbrirAjustes(string? pestana = null)
     {
         if (ventanaAjustes is { IsDisposed: false })
         {
+            if (pestana is not null)
+                ventanaAjustes.Enviar(JsonSerializer.Serialize(new { tipo = "pestana", id = pestana }));
             ventanaAjustes.Activate();
             return;
         }
-        var ajustes = new AjustesWidget { Titulo = "Configuración de Escritorio", Integrado = "ajustes", Fijo = false, Ancho = 800, Alto = 640 };
+        var ajustes = new AjustesWidget { Titulo = "Configuración de Escritorio", Integrado = "ajustes", Fijo = false, Ancho = AnchoAjustes, Alto = AltoAjustes };
+        if (pestana is not null)
+            ajustes.Opciones = new() { ["pestana"] = pestana };
         // Donde está el usuario (la pantalla del mouse), centrada.
         var area = Screen.FromPoint(Cursor.Position).WorkingArea;
         var trabajo = new Rect(area.X, area.Y, area.Width, area.Height);
-        var rect = Geometria.Posicionar(trabajo, Math.Min(800, area.Width - 40), Math.Min(640, area.Height - 40), "centro", 0);
+        double escala = Pantallas.Listar().FirstOrDefault(p => p.Trabajo == trabajo)?.Escala ?? 1;
+        var rect = Geometria.Posicionar(trabajo, Math.Min((int)(AnchoAjustes * escala), area.Width - 40), Math.Min((int)(AltoAjustes * escala), area.Height - 40), "centro", 0);
         ventanaAjustes = new VentanaWidget(this, "ajustes", ajustes, rect, bloqueado: true);
         ventanaAjustes.FormClosed += (_, _) =>
         {
@@ -734,12 +747,13 @@ internal sealed class Aplicacion : ApplicationContext
         ventanaAjustes.Activate();
     }
 
-    void EnviarAjustes(VentanaWidget ventana)
+    void EnviarAjustes(VentanaWidget ventana, bool conservar = false)
     {
         var pantallas = Geometria.Ordenar(Pantallas.Listar());
         var json = JsonSerializer.Serialize(new
         {
             tipo = "ajustes",
+            conservar,  // la página no pierde lo que tenga sin guardar
             config = Config,
             pantallas = pantallas.Select((p, i) => new { valor = Geometria.Describir(p, pantallas), texto = $"Pantalla {i + 1}" + (p.Principal ? " (principal)" : "") }),
             inicioAutomatico = Instalacion.InicioAutomatico,
@@ -832,24 +846,13 @@ internal sealed class Aplicacion : ApplicationContext
     ToolStripMenuItem CrearMenuWidgets()
     {
         var raiz = new ToolStripMenuItem("Widgets");
-        var escritorio = EscritorioActual;
         foreach (var (id, ajustes) in Config.Widgets)
         {
             var nombre = string.IsNullOrWhiteSpace(ajustes.Titulo) ? id : ajustes.Titulo!;
             raiz.DropDownItems.Add(new ToolStripMenuItem(Recortar(nombre), null, (_, _) => AlternarWidget(id)) { Checked = efectivos.ContainsKey(id) });
         }
-        var faltan = Config.IncluidosParaAgregar().ToList();
         raiz.DropDownItems.Add(new ToolStripSeparator());
-        if (faltan.Count > 0)
-        {
-            var agregar = new ToolStripMenuItem("Agregar widget incluido");
-            foreach (var (id, plantilla) in faltan)
-                agregar.DropDownItems.Add(plantilla.Nombre, null, (_, _) => AgregarWidget(id, plantilla));
-            raiz.DropDownItems.Add(agregar);
-        }
-        raiz.DropDownItems.Add("Agregar widget propio…", null, (_, _) => AgregarWidgetPropio());
-        if (escritorio?.Widgets is not null)
-            raiz.DropDownItems.Add(new ToolStripMenuItem($"Marcados: los que se ven en «{escritorio.Nombre(EscritorioActualId!)}»") { Enabled = false });
+        raiz.DropDownItems.Add("Agregar o cambiar…", null, (_, _) => AbrirAjustes("widgets"));
         return raiz;
     }
 
@@ -946,6 +949,7 @@ internal sealed class Aplicacion : ApplicationContext
 
     // --- Menú de la bandeja ---
 
+    // Solo lo de todos los días; lo demás está en Configuración.
     void ConstruirMenu()
     {
         menu.Items.Clear();
@@ -963,72 +967,25 @@ internal sealed class Aplicacion : ApplicationContext
                 Checked = id == EscritorioActualId,
             });
         if (Config.Escritorios.Count == 0)
-            escritorios.DropDownItems.Add(new ToolStripMenuItem("Agregue escritorios en config.json") { Enabled = false });
+            escritorios.DropDownItems.Add(new ToolStripMenuItem("Todavía no hay escritorios") { Enabled = false });
         menu.Items.Add(escritorios);
         menu.Items.Add(CrearMenuWidgets());
-        menu.Items.Add(new ToolStripMenuItem(
-            Config.OcultarConTripleClic ? "Ocultar widgets (o triple clic en el escritorio)" : "Ocultar widgets",
-            null, (_, _) => AlternarOcultos())
-        {
-            Checked = widgetsOcultos,
-        });
-        bool hayHorario = Horario.HayHorarios(Config.Escritorios.Values);
-        menu.Items.Add(new ToolStripMenuItem(hayHorario ? "Pausar horario" : "Pausar horario (ningún escritorio tiene)", null, (_, _) => AlternarPausaHorario())
-        {
-            Checked = Estado.HorarioPausado,
-            Enabled = hayHorario || Estado.HorarioPausado,
-        });
-        menu.Items.Add("Configuración…", null, (_, _) => AbrirAjustes());
-        menu.Items.Add(new ToolStripSeparator());
-
-        var pantallas = Geometria.Ordenar(Pantallas.Listar());
-        var actual = PantallaDeWidgets(pantallas);
-        var submenu = new ToolStripMenuItem("Pantalla de los widgets");
-        for (int i = 0; i < pantallas.Count; i++)
-        {
-            var pantalla = pantallas[i];
-            var texto = $"Pantalla {i + 1}" + (pantalla.Principal ? " (principal)" : "");
-            submenu.DropDownItems.Add(new ToolStripMenuItem(texto, null, (_, _) => ElegirPantalla(pantalla, pantallas))
-            {
-                Checked = pantalla.Nombre == actual.Nombre,
-            });
-        }
-        menu.Items.Add(submenu);
-        menu.Items.Add(new ToolStripMenuItem("Bloquear posición", null, (_, _) => AlternarBloqueo()) { Checked = Estado.Bloqueado });
-        menu.Items.Add("Restablecer posiciones", null, (_, _) => Restablecer());
-        menu.Items.Add("Recargar (relee la configuración)", null, (_, _) => Recargar());
-        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(organizador.CrearMenu());
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(new ToolStripMenuItem("Iniciar con Windows", null, (_, _) => Instalacion.AlternarInicioAutomatico())
-        {
-            Checked = Instalacion.InicioAutomatico,
-        });
+        menu.Items.Add(new ToolStripMenuItem("Ocultar widgets", null, (_, _) => AlternarOcultos()) { Checked = widgetsOcultos });
+        menu.Items.Add(new ToolStripMenuItem("Bloquear posición", null, (_, _) => AlternarBloqueo()) { Checked = Estado.Bloqueado });
+        if (Horario.HayHorarios(Config.Escritorios.Values) || Estado.HorarioPausado)
+            menu.Items.Add(new ToolStripMenuItem("Pausar horario", null, (_, _) => AlternarPausaHorario()) { Checked = Estado.HorarioPausado });
+        menu.Items.Add(new ToolStripSeparator());
         if (!Instalacion.EstaInstalado)
             menu.Items.Add("Instalar en este equipo", null, (_, _) => Instalar());
-        if (!Instalacion.ExisteAccesoEscritorio)
-            menu.Items.Add("Crear acceso directo en el escritorio", null, (_, _) => CrearAccesoDirecto());
-        menu.Items.Add("Buscar actualizaciones", null, (_, _) => _ = actualizaciones.Revisar(manual: true));
-        menu.Items.Add("Abrir config.json", null, (_, _) => Abrir(Rutas.Config));
-        menu.Items.Add("Ver registro", null, (_, _) => Abrir(Rutas.Registro));
-        menu.Items.Add("Abrir carpeta de widgets", null, (_, _) => Abrir(Rutas.WidgetsPropios));
-        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add("Configuración…", null, (_, _) => AbrirAjustes());
         menu.Items.Add("Salir", null, (_, _) => Salir());
+        EstiloMenu.Aplicar(menu, Config.TemaDe(EscritorioActual), Config.AcentoDe(EscritorioActual));
     }
 
     /// <summary>Texto para el menú: corto, y con «&amp;» escapado (si no, el menú lo toma como atajo).</summary>
     public static string Recortar(string texto) => (texto.Length <= 70 ? texto : texto[..67] + "…").Replace("&", "&&");
-
-    void ElegirPantalla(Pantalla pantalla, List<Pantalla> pantallas)
-    {
-        var descripcion = Geometria.Describir(pantalla, pantallas);
-        if (EscritorioActual is { } escritorio && escritorio.Pantalla is not null)
-            escritorio.Pantalla = descripcion;  // este escritorio tiene pantalla propia: se cambia esa
-        else
-            Config.Pantalla = descripcion;
-        GuardarConfig();
-        AplicarEscritorio();
-    }
 
     void AlternarBloqueo()
     {

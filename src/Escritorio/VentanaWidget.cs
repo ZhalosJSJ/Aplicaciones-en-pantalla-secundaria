@@ -152,6 +152,8 @@ internal sealed class VentanaWidget : Form
         base.OnHandleCreated(e);
         if (fijo)
             Win32.RedondearEsquinas(Handle);
+        else if (tema == "oscuro")
+            Win32.BarraOscura(Handle);
         asa.Height = LogicalToDeviceUnits(AltoAsa);
         if (Traslucida)
             AplicarVidrio();

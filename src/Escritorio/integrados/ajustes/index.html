@@ -6,73 +6,127 @@
   <link rel="stylesheet" href="../comun/estilo.css">
   <script src="../comun/puente.js"></script>
   <style>
-    :root { color-scheme: dark; --fondo: #0b1220; --panel: #111b2e; --borde: #22304a; --tinta: #d9e8ff; --tenue: #8fa6c8; --acento: #86e6ff; --sobre-acento: #06101c; --peligro: #ff8a98; --bien: #6ef0be; }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; }
-    body { background: var(--fondo); color: var(--tinta); font: 13px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; display: grid; grid-template-rows: auto 1fr auto; }
-    nav { display: flex; gap: 2px; padding: 10px 16px 0; border-bottom: 1px solid var(--borde); background: var(--panel); }
-    nav button { font: inherit; color: var(--tenue); background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; cursor: pointer; }
-    nav button.activa { color: var(--tinta); border-bottom-color: var(--acento); }
-    main { overflow-y: auto; padding: 16px; scrollbar-width: thin; }
-    section[hidden] { display: none; }
-    h2 { font-size: 15px; margin: 0 0 10px; }
-    h3 { font-size: 13px; margin: 14px 0 6px; color: var(--tenue); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-    p.nota { color: var(--tenue); margin: 4px 0 10px; }
-    .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
-    .tarjeta header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-    .tarjeta header .titulo { flex: 1; font-weight: 600; font-size: 14px; }
-    .fila { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; }
-    label.campo { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--tenue); }
-    label.marca { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--tinta); padding-bottom: 6px; }
-    input[type=text], input[type=number], input[type=url], select { font: inherit; color: var(--tinta); background: #0a1322; border: 1px solid var(--borde); border-radius: 6px; padding: 5px 8px; min-width: 0; }
-    input[type=number] { width: 84px; }
-    input[type=time] { font: inherit; color: var(--tinta); background: #0a1322; border: 1px solid var(--borde); border-radius: 6px; padding: 4px 8px; color-scheme: dark; }
-    input[type=text].corto { width: 110px; }
-    input[type=text].medio { width: 180px; }
-    input[type=text].largo { width: 100%; }
-    input[type=color] { width: 36px; height: 29px; padding: 2px; border: 1px solid var(--borde); border-radius: 6px; background: #0a1322; }
-    input[type=range] { accent-color: var(--acento); }
-    input:focus, select:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
-    .insignia { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #1a2740; color: var(--tenue); white-space: nowrap; }
-    button.boton { font: inherit; color: var(--tinta); background: #1a2740; border: 1px solid var(--borde); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
-    button.boton:hover { background: #22304a; }
-    button.boton.primario { background: var(--acento); color: var(--sobre-acento); border-color: transparent; font-weight: 600; }
-    button.boton.peligro { color: var(--peligro); }
-    button.boton.chico { padding: 2px 7px; font-size: 12px; }
-    .regla { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--borde); }
-    .regla:first-of-type { border-top: 0; }
-    .regla .acciones { display: flex; align-items: end; justify-content: end; }
-    ul.orden { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-    ul.orden li { display: flex; align-items: center; gap: 8px; }
-    ul.orden li .nombre { flex: 1; }
-    footer { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--borde); background: var(--panel); }
-    footer .estado { flex: 1; color: var(--tenue); }
-    footer .estado.ok { color: var(--bien); }
-    footer .estado.error { color: var(--peligro); }
-    code { background: #1a2740; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
-    .vacio { color: var(--tenue); padding: 10px 0; }
+    body { display: grid; grid-template: minmax(0, 1fr) auto / 216px minmax(0, 1fr); font-size: 14px; background: var(--fondo); }
+    [hidden] { display: none !important; }
+
+    /* ——— Barra lateral ——— */
+    aside { grid-row: 1 / 3; display: flex; flex-direction: column; gap: 2px; padding: 20px 12px 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 95%, var(--alza)), var(--panel) 45%); box-shadow: 1px 0 0 var(--borde); }
+    aside h1 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; margin: 0 10px 16px; }
+    aside button { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 9px; color: var(--tenue); font-weight: 500; text-align: left; transition: background .12s, color .12s; }
+    aside button:hover { color: var(--tinta); background: color-mix(in srgb, var(--pista) 55%, transparent); }
+    aside button.activa { color: var(--tinta); background: var(--pista); box-shadow: inset 0 1px 0 var(--luz), 0 1px 2px rgba(0, 0, 0, .18); }
+    aside button.activa svg { color: var(--acento); }
+    aside svg, .icono svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    aside .version { margin: auto 10px 0; font-size: 12px; color: var(--tenue); }
+
+    /* ——— Contenido ——— */
+    main { overflow-y: auto; padding: 24px 32px 32px; scrollbar-width: thin; scrollbar-color: var(--borde) transparent; }
+    section { max-width: 720px; margin: 0 auto; }
+    h2 { font-size: 24px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 4px; }
+    .intro { color: var(--tenue); margin: 0 0 22px; max-width: 60ch; }
+    h3 { font-size: 13px; font-weight: 600; color: var(--tenue); margin: 24px 2px 8px; }
+    .tarjeta { background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 95%, var(--alza)), var(--panel) 80px); border-radius: 14px; box-shadow: inset 0 1px 0 var(--luz), var(--sombra); overflow: hidden; }
+
+    /* Una opción por fila: qué es a la izquierda, el control a la derecha. */
+    .opcion { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 11px 16px; min-height: 52px; }
+    .opcion + .opcion, .cuerpo > * + .opcion, .opcion + details.mas { border-top: 1px solid color-mix(in srgb, var(--borde) 60%, transparent); }
+    .opcion .que { min-width: 0; }
+    .opcion .que small { display: block; font-size: 12.5px; color: var(--tenue); margin-top: 1px; max-width: 52ch; }
+    .opcion .control { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: none; }
+    .opcion.ancha { flex-direction: column; align-items: stretch; gap: 8px; }
+    .opcion.ancha .control { justify-content: flex-start; flex-wrap: wrap; }
+
+    /* ——— Listas que se abren: una línea por elemento, el detalle al pulsar ——— */
+    .lista { display: grid; gap: 8px; }
+    summary { list-style: none; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    details.item > summary { display: flex; align-items: center; gap: 13px; padding: 11px 16px; }
+    details.item > summary:hover { background: color-mix(in srgb, var(--pista) 40%, transparent); }
+    .icono { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; color: var(--acento); background: var(--pista); box-shadow: inset 0 1px 0 var(--luz); }
+    summary .nombre { flex: 1; min-width: 0; font-weight: 600; }
+    summary .nombre small { display: block; font-weight: 400; font-size: 12.5px; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .flecha { width: 8px; height: 8px; border-right: 1.8px solid var(--tenue); border-bottom: 1.8px solid var(--tenue); transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; flex: none; margin: 0 4px; }
+    details[open] > summary > .flecha { transform: rotate(225deg) translate(-2px, -2px); }
+    details.item > .cuerpo { border-top: 1px solid color-mix(in srgb, var(--borde) 60%, transparent); }
+    details.mas > summary { display: flex; align-items: center; gap: 8px; padding: 11px 16px; color: var(--tenue); font-weight: 500; }
+    details.mas > summary:hover { color: var(--tinta); }
+    details.mas > .cuerpo { background: color-mix(in srgb, var(--fondo) 45%, transparent); }
+    .pie-item { display: flex; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid color-mix(in srgb, var(--borde) 60%, transparent); }
+
+    /* ——— Controles ——— */
+    input:not([type]), input[type=text], input[type=number], input[type=time], select { font: inherit; color: var(--tinta); background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; padding: 6px 10px; height: 34px; min-width: 0; box-shadow: var(--hundido); }
+    select { appearance: none; padding-right: 28px; max-width: 280px; cursor: pointer; text-overflow: ellipsis; background: var(--pista) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%238094b5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg>') right 8px center / 15px no-repeat; box-shadow: inset 0 1px 0 var(--luz); border-color: transparent; }
+    select option { background: var(--panel); color: var(--tinta); }
+    input[type=number] { width: 84px; font-variant-numeric: tabular-nums; }
+    input.corto { width: 130px; } input.medio { width: 220px; } input.largo { width: 100%; }
+    input::placeholder { color: color-mix(in srgb, var(--tenue) 65%, transparent); }
+    input[type=color] { width: 40px; height: 34px; padding: 4px; border: 0; border-radius: 8px; background: var(--pista); cursor: pointer; }
+    input[type=color]::-webkit-color-swatch-wrapper { padding: 0; } input[type=color]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+    input[type=color]:disabled { opacity: .35; cursor: default; }
+    input[type=range] { width: 160px; }
+    .cifra { min-width: 44px; text-align: right; color: var(--tenue); font-variant-numeric: tabular-nums; }
+    :is(input, select, button, summary):focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+    details.item > summary:focus-visible { outline-offset: -2px; border-radius: 14px; }
+    input.interruptor { appearance: none; width: 40px; height: 23px; margin: 0; border-radius: 12px; background: var(--borde); position: relative; cursor: pointer; flex: none; transition: background .15s; box-shadow: var(--hundido); }
+    input.interruptor::before { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); transition: transform .15s; }
+    input.interruptor:checked { background: var(--acento); }
+    input.interruptor:checked::before { transform: translateX(17px); background: var(--sobre-acento); }
+    .fichas { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fichas label { padding: 5px 12px; border-radius: 999px; background: var(--pista); color: var(--tenue); cursor: pointer; font-size: 13px; }
+    .fichas label:has(:checked) { background: color-mix(in srgb, var(--acento) 20%, var(--pista)); color: var(--tinta); }
+    .fichas label:focus-within { outline: 2px solid var(--acento); }
+    .fichas input { position: absolute; opacity: 0; pointer-events: none; }
+    .mover { width: 28px; height: 28px; border-radius: 7px; color: var(--tenue); } .mover:hover:not(:disabled) { background: var(--pista); color: var(--tinta); }
+    code { background: var(--pista); padding: 1px 6px; border-radius: 5px; font: 12px var(--fuente-mono); }
+    .vacio { text-align: left; padding: 14px 16px; margin: 0; }
+
+    footer { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 11px 32px; border-top: 1px solid var(--borde); }
+    footer .estado { flex: 1; color: var(--tenue); } footer .estado.ok { color: var(--bien); } footer .estado.error { color: var(--alto); }
+
+    /* Ventana angosta: la barra lateral queda en íconos. */
+    @media (max-width: 760px) {
+      body { grid-template-columns: 62px minmax(0, 1fr); }
+      aside h1, aside .version { display: none; } aside button { font-size: 0; justify-content: center; }
+      main, footer { padding-left: 18px; padding-right: 18px; }
+      .opcion { flex-wrap: wrap; }
+    }
   </style>
 </head>
 <body>
-  <nav id="pestanas"></nav>
+  <aside><h1>Escritorio</h1><nav id="pestanas" style="display:grid;gap:2px"></nav><span class="version" id="version"></span></aside>
   <main id="contenido"><p class="vacio">Cargando la configuración…</p></main>
   <footer>
-    <span class="estado" id="estado"></span>
-    <button class="boton" id="abrirJson" title="Para lo que no esté en este panel">Abrir config.json</button>
-    <button class="boton" id="abrirCarpeta">Carpeta de widgets</button>
-    <button class="boton primario" id="guardar">Guardar y aplicar</button>
+    <span class="estado" id="estado" role="status"></span>
+    <button class="boton" id="descartar" hidden>Descartar</button>
+    <button class="boton primario" id="guardar" disabled>Guardar cambios</button>
   </footer>
 
   <script>
-    const puente = window.chrome && window.chrome.webview;
-    const enviar = m => { if (puente) puente.postMessage(m); };
-    let datos = null, config = null;
-    let pestana = localStorage.getItem('pestana') || 'general';
+    const enviar = Escritorio.enviar;
+    let datos = null, config = null, original = '';
+    const abiertos = new Set();  // qué elementos de las listas están desplegados
 
-    const PESTANAS = [['general', 'General'], ['widgets', 'Widgets'], ['escritorios', 'Escritorios'], ['ventanas', 'Ventanas'], ['atajos', 'Atajos']];
+    const PESTANAS = [
+      ['general', 'General', '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'],
+      ['apariencia', 'Apariencia', '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>'],
+      ['widgets', 'Widgets', '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
+      ['escritorios', 'Escritorios', '<rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M9 20.5h6"/>'],
+      ['ventanas', 'Ventanas', '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17"/>'],
+      ['sonido', 'Sonido', '<path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>'],
+      ['atajos', 'Atajos', '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/>'],
+      ['avanzado', 'Avanzado', '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>'],
+    ];
+    const existe = id => PESTANAS.some(p => p[0] === id);
+    let pestana = Escritorio.opcion('pestana', '') || localStorage.getItem('pestana');
+    if (!existe(pestana)) pestana = 'general';
+    const ICONOS = {
+      reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', baterias: '<rect x="3" y="8" width="16" height="9" rx="2.5"/><path d="M21.5 11v3M6.5 11v3M10 11v3"/>',
+      reproductor: PESTANAS[5][2], rendimiento: '<path d="M3 13h4l3-7 4 12 3-5h4"/>', notas: '<path d="M6 4h12v11l-5 5H6zM13 20v-5h5M9 8.5h6M9 12h4"/>',
+      carpeta: PESTANAS[2][2], escritorio: PESTANAS[3][2], ventana: PESTANAS[4][2], web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17-5-5-5-12 0-17z"/>',
+    };
     const DESCRIPCION_ATAJO = { alternar: 'Reproducir o pausar', siguiente: 'Siguiente pista', anterior: 'Pista anterior', libre: 'Escritorio libre', configuracion: 'Abrir esta configuración', ocultar: 'Ocultar o mostrar los widgets' };
 
-    // ——— Ayudas para armar la página
+    // ——— Piezas
     function el(etiqueta, atributos = {}, ...hijos) {
       const nodo = document.createElement(etiqueta);
       for (const [k, v] of Object.entries(atributos)) {
@@ -82,13 +136,9 @@
         else if (k === 'value') nodo.value = v ?? '';
         else nodo.setAttribute(k, v);
       }
-      for (const h of hijos.flat()) if (h !== null && h !== undefined) nodo.append(h.nodeType ? h : document.createTextNode(h));
+      for (const h of hijos.flat(Infinity)) if (h !== null && h !== undefined) nodo.append(h.nodeType ? h : document.createTextNode(h));
       return nodo;
     }
-    const campo = (texto, control) => el('label', { class: 'campo' }, texto, control);
-    const marca = (texto, checked, oninput) => el('label', { class: 'marca' }, el('input', { type: 'checkbox', checked, onchange: e => oninput(e.target.checked) }), texto);
-    const texto = (valor, oninput, clase = 'medio', extra = {}) => el('input', { type: 'text', class: clase, value: valor ?? '', oninput: e => oninput(e.target.value), ...extra });
-    const numero = (valor, oninput, extra = {}) => el('input', { type: 'number', value: valor ?? '', oninput: e => oninput(e.target.value === '' ? null : Number(e.target.value)), ...extra });
     function selector(opciones, valor, onchange, vacio) {
       const s = el('select', { onchange: e => onchange(e.target.value === '' ? null : e.target.value) });
       if (vacio !== undefined) s.append(el('option', { value: '' }, vacio));
@@ -98,126 +148,93 @@
       s.value = valor === null || valor === undefined ? '' : String(valor);
       return s;
     }
-    function deslizador(etiqueta, valor, min, max, oninput) {
-      const titulo = el('span', {}, `${etiqueta}: ${valor} %`);
-      return el('label', { class: 'campo' }, titulo, el('input', { type: 'range', min, max, value: valor, oninput: e => { titulo.textContent = `${etiqueta}: ${e.target.value} %`; oninput(Number(e.target.value)); } }));
+    const svg = trazo => { const s = document.createElement('template'); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${trazo}</svg>`; return s.content.firstChild; };
+    const texto = (valor, oninput, clase = 'medio', extra = {}) => el('input', { type: 'text', class: clase, value: valor ?? '', oninput: e => oninput(e.target.value), ...extra });
+    const numero = (valor, oninput, extra = {}) => el('input', { type: 'number', value: valor ?? '', oninput: e => oninput(e.target.value === '' ? null : Number(e.target.value)), ...extra });
+    const interruptor = (checked, alCambiar, extra = {}) => el('input', { type: 'checkbox', class: 'interruptor', role: 'switch', checked, onchange: e => alCambiar(e.target.checked), ...extra });
+    const boton = (rotulo, onclick, clase = '', extra = {}) => el('button', { class: `boton ${clase}`, onclick, ...extra }, rotulo);
+    const tarjeta = (...hijos) => el('div', { class: 'tarjeta' }, ...hijos);
+    // Una opción: nombre, explicación corta (o null) y sus controles. El nombre rotula al primer control.
+    let serie = 0;
+    function opcion(nombre, nota, ...controles) { return armarOpcion('opcion', nombre, nota, controles); }
+    function opcionAncha(nombre, nota, ...controles) { return armarOpcion('opcion ancha', nombre, nota, controles); }
+    function armarOpcion(clase, nombre, nota, controles) {
+      controles = controles.flat();
+      const rotulo = el('label', {}, nombre);
+      const primero = controles.find(c => c && c.matches && c.matches('input, select'));
+      if (primero) { primero.id = primero.id || `c${++serie}`; rotulo.htmlFor = primero.id; }
+      for (const c of controles) if (c && c !== primero && c.matches && c.matches('input, select') && !c.hasAttribute('aria-label')) c.setAttribute('aria-label', nombre);
+      return el('div', { class: clase }, el('div', { class: 'que' }, rotulo, nota ? el('small', {}, nota) : null), el('div', { class: 'control' }, controles));
     }
-    // Color de acento: una casilla «propio» y el color; sin la casilla, null (el general o el del tema).
-    function campoAcento(etiqueta, valor, alCambiar, colorInicial = '#86e6ff') {
-      const color = el('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(valor || '') ? valor : colorInicial, disabled: !valor, oninput: e => alCambiar(e.target.value) });
-      const casilla = el('input', { type: 'checkbox', checked: !!valor, onchange: e => { color.disabled = !e.target.checked; alCambiar(e.target.checked ? color.value : null); } });
-      return el('label', { class: 'campo' }, etiqueta, el('span', { class: 'fila' }, casilla, color));
+    function deslizador(valor, min, max, oninput) {
+      const cifra = el('span', { class: 'cifra' }, `${valor} %`);
+      return [el('input', { type: 'range', min, max, value: valor, oninput: e => { cifra.textContent = `${e.target.value} %`; oninput(Number(e.target.value)); } }), cifra];
     }
-    const TEMAS = [{ valor: 'oscuro', texto: 'Oscuro' }, { valor: 'claro', texto: 'Claro' }, { valor: 'auto', texto: 'Como Windows' }];
-    const opcionesLados = () => datos.lados.map(l => ({ valor: l, texto: l }));
-    const opcionesPantallas = () => datos.pantallas.map(p => ({ valor: p.valor, texto: p.texto })).concat([{ valor: 'secundaria', texto: 'Secundaria (la primera que no es principal)' }, { valor: 'principal', texto: 'Principal' }].filter(x => !datos.pantallas.some(p => p.valor === x.valor)));
-    const medidaATexto = m => m === null || m === undefined ? '' : String(m);
-    const textoAMedida = t => { t = (t || '').trim(); if (!t) return null; if (/^\d+$/.test(t)) return Number(t); return t; };
-    const normalizarMedida = t => t === '' ? null : t;
+    function desplegable(clase, clave, cabecera, contenido) {
+      const d = el('details', { class: clase, ontoggle: e => { if (e.target === d) { if (d.open) abiertos.add(clave); else abiertos.delete(clave); } } }, el('summary', {}, cabecera, el('span', { class: 'flecha' })), el('div', { class: 'cuerpo' }, contenido));
+      d.open = abiertos.has(clave);
+      return d;
+    }
+    const mas = (clave, nombre, ...contenido) => desplegable('mas', clave, [nombre], contenido);
+    const item = (clave, icono, nombre, resumen, extra, ...contenido) => desplegable('item tarjeta', clave, [el('span', { class: 'icono' }, svg(ICONOS[icono])), el('span', { class: 'nombre' }, nombre, el('small', {}, resumen)), extra], contenido);
+    const quitar = (que, alQuitar) => el('div', { class: 'pie-item' }, boton(que, alQuitar, 'chico peligro'));
+    // Color de acento: con el interruptor apagado, null (el general o el del tema).
+    function acento(valor, alCambiar) {
+      const color = el('input', { type: 'color', 'aria-label': 'Color', value: /^#[0-9a-f]{6}$/i.test(valor || '') ? valor : '#86e6ff', disabled: !valor, oninput: e => alCambiar(e.target.value) });
+      return [interruptor(!!valor, v => { color.disabled = !v; alCambiar(v ? color.value : null); }), color];
+    }
+    const poner = (objeto, clave) => v => { if (v === null || v === '') delete objeto[clave]; else objeto[clave] = v; };
+    const ponerOpcion = (w, clave, v) => { w.opciones = w.opciones || {}; if (v === null || v === '') delete w.opciones[clave]; else w.opciones[clave] = v; };
 
-    // ——— Pintar
+    const TEMAS = [{ valor: 'oscuro', texto: 'Oscuro' }, { valor: 'claro', texto: 'Claro' }, { valor: 'auto', texto: 'Como Windows' }];
+    const legible = t => { t = String(t || '').replace(/-/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
+    const opcionesLados = () => datos.lados.map(l => ({ valor: l, texto: legible(l) }));
+    const opcionesPantallas = () => datos.pantallas.map(p => ({ valor: p.valor, texto: p.texto })).concat([{ valor: 'secundaria', texto: 'Secundaria' }, { valor: 'principal', texto: 'Principal' }].filter(x => !datos.pantallas.some(p => p.valor === x.valor)));
+    const nombrePantalla = v => (opcionesPantallas().find(p => p.valor === v) || { texto: v }).texto;
+    const textoAMedida = t => { t = (t || '').trim(); if (!t) return null; return /^\d+$/.test(t) ? Number(t) : t; };
+    const nombreWidget = id => (config.widgets[id] && config.widgets[id].titulo) || id;
+
+    // ——— Páginas
+    const PAGINAS = { general: pintarGeneral, apariencia: pintarApariencia, widgets: pintarWidgets, escritorios: pintarEscritorios, ventanas: pintarVentanas, sonido: pintarSonido, atajos: pintarAtajos, avanzado: pintarAvanzado };
+    function pagina(titulo, intro, ...contenido) { return el('section', {}, el('h2', {}, titulo), el('p', { class: 'intro' }, intro), contenido); }
+    function ir(id) { if (!existe(id)) return; pestana = id; localStorage.setItem('pestana', id); if (config) { pintar(); document.getElementById('contenido').scrollTop = 0; } }
     function pintar() {
-      const nav = document.getElementById('pestanas');
-      nav.replaceChildren(...PESTANAS.map(([id, nombre]) => el('button', { class: id === pestana ? 'activa' : '', onclick: () => { pestana = id; localStorage.setItem('pestana', id); pintar(); } }, nombre)));
+      document.getElementById('pestanas').replaceChildren(...PESTANAS.map(([id, nombre, trazo]) => { const b = el('button', { class: id === pestana ? 'activa' : '', onclick: () => ir(id) }, svg(trazo), nombre); if (id === pestana) b.setAttribute('aria-current', 'page'); return b; }));
+      document.getElementById('version').textContent = `Versión ${datos.version}`;
       const main = document.getElementById('contenido');
       const desplazamiento = main.scrollTop;
-      main.replaceChildren({ general: pintarGeneral, widgets: pintarWidgets, escritorios: pintarEscritorios, ventanas: pintarVentanas, atajos: pintarAtajos }[pestana]());
+      main.replaceChildren(PAGINAS[pestana]());
       main.scrollTop = desplazamiento;
     }
 
     function pintarGeneral() {
-      const s = el('section');
-      s.append(el('h2', {}, 'General'));
-      s.append(el('div', { class: 'tarjeta' },
-        el('div', { class: 'fila' },
-          campo('Pantalla de los widgets', selector(opcionesPantallas(), config.pantalla, v => config.pantalla = v ?? 'secundaria')),
-          campo('Tema de los widgets', selector(TEMAS, config.tema || 'oscuro', v => config.tema = v ?? 'oscuro')),
-          campoAcento('Color de acento (sin marcar: el del tema)', config.acento, v => { if (v) config.acento = v; else delete config.acento; }),
-          campo('Efecto de las ventanas', selector([{ valor: 'ninguno', texto: 'Ninguno (opacas)' }, { valor: 'acrilico', texto: 'Acrílico (vidrio esmerilado)' }, { valor: 'desenfoque', texto: 'Desenfoque' }], config.efecto || 'ninguno', v => config.efecto = v ?? 'ninguno')),
-          marca('Iniciar con Windows', datos.inicioAutomatico, v => { datos.inicioAutomatico = v; enviar({ inicioAutomatico: v }); }),
-          marca('Acceso directo en el escritorio de Windows', datos.accesoDirecto, v => { datos.accesoDirecto = v; enviar({ accesoDirecto: v }); }),
-          marca('Triple clic en el fondo del escritorio: ocultar o mostrar los widgets', config.ocultarConTripleClic !== false, v => config.ocultarConTripleClic = v),
-          marca('Acomodar las ventanas nuevas según las reglas', config.organizar.activo, v => config.organizar.activo = v),
-          marca('Buscar versiones nuevas una vez al día', config.actualizaciones.automatico !== false, v => config.actualizaciones.automatico = v),
+      return pagina('General', 'Lo básico de la aplicación.',
+        tarjeta(
+          opcion('Pantalla de los widgets', 'Si no está conectada, se usa la principal.', selector(opcionesPantallas(), config.pantalla, v => config.pantalla = v ?? 'secundaria')),
+          opcion('Ocultar con triple clic', 'Tres clics en el fondo del escritorio esconden o muestran los widgets.', interruptor(config.ocultarConTripleClic !== false, v => config.ocultarConTripleClic = v)),
         ),
-        el('p', { class: 'nota' }, 'El tema, el acento, el efecto, la opacidad y el tamaño se ven al instante en los widgets abiertos. Si cierra esta ventana sin guardar, vuelven a como estaban. Cada escritorio puede tener su propio tema y acento (pestaña Escritorios).'),
-        el('p', { class: 'nota' }, datos.instalado ? `Instalado · versión ${datos.version}` : `Sin instalar (se ejecuta desde donde está) · versión ${datos.version}`),
-      ));
-      s.append(el('h3', {}, 'Reproductor y navegadores'));
-      const navegadores = datos.navegadores || [];
-      s.append(el('div', { class: 'tarjeta' },
-        el('p', { class: 'nota' }, 'Para que lo que suena en un navegador (YouTube, por ejemplo) aparezca en el reproductor, el navegador tiene que publicarlo en los controles multimedia de Windows. Brave trae esa opción apagada; aquí se activa (con el navegador cerrado).'),
-        navegadores.length === 0 ? el('p', { class: 'vacio' }, 'No se encontró ningún navegador basado en Chromium.') : null,
-        el('div', { class: 'fila' },
-          marca('Buscar en Internet la carátula cuando la app no la entrega', config.reproductor.caratulasEnLinea !== false, v => config.reproductor.caratulasEnLinea = v),
+        el('h3', {}, 'Inicio'),
+        tarjeta(
+          opcion('Iniciar con Windows', null, interruptor(datos.inicioAutomatico, v => { datos.inicioAutomatico = v; enviar({ inicioAutomatico: v }); })),
+          opcion('Acceso directo en el escritorio', null, interruptor(datos.accesoDirecto, v => { datos.accesoDirecto = v; enviar({ accesoDirecto: v }); })),
         ),
-        el('p', { class: 'nota' }, 'Los navegadores mandan su propio logo si la página no publica carátula. Con esto, la app consulta iTunes (Apple) con el título y el artista, nada más, y muestra la carátula del álbum.'),
-        ...navegadores.map(n => el('div', { class: 'fila' },
-          el('span', { class: 'titulo' }, n.nombre),
-          el('span', { class: 'insignia' }, { habilitado: 'Controles multimedia activos', deshabilitado: 'Controles multimedia desactivados', 'por-defecto': 'Opción sin fijar' }[n.estado] || n.estado),
-          n.abierto ? el('span', { class: 'insignia' }, 'Abierto ahora') : null,
-          el('button', { class: 'boton', disabled: n.estado === 'habilitado', onclick: () => { estado(`Activando en ${n.nombre}…`); enviar({ navegador: { habilitar: n.id } }); } }, n.estado === 'habilitado' ? 'Activo' : 'Activar'),
-        )),
-      ));
-      s.append(el('h3', {}, 'Atenuar al hablar'));
-      s.append(el('div', { class: 'tarjeta' },
-        el('div', { class: 'fila' },
-          marca('Bajar los demás programas mientras se mantiene Espacio sobre…', config.atenuar.activo, v => config.atenuar.activo = v),
-          campo('Widget', selector(Object.keys(config.widgets).map(id => ({ valor: id, texto: config.widgets[id].titulo || id })), config.atenuar.widget, v => config.atenuar.widget = v ?? '')),
-          campo(`Quedan al ${Math.round((config.atenuar.nivel ?? 0.25) * 100)} %`, el('input', { type: 'range', min: 0, max: 100, value: Math.round((config.atenuar.nivel ?? 0.25) * 100), oninput: e => { config.atenuar.nivel = Number(e.target.value) / 100; e.target.parentElement.firstChild.textContent = `Quedan al ${e.target.value} %`; } })),
-        ),
-        el('p', { class: 'nota' }, 'Pensado para el Gran Sabio: al grabar, la música y los juegos bajan; al soltar, vuelven.'),
-      ));
-      return s;
+        el('h3', {}, 'Actualizaciones'),
+        tarjeta(
+          opcion('Buscar versiones nuevas cada día', null, interruptor(config.actualizaciones.automatico !== false, v => config.actualizaciones.automatico = v)),
+          opcion(`Versión ${datos.version}`, datos.instalado ? 'Instalada en este equipo.' : 'Sin instalar: se ejecuta desde donde está.', boton('Buscar ahora', () => enviar({ accion: 'buscarActualizaciones' }))),
+        ));
     }
 
-    function pintarWidgets() {
-      const s = el('section');
-      s.append(el('h2', {}, 'Widgets'));
-      s.append(el('p', { class: 'nota' }, 'Los tamaños van en píxeles a escala 100 %; la app los ajusta a la escala de cada pantalla. Alto 0 = todo el alto disponible.'));
-      for (const [id, w] of Object.entries(config.widgets)) {
-        const tipo = w.integrado ? `Incluido: ${w.integrado}` : w.archivo ? `Archivo: ${w.archivo}` : w.url ? `Dirección: ${w.url}` : 'Sin contenido';
-        const t = el('div', { class: 'tarjeta' },
-          el('header', {},
-            el('input', { type: 'checkbox', checked: w.activo !== false, title: 'Activo', onchange: e => w.activo = e.target.checked }),
-            el('span', { class: 'titulo' }, texto(w.titulo, v => w.titulo = v, 'medio', { placeholder: id })),
-            el('span', { class: 'insignia' }, tipo),
-            el('button', { class: 'boton chico peligro', onclick: () => { if (confirm(`¿Quitar el widget «${w.titulo || id}»?`)) { delete config.widgets[id]; quitarDeEscritorios(id); pintar(); } } }, 'Quitar'),
-          ),
-          el('div', { class: 'fila' },
-            campo('Ancho', numero(w.ancho ?? 400, v => w.ancho = v ?? 400, { min: 100 })),
-            campo('Alto', numero(w.alto ?? 0, v => w.alto = v ?? 0, { min: 0 })),
-            campo('Lado', selector(opcionesLados(), w.lado || 'derecha', v => w.lado = v ?? 'derecha')),
-            campo('Pantalla', selector(opcionesPantallas(), w.pantalla ?? null, v => { if (v === null) delete w.pantalla; else w.pantalla = v; }, 'La de los widgets')),
-            marca('Fijo (sin marco, al fondo)', w.fijo !== false, v => w.fijo = v),
-            campo('Fondo', el('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(w.fondo || '') ? w.fondo : '#0b1220', oninput: e => w.fondo = e.target.value })),
-            w.integrado ? deslizador('Opacidad del fondo', Math.round((w.opacidad ?? 1) * 100), 20, 100, v => w.opacidad = v / 100) : null,
-            campo('Tamaño del contenido (%)', numero(w.zoom ?? 100, v => w.zoom = v ?? 100, { min: 50, max: 200, step: 10 })),            disenosDe(w) ? campo('Diseño', selector(disenosDe(w).map(d => ({ valor: d, texto: NOMBRE_DISENO[d] || d })), (w.opciones || {}).diseno || disenosDe(w)[0], v => { w.opciones = w.opciones || {}; w.opciones.diseno = v ?? disenosDe(w)[0]; })) : null,
-            w.integrado === 'reloj' ? campo('Formato', selector([{ valor: '24', texto: '24 horas' }, { valor: '12', texto: '12 horas' }], (w.opciones || {}).formato || '24', v => { w.opciones = w.opciones || {}; w.opciones.formato = v ?? '24'; })) : null,
-            w.integrado === 'reloj' ? marca('Segundos', (w.opciones || {}).segundos === 'si', v => { w.opciones = w.opciones || {}; w.opciones.segundos = v ? 'si' : 'no'; }) : null,
-            w.integrado === 'reloj' ? marca('Fecha', (w.opciones || {}).fecha !== 'no', v => { w.opciones = w.opciones || {}; w.opciones.fecha = v ? 'si' : 'no'; }) : null,
-            w.integrado === 'notas' ? campo('Archivo donde se guardan (vacío = carpeta de datos; puede ser OneDrive)', texto((w.opciones || {}).archivo, v => { w.opciones = w.opciones || {}; if (v.trim()) w.opciones.archivo = v.trim(); else delete w.opciones.archivo; }, 'largo', { placeholder: '%OneDrive%\\Notas\\escritorio.txt' })) : null,
-            w.url ? campo('Programa que lo inicia si no responde', texto(w.iniciar, v => w.iniciar = v, 'largo', { placeholder: 'C:\\…\\iniciar.bat' })) : null,
-          ),
-          w.integrado === 'reproductor' ? vetoDisenos(w) : null,
-        );
-        s.append(t);
-      }
-      s.append(el('h3', {}, 'Agregar'));
-      const faltan = datos.incluidos.filter(i => i.integrado === 'carpeta' || !Object.values(config.widgets).some(w => w.integrado === i.integrado));
-      const selIncluido = selector(faltan.map(i => ({ valor: i.id, texto: i.titulo || i.id })), faltan[0] ? faltan[0].id : null, () => {});
-      const archivo = texto('', () => {}, 'medio', { placeholder: 'notas/index.html' });
-      const url = texto('', () => {}, 'medio', { placeholder: 'http://localhost:1234' });
-      s.append(el('div', { class: 'tarjeta' }, el('div', { class: 'fila' },
-        campo('Widget incluido', selIncluido),
-        el('button', { class: 'boton', disabled: faltan.length === 0, onclick: () => { const i = faltan.find(f => f.id === selIncluido.value); if (i) agregarWidget(i.id, { ...i.plantilla, activo: true }); } }, '+ Agregar'),
-        campo('Widget propio (archivo dentro de la carpeta de widgets)', archivo),
-        el('button', { class: 'boton', onclick: () => { const v = archivo.value.trim(); if (v) agregarWidget(v.split('/')[0].replace(/\W+/g, '-') || 'widget', { titulo: v.split('/')[0], archivo: v, ancho: 320, alto: 240, lado: 'centro' }); } }, '+ Agregar'),
-        campo('Dirección web', url),
-        el('button', { class: 'boton', onclick: () => { const v = url.value.trim(); if (v) agregarWidget('web', { titulo: 'Web', url: v, ancho: 480, alto: 0, lado: 'derecha' }); } }, '+ Agregar'),
-      )));
-      return s;
+    function pintarApariencia() {
+      return pagina('Apariencia', 'Los cambios se ven al instante en los widgets abiertos. Cada escritorio puede tener su propio tema y color.',
+        tarjeta(
+          opcion('Tema', null, selector(TEMAS, config.tema || 'oscuro', v => config.tema = v ?? 'oscuro')),
+          opcion('Color propio', 'Apagado, se usa el color del tema.', acento(config.acento, poner(config, 'acento'))),
+          opcion('Transparencia', 'El fondo de los widgets deja ver lo que hay detrás.', selector([{ valor: 'ninguno', texto: 'Ninguna' }, { valor: 'acrilico', texto: 'Vidrio esmerilado' }, { valor: 'desenfoque', texto: 'Desenfoque' }], config.efecto || 'ninguno', v => config.efecto = v ?? 'ninguno')),
+        ));
     }
+
+    // ——— Widgets
     const NOMBRE_DISENO = {
       tarjeta: 'Tarjeta', vinilo: 'Vinilo', minimo: 'Mínimo', portada: 'Portada', neon: 'Neón', casete: 'Casete', cristal: 'Cristal', columna: 'Columna', terminal: 'Terminal', ondas: 'Ondas',
       clasico: 'Clásico', digital: 'Digital', analogico: 'Analógico', texto: 'En palabras',
@@ -226,24 +243,57 @@
     };
     const disenosDe = w => (w.integrado && datos.disenos && datos.disenos[w.integrado]) || null;
 
-    // El botón de diseño del reproductor pasa por todos; aquí se apagan los que no se quieran ver.
-    function vetoDisenos(w) {
-      const todos = disenosDe(w);
-      const ocultos = new Set(((w.opciones || {}).ocultos || '').split(',').map(x => x.trim()).filter(Boolean));
-      const guardar = () => { w.opciones = w.opciones || {}; if (ocultos.size) w.opciones.ocultos = [...ocultos].join(','); else delete w.opciones.ocultos; };
-      return el('div', {},
-        el('h3', {}, 'Diseños que muestra el botón del reproductor'),
-        el('div', { class: 'fila' }, todos.map(d => marca(NOMBRE_DISENO[d] || d, !ocultos.has(d), v => {
-          if (v) ocultos.delete(d); else ocultos.add(d);
-          if (ocultos.size >= todos.length) { ocultos.delete(d); pintar(); return; }  // al menos uno queda
-          guardar();
-        }))),
+    function pintarWidgets() {
+      const faltan = datos.incluidos.filter(i => i.integrado === 'carpeta' || !Object.values(config.widgets).some(w => w.integrado === i.integrado));
+      const incluido = selector(faltan.map(i => ({ valor: i.id, texto: i.titulo || i.id })), faltan[0] ? faltan[0].id : null, () => {});
+      const url = texto('', () => {}, 'medio', { placeholder: 'http://localhost:1234' });
+      return pagina('Widgets', 'Encienda los que quiera ver. Pulse uno para cambiar su diseño y su tamaño.',
+        el('div', { class: 'lista' }, Object.entries(config.widgets).map(([id, w]) => widget(id, w))),
+        el('h3', {}, 'Agregar'),
+        tarjeta(
+          faltan.length ? opcion('Widget incluido', null, incluido, boton('Agregar', () => { const i = faltan.find(f => f.id === incluido.value); if (i) agregarWidget(i.id, { ...structuredClone(i.plantilla), activo: true }); })) : null,
+          opcion('Página web', 'Se muestra dentro de un widget.', url, boton('Agregar', () => { const v = url.value.trim(); if (v) agregarWidget('web', { titulo: 'Web', url: v, ancho: 480, alto: 0, lado: 'derecha' }); })),
+          opcion('Widget propio', 'Un archivo HTML de la carpeta de widgets.', boton('Abrir carpeta', () => enviar({ accion: 'abrirCarpeta' })), boton('Elegir archivo…', () => conCambios(() => enviar({ accion: 'agregarPropio' })))),
+        ));
+    }
+    function widget(id, w) {
+      const o = w.opciones || {}, disenos = disenosDe(w);
+      const diseno = disenos ? o.diseno || disenos[0] : null;
+      const tipo = w.integrado ? (diseno ? `Diseño ${(NOMBRE_DISENO[diseno] || diseno).toLowerCase()}` : 'Incluido') : w.archivo || w.url || 'Sin contenido';
+      return item(`w:${id}`, ICONOS[w.integrado] ? w.integrado : 'web', nombreWidget(id), tipo, interruptor(w.activo !== false, v => w.activo = v, { 'aria-label': `Mostrar ${nombreWidget(id)}` }),
+        opcion('Nombre', null, texto(w.titulo, v => w.titulo = v, 'medio', { placeholder: id })),
+        disenos ? opcion('Diseño', null, selector(disenos.map(d => ({ valor: d, texto: NOMBRE_DISENO[d] || d })), diseno, v => ponerOpcion(w, 'diseno', v ?? disenos[0]))) : null,
+        w.integrado === 'reloj' ? opcion('Formato de hora', null, selector([{ valor: '24', texto: '24 horas' }, { valor: '12', texto: '12 horas' }], o.formato || '24', v => ponerOpcion(w, 'formato', v ?? '24'))) : null,
+        w.integrado === 'reloj' ? opcion('Mostrar segundos', null, interruptor(o.segundos === 'si', v => ponerOpcion(w, 'segundos', v ? 'si' : 'no'))) : null,
+        w.integrado === 'reloj' ? opcion('Mostrar la fecha', null, interruptor(o.fecha !== 'no', v => ponerOpcion(w, 'fecha', v ? 'si' : 'no'))) : null,
+        w.url ? opcionAncha('Programa que lo inicia', 'Se abre si la página no responde.', texto(w.iniciar, v => w.iniciar = v, 'largo', { placeholder: 'C:\\…\\iniciar.bat' })) : null,
+        opcion('Tamaño', 'Ancho y alto en píxeles. Alto 0 ocupa toda la altura.', numero(w.ancho ?? 400, v => w.ancho = v ?? 400, { min: 100, 'aria-label': 'Ancho' }), '×', numero(w.alto ?? 0, v => w.alto = v ?? 0, { min: 0, 'aria-label': 'Alto' })),
+        mas(`w+:${id}`, 'Más opciones',
+          opcion('Lado de la pantalla', null, selector(opcionesLados(), w.lado || 'derecha', v => w.lado = v ?? 'derecha')),
+          opcion('Pantalla', null, selector(opcionesPantallas(), w.pantalla ?? null, poner(w, 'pantalla'), 'La general')),
+          opcion('Zoom del contenido', null, deslizador(w.zoom ?? 100, 50, 200, v => w.zoom = v)),
+          w.integrado ? opcion('Opacidad del fondo', null, deslizador(Math.round((w.opacidad ?? 1) * 100), 20, 100, v => w.opacidad = v / 100)) : null,
+          opcion('Color de fondo', 'Se ve mientras carga y en la franja para arrastrar.', el('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(w.fondo || '') ? w.fondo : '#0b1220', oninput: e => w.fondo = e.target.value })),
+          opcion('Fijo al fondo', 'Sin marco y detrás de las demás ventanas.', interruptor(w.fijo !== false, v => w.fijo = v)),
+          w.integrado === 'notas' ? opcionAncha('Archivo de las notas', 'Vacío, se guardan en la carpeta de datos. Puede estar en OneDrive.', texto(o.archivo, v => ponerOpcion(w, 'archivo', v.trim()), 'largo', { placeholder: '%OneDrive%\\Notas\\escritorio.txt' })) : null,
+          w.integrado === 'reproductor' ? opcionAncha('Diseños del botón', 'Los que recorre el botón de diseño del reproductor.', vetoDisenos(w)) : null,
+        ),
+        quitar('Quitar widget', () => { if (confirm(`¿Quitar el widget «${nombreWidget(id)}»?`)) { delete config.widgets[id]; quitarDeEscritorios(id); pintar(); } }),
       );
     }
-
+    function vetoDisenos(w) {
+      const todos = disenosDe(w) || [];
+      const ocultos = new Set(((w.opciones || {}).ocultos || '').split(',').map(x => x.trim()).filter(Boolean));
+      return el('div', { class: 'fichas' }, todos.map(d => el('label', {}, el('input', { type: 'checkbox', checked: !ocultos.has(d), onchange: e => {
+        if (e.target.checked) ocultos.delete(d); else ocultos.add(d);
+        if (ocultos.size >= todos.length) { ocultos.delete(d); e.target.checked = true; return; }  // al menos uno queda
+        ponerOpcion(w, 'ocultos', [...ocultos].join(','));
+      } }), NOMBRE_DISENO[d] || d)));
+    }
     function agregarWidget(idDeseado, ajustes) {
       let id = idDeseado; for (let n = 2; config.widgets[id]; n++) id = `${idDeseado}-${n}`;
       config.widgets[id] = ajustes;
+      abiertos.add(`w:${id}`);
       pintar();
     }
     function quitarDeEscritorios(id) {
@@ -251,88 +301,71 @@
       if (config.atenuar.widget === id) config.atenuar.widget = '';
     }
 
+    // ——— Escritorios
     function pintarEscritorios() {
-      const s = el('section');
-      s.append(el('h2', {}, 'Escritorios'));
-      s.append(el('p', { class: 'nota' }, 'Cada escritorio dice qué widgets se ven (y en qué orden, si van apilados) y dónde van las ventanas de otros programas. Se cambia desde la bandeja, con su atajo, o solo al abrirse uno de sus programas.'));
-      for (const [id, e] of Object.entries(config.escritorios)) {
-        const todos = !e.widgets;
-        const t = el('div', { class: 'tarjeta' },
-          el('header', {},
-            el('span', { class: 'titulo' }, texto(e.titulo, v => e.titulo = v, 'medio', { placeholder: id })),
-            el('span', { class: 'insignia' }, id === datos.escritorioActual ? 'Activo ahora' : `id: ${id}`),
-            el('button', { class: 'boton chico peligro', onclick: () => { if (confirm(`¿Quitar el escritorio «${e.titulo || id}»?`)) { delete config.escritorios[id]; pintar(); } } }, 'Quitar'),
-          ),
-          el('div', { class: 'fila' },
-            campo('Atajo de teclado', texto(e.atajo, v => e.atajo = v || null, 'corto', { placeholder: 'Ctrl+Alt+1' })),
-            campo('Pantalla de los widgets', selector(opcionesPantallas(), e.pantalla ?? null, v => { if (v === null) delete e.pantalla; else e.pantalla = v; }, 'La general')),
-            campo('Apilar los widgets', selector([{ valor: 'derecha', texto: 'En columna a la derecha' }, { valor: 'izquierda', texto: 'En columna a la izquierda' }], e.apilar ?? null, v => { if (v === null) delete e.apilar; else e.apilar = v; }, 'No: cada uno en su lado')),
-            campo('Se activa solo al abrir (programas separados por coma)', texto((e.activarCon || []).join(', '), v => { const lista = v.split(',').map(x => x.trim()).filter(Boolean); if (lista.length) e.activarCon = lista; else delete e.activarCon; }, 'largo', { placeholder: 'League of Legends.exe, VALORANT-Win64-Shipping.exe' })),
-          ),
-          el('h3', {}, 'Tema de este escritorio'),
-          el('div', { class: 'fila' },
-            campo('Tema', selector(TEMAS, e.tema ?? null, v => { if (v === null) delete e.tema; else e.tema = v; }, 'El general')),
-            campoAcento('Acento propio (sin marcar: el general)', e.acento, v => { if (v) e.acento = v; else delete e.acento; }),
-          ),
-          el('h3', {}, 'Horario'),
-          horarioDe(id, e),
-          el('h3', {}, 'Fondos de pantalla de este escritorio'),
-          el('div', { class: 'fila' }, datos.pantallas.map(p => campo(`${p.texto}: imagen (vacío = no cambiar)`, texto((e.fondos || {})[p.valor], v => { e.fondos = e.fondos || {}; if (v.trim()) e.fondos[p.valor] = v.trim(); else delete e.fondos[p.valor]; if (Object.keys(e.fondos).length === 0) delete e.fondos; }, 'medio', { placeholder: 'C:\\Imágenes\\fondo.jpg' })))),
-          el('h3', {}, 'Widgets de este escritorio'),
-          marca('Todos los widgets activos, cada uno en su lado', todos, v => { if (v) delete e.widgets; else e.widgets = Object.fromEntries(Object.keys(config.widgets).map(w => [w, true])); pintar(); }),
-          todos ? null : listaOrdenada(e),
-          el('h3', {}, 'Ventanas de otros programas en este escritorio'),
-          tablaReglas(e.ventanas = e.ventanas || []),
-        );
-        s.append(t);
-      }
-      const nuevo = texto('', () => {}, 'corto', { placeholder: 'juego' });
-      s.append(el('div', { class: 'tarjeta' }, el('div', { class: 'fila' },
-        campo('Nuevo escritorio (id corto, sin espacios)', nuevo),
-        el('button', { class: 'boton', onclick: () => { const id = nuevo.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-'); if (!id || config.escritorios[id]) return; config.escritorios[id] = { titulo: nuevo.value.trim(), apilar: 'derecha', ventanas: [] }; pintar(); } }, '+ Crear'),
-      )));
-      return s;
+      const nuevo = texto('', () => {}, 'medio', { placeholder: 'Estudio' });
+      const crear = () => {
+        const titulo = nuevo.value.trim();
+        const id = titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        if (!id) return;
+        if (config.escritorios[id] || id === 'libre') { estado('Ya hay un escritorio con ese nombre.', 'error'); return; }
+        config.escritorios[id] = { titulo, apilar: 'derecha', ventanas: [] }; abiertos.add(`e:${id}`); pintar();
+      };
+      return pagina('Escritorios', 'Cada escritorio recuerda qué widgets se ven y dónde van las ventanas. Se cambia desde el ícono junto al reloj.',
+        el('div', { class: 'lista' }, Object.entries(config.escritorios).map(([id, e]) => escritorio(id, e))),
+        el('h3', {}, 'Agregar'),
+        tarjeta(opcion('Escritorio nuevo', null, nuevo, boton('Crear', crear))));
+    }
+    function escritorio(id, e) {
+      const cuantos = e.widgets ? Object.values(e.widgets).filter(visible).length : null;
+      const resumen = [cuantos === null ? 'Todos los widgets' : cuantos === 1 ? '1 widget' : `${cuantos} widgets`, e.ventanas.length ? (e.ventanas.length === 1 ? '1 regla de ventana' : `${e.ventanas.length} reglas de ventana`) : null, (e.horario || []).length ? 'Con horario' : null, e.atajo].filter(Boolean).join(' · ');
+      return item(`e:${id}`, 'escritorio', e.titulo || id, resumen, id === datos.escritorioActual ? el('span', { class: 'insignia' }, 'Activo') : null,
+        opcion('Nombre', null, texto(e.titulo, v => e.titulo = v, 'medio', { placeholder: id })),
+        opcion('Atajo de teclado', null, texto(e.atajo, poner(e, 'atajo'), 'corto', { placeholder: 'Ctrl+Alt+1' })),
+        opcion('Acomodar los widgets', null, selector([{ valor: 'derecha', texto: 'En columna a la derecha' }, { valor: 'izquierda', texto: 'En columna a la izquierda' }], e.apilar ?? null, poner(e, 'apilar'), 'Cada uno en su lugar')),
+        mas(`ew:${id}`, 'Widgets que se ven', opcion('Todos los activos', 'Apagado, se elige cuáles y en qué orden.', interruptor(!e.widgets, v => { if (v) delete e.widgets; else e.widgets = Object.fromEntries(Object.keys(config.widgets).map(w => [w, true])); pintar(); })), e.widgets ? listaOrdenada(e) : null),
+        mas(`ea:${id}`, 'Tema y fondo',
+          opcion('Tema', null, selector(TEMAS, e.tema ?? null, poner(e, 'tema'), 'El general')),
+          opcion('Color propio', 'Apagado, se usa el general.', acento(e.acento, poner(e, 'acento'))),
+          datos.pantallas.map(p => opcionAncha(`Fondo de la ${p.texto.toLowerCase()}`, 'Ruta de una imagen. Vacío, no cambia.', texto((e.fondos || {})[p.valor], v => { e.fondos = e.fondos || {}; poner(e.fondos, p.valor)(v.trim()); if (Object.keys(e.fondos).length === 0) delete e.fondos; }, 'largo', { placeholder: 'C:\\Imágenes\\fondo.jpg' })))),
+        mas(`eh:${id}`, 'Cuándo se activa solo',
+          opcionAncha('Al abrir un programa', 'Nombres separados por comas.', texto((e.activarCon || []).join(', '), v => { const lista = v.split(',').map(x => x.trim()).filter(Boolean); if (lista.length) e.activarCon = lista; else delete e.activarCon; }, 'largo', { placeholder: 'juego.exe, editor.exe' })),
+          horarioDe(id, e)),
+        mas(`ev:${id}`, 'Ventanas de otros programas', reglas(e.ventanas, `ev:${id}`)),
+        mas(`e+:${id}`, 'Más opciones', opcion('Pantalla de los widgets', null, selector(opcionesPantallas(), e.pantalla ?? null, poner(e, 'pantalla'), 'La general')), opcion('Identificador', 'Para abrirlo desde un acceso directo.', el('code', {}, `--escritorio ${id}`))),
+        quitar('Quitar escritorio', () => { if (confirm(`¿Quitar el escritorio «${e.titulo || id}»?`)) { delete config.escritorios[id]; pintar(); } }),
+      );
     }
     // Franjas en las que la app cambia sola a este escritorio, y adónde ir al terminar.
     function horarioDe(id, e) {
-      const caja = el('div');
       const franjas = e.horario || [];
-      if (franjas.length === 0) caja.append(el('p', { class: 'nota' }, 'Sin horario: solo se entra a mano, con su atajo o al abrir uno de sus programas.'));
-      franjas.forEach((f, i) => caja.append(el('div', { class: 'fila' },
-        campo('Días', texto(f.dias, v => f.dias = v, 'medio', { placeholder: 'lun-vie, sab, todos' })),
-        campo('Desde', el('input', { type: 'time', value: hora(f.desde), oninput: ev => f.desde = ev.target.value })),
-        campo('Hasta', el('input', { type: 'time', value: hora(f.hasta), oninput: ev => f.hasta = ev.target.value })),
-        el('button', { class: 'boton chico peligro', onclick: () => { franjas.splice(i, 1); if (franjas.length) e.horario = franjas; else delete e.horario; pintar(); } }, 'Quitar'),
-      )));
       const otros = Object.entries(config.escritorios).filter(([k]) => k !== id).map(([k, x]) => ({ valor: k, texto: `Ir a «${x.titulo || k}»` }));
-      caja.append(el('div', { class: 'fila' },
-        el('button', { class: 'boton', onclick: () => { e.horario = franjas.concat([{ dias: 'lun-vie', desde: '09:00', hasta: '18:00' }]); pintar(); } }, '+ Franja'),
-        franjas.length ? campo('Al terminar la franja', selector([{ valor: 'anterior', texto: 'Volver al escritorio anterior' }, { valor: 'libre', texto: 'Pasar a libre' }].concat(otros), e.alTerminar ?? null, v => { if (v === null) delete e.alTerminar; else e.alTerminar = v; }, 'Quedarse en este')) : null,
-      ));
-      if (franjas.length) caja.append(el('p', { class: 'nota' }, 'Al empezar una franja se cambia a este escritorio. Si usted cambia a otro a mano, se respeta hasta la próxima franja. Si «hasta» es menor que «desde», la franja sigue después de la medianoche. Se pausa desde el ícono de la bandeja.'));
-      return caja;
+      return [
+        opcion('Por horario', franjas.length ? 'Si usted cambia a otro a mano, se respeta hasta la próxima franja.' : 'Por ejemplo, de lunes a viernes de 9:00 a 18:00.', boton('Agregar franja', () => { e.horario = franjas.concat([{ dias: 'lun-vie', desde: '09:00', hasta: '18:00' }]); pintar(); })),
+        ...franjas.map((f, i) => opcion(`Franja ${i + 1}`, null,
+          texto(f.dias, v => f.dias = v, 'corto', { placeholder: 'lun-vie, sab', 'aria-label': 'Días' }),
+          el('input', { type: 'time', 'aria-label': 'Desde', value: hora(f.desde), oninput: ev => f.desde = ev.target.value }), 'a',
+          el('input', { type: 'time', 'aria-label': 'Hasta', value: hora(f.hasta), oninput: ev => f.hasta = ev.target.value }),
+          el('button', { class: 'mover', title: 'Quitar franja', onclick: () => { franjas.splice(i, 1); if (franjas.length) e.horario = franjas; else delete e.horario; pintar(); } }, '✕'))),
+        franjas.length ? opcion('Al terminar', null, selector([{ valor: 'anterior', texto: 'Volver al anterior' }, { valor: 'libre', texto: 'Pasar a libre' }].concat(otros), e.alTerminar ?? null, poner(e, 'alTerminar'), 'Quedarse en este')) : null,
+      ];
     }
     // «9:00» → «09:00», para el campo de hora.
     const hora = t => { const m = /^(\d{1,2}):(\d{2})$/.exec((t || '').trim()); return m ? `${m[1].padStart(2, '0')}:${m[2]}` : (t || ''); };
 
+    const visible = entrada => entrada === true || !!(entrada && typeof entrada === 'object' && entrada.visible !== false);
     function listaOrdenada(e) {
       const orden = Object.keys(e.widgets).filter(id => id in config.widgets).concat(Object.keys(config.widgets).filter(id => !(id in e.widgets)));
-      const ul = el('ul', { class: 'orden' });
-      orden.forEach((id, i) => {
-        const entrada = e.widgets[id];
-        const visible = entrada === true || (entrada && typeof entrada === 'object' && entrada.visible !== false);
-        ul.append(el('li', {},
-          el('input', { type: 'checkbox', checked: visible, onchange: ev => {
-            if (ev.target.checked) e.widgets[id] = (entrada && typeof entrada === 'object') ? { ...entrada, visible: true } : true;
-            else delete e.widgets[id];
-            reordenar(e, orden);
-          } }),
-          el('span', { class: 'nombre' }, config.widgets[id].titulo || id),
-          el('button', { class: 'boton chico', disabled: i === 0, onclick: () => { [orden[i - 1], orden[i]] = [orden[i], orden[i - 1]]; reordenar(e, orden); pintar(); } }, '↑'),
-          el('button', { class: 'boton chico', disabled: i === orden.length - 1, onclick: () => { [orden[i + 1], orden[i]] = [orden[i], orden[i + 1]]; reordenar(e, orden); pintar(); } }, '↓'),
-        ));
-      });
-      return ul;
+      const mover = (i, j) => { [orden[i], orden[j]] = [orden[j], orden[i]]; reordenar(e, orden); pintar(); };
+      return orden.map((id, i) => opcion(nombreWidget(id), null,
+        interruptor(visible(e.widgets[id]), v => {
+          const entrada = e.widgets[id];
+          if (v) e.widgets[id] = entrada && typeof entrada === 'object' ? { ...entrada, visible: true } : true;
+          else delete e.widgets[id];
+          reordenar(e, orden);
+        }),
+        el('button', { class: 'mover', title: 'Subir', disabled: i === 0, onclick: () => mover(i, i - 1) }, '↑'),
+        el('button', { class: 'mover', title: 'Bajar', disabled: i === orden.length - 1, onclick: () => mover(i, i + 1) }, '↓')));
     }
     function reordenar(e, orden) {
       const nuevo = {};
@@ -340,47 +373,68 @@
       e.widgets = nuevo;
     }
 
+    // ——— Ventanas
     function pintarVentanas() {
-      const s = el('section');
-      s.append(el('h2', {}, 'Ventanas de otros programas'));
-      s.append(el('p', { class: 'nota' }, 'Reglas generales: valen en todos los escritorios (las de un escritorio mandan sobre estas). Lo más fácil es usar «Recordar dónde está…» desde la bandeja; aquí se afinan.'));
-      s.append(el('div', { class: 'tarjeta' }, tablaReglas(config.organizar.reglas = config.organizar.reglas || [])));
-      return s;
+      return pagina('Ventanas', 'Dónde se acomodan los demás programas al abrirse. Lo más fácil es ponerlos en su sitio y elegir «Ventanas, Recordar dónde está» en el menú del ícono.',
+        tarjeta(opcion('Acomodar las ventanas nuevas', null, interruptor(config.organizar.activo, v => config.organizar.activo = v))),
+        el('h3', {}, 'Reglas para todos los escritorios'),
+        tarjeta(reglas(config.organizar.reglas, 'v')));
     }
-    function tablaReglas(reglas) {
-      const caja = el('div');
-      if (reglas.length === 0) caja.append(el('p', { class: 'vacio' }, 'Sin reglas.'));
-      reglas.forEach((r, i) => caja.append(el('div', { class: 'regla' },
-        campo('Programa (.exe)', texto(r.programa, v => r.programa = v, 'medio', { placeholder: 'Discord.exe' })),
-        campo('Solo si el título contiene', texto(r.titulo, v => r.titulo = v || null)),
-        campo('Pantalla', selector(opcionesPantallas(), r.pantalla ?? 'secundaria', v => r.pantalla = v ?? 'secundaria')),
-        campo('Lado', selector(opcionesLados(), r.lado ?? null, v => r.lado = v, 'Centro')),
-        campo('Ancho (px o %)', texto(medidaATexto(r.ancho), v => r.ancho = textoAMedida(v), 'corto', { placeholder: '100%' })),
-        campo('Alto (px o %)', texto(medidaATexto(r.alto), v => r.alto = textoAMedida(v), 'corto', { placeholder: '100%' })),
-        campo('X exacta', numero(r.x, v => r.x = v)),
-        campo('Y exacta', numero(r.y, v => r.y = v)),
-        marca('Maximizar', !!r.maximizar, v => r.maximizar = v),
-        campo('Abrir al entrar al escritorio (ruta o acceso directo)', texto(r.abrir, v => r.abrir = v || null, 'largo')),
-        el('div', { class: 'acciones' }, el('button', { class: 'boton chico peligro', onclick: () => { reglas.splice(i, 1); pintar(); } }, 'Quitar')),
-      )));
-      caja.append(el('button', { class: 'boton', onclick: () => { reglas.push({ programa: '', pantalla: 'secundaria' }); pintar(); } }, '+ Regla'));
-      return caja;
+    function reglas(lista, clave) {
+      const resumen = r => [nombrePantalla(r.pantalla ?? 'secundaria'), r.maximizar ? 'Maximizada' : legible(r.lado || 'centro'), !r.maximizar && (r.ancho || r.alto) ? `${r.ancho ?? 'auto'} × ${r.alto ?? 'auto'}` : null].filter(Boolean).join(' · ');
+      return [
+        lista.length === 0 ? el('p', { class: 'vacio' }, 'Todavía no hay reglas.') : null,
+        ...lista.map((r, i) => mas(`${clave}:${i}`, el('span', { class: 'nombre' }, r.programa || 'Regla nueva', el('small', {}, resumen(r))),
+          opcion('Programa', null, texto(r.programa, v => r.programa = v, 'medio', { placeholder: 'Discord.exe' })),
+          opcion('Pantalla', null, selector(opcionesPantallas(), r.pantalla ?? 'secundaria', v => r.pantalla = v ?? 'secundaria')),
+          opcion('Lado', null, selector(opcionesLados().filter(l => l.valor !== 'centro'), r.lado === 'centro' ? null : r.lado ?? null, v => r.lado = v, 'Centro')),
+          opcion('Tamaño', 'Ancho y alto, en píxeles o en %.', texto(r.ancho, v => r.ancho = textoAMedida(v), 'corto', { placeholder: '100%', 'aria-label': 'Ancho' }), '×', texto(r.alto, v => r.alto = textoAMedida(v), 'corto', { placeholder: '100%', 'aria-label': 'Alto' })),
+          opcion('Maximizar', null, interruptor(!!r.maximizar, v => r.maximizar = v)),
+          opcion('Solo si el título contiene', null, texto(r.titulo, v => r.titulo = v || null)),
+          opcion('Posición exacta', 'X e Y en píxeles.', numero(r.x, v => r.x = v, { 'aria-label': 'X' }), numero(r.y, v => r.y = v, { 'aria-label': 'Y' })),
+          opcionAncha('Abrir al entrar al escritorio', 'Ruta del programa o de un acceso directo.', texto(r.abrir, v => r.abrir = v || null, 'largo')),
+          quitar('Quitar regla', () => { lista.splice(i, 1); for (let n = i; n <= lista.length; n++) abiertos.delete(`${clave}:${n}`); pintar(); }))),
+        el('div', { class: 'pie-item' }, boton('Agregar regla', () => { lista.push({ programa: '', pantalla: 'secundaria' }); abiertos.add(`${clave}:${lista.length - 1}`); pintar(); }, 'chico')),
+      ];
+    }
+
+    function pintarSonido() {
+      const navegadores = datos.navegadores || [];
+      return pagina('Sonido', 'El reproductor, los navegadores y el volumen de los programas.',
+        tarjeta(opcion('Buscar carátulas en Internet', 'Cuando el navegador no la entrega. Solo se envían el título y el artista a iTunes.', interruptor(config.reproductor.caratulasEnLinea !== false, v => config.reproductor.caratulasEnLinea = v))),
+        navegadores.length ? [el('h3', {}, 'Navegadores que ve el reproductor'), tarjeta(navegadores.map(n => {
+          const listo = n.estado === 'habilitado';
+          return opcion(n.nombre, listo ? 'Lo que suene ahí aparece en el reproductor.' : n.abierto ? 'Ciérrelo antes de activarlo.' : 'Falta activar sus controles multimedia.',
+            listo ? el('span', { class: 'insignia' }, 'Activo') : boton('Activar', () => { estado(`Activando en ${n.nombre}…`); enviar({ navegador: { habilitar: n.id } }); }));
+        }))] : null,
+        el('h3', {}, 'Atenuar al hablar'),
+        tarjeta(
+          opcion('Bajar los demás programas', 'Mientras mantiene Espacio sobre el widget elegido.', interruptor(config.atenuar.activo, v => config.atenuar.activo = v)),
+          opcion('Widget', null, selector(Object.keys(config.widgets).map(id => ({ valor: id, texto: nombreWidget(id) })), config.atenuar.widget, v => config.atenuar.widget = v ?? '')),
+          opcion('Volumen mientras habla', null, deslizador(Math.round((config.atenuar.nivel ?? 0.25) * 100), 0, 100, v => config.atenuar.nivel = v / 100)),
+        ));
     }
 
     function pintarAtajos() {
-      const s = el('section');
-      s.append(el('h2', {}, 'Atajos de teclado'));
-      s.append(el('p', { class: 'nota' }, 'Valen en todo Windows. Se escriben como ', el('code', {}, 'Ctrl+Alt+P'), ', ', el('code', {}, 'Win+Shift+F5'), ' o ', el('code', {}, 'Ctrl+Espacio'), '. Las letras y números necesitan Ctrl, Alt, Shift o Win. El atajo de cada escritorio se pone en su pestaña.'));
-      const t = el('div', { class: 'tarjeta' });
-      const atajo = (clave, etiqueta) => el('div', { class: 'fila' }, campo(etiqueta, texto(config.atajos[clave], v => { if (v.trim()) config.atajos[clave] = v.trim(); else delete config.atajos[clave]; }, 'corto')));
-      for (const accion of datos.acciones) t.append(atajo(accion, DESCRIPCION_ATAJO[accion] || accion));
-      s.append(t);
-      s.append(el('h3', {}, 'Traer un widget al frente'));
-      s.append(el('p', { class: 'nota' }, 'Lo pone encima de las demás ventanas y con el foco: útil para hablarle al Gran Sabio con Espacio desde cualquier lugar.'));
-      const t2 = el('div', { class: 'tarjeta' });
-      for (const [id, w] of Object.entries(config.widgets)) t2.append(atajo(`activar:${id}`, w.titulo || id));
-      s.append(t2);
-      return s;
+      const atajo = (clave, nombre) => opcion(nombre, null, texto(config.atajos[clave], v => poner(config.atajos, clave)(v.trim()), 'corto', { placeholder: 'Sin atajo' }));
+      return pagina('Atajos', 'Funcionan en todo Windows. Escríbalos como Ctrl+Alt+P o Win+Shift+F5.',
+        tarjeta(datos.acciones.map(a => atajo(a, DESCRIPCION_ATAJO[a] || a))),
+        el('h3', {}, 'Traer un widget al frente'),
+        tarjeta(Object.keys(config.widgets).map(id => atajo(`activar:${id}`, nombreWidget(id)))));
+    }
+
+    function pintarAvanzado() {
+      return pagina('Avanzado', 'Herramientas para casos puntuales.',
+        tarjeta(
+          opcion('Restablecer posiciones', 'Olvida lo que movió a mano en el escritorio actual.', boton('Restablecer', () => { if (confirm('¿Devolver los widgets de este escritorio a su lugar inicial?')) enviar({ accion: 'restablecerPosiciones' }); })),
+          opcion('Volver a leer la configuración', 'Después de editar el archivo a mano.', boton('Recargar', () => conCambios(() => enviar({ accion: 'recargar' })))),
+        ),
+        el('h3', {}, 'Archivos'),
+        tarjeta(
+          opcion('Configuración', 'config.json', boton('Abrir', () => enviar({ accion: 'abrirJson' }))),
+          opcion('Registro', 'Lo que hizo la aplicación, por si algo falla.', boton('Abrir', () => enviar({ accion: 'verRegistro' }))),
+          opcion('Carpeta de widgets propios', null, boton('Abrir', () => enviar({ accion: 'abrirCarpeta' }))),
+        ));
     }
 
     // ——— Guardar
@@ -395,40 +449,55 @@
       return objeto;
     }
     function estado(texto, clase = '') { const e = document.getElementById('estado'); e.textContent = texto; e.className = `estado ${clase}`; }
-    document.getElementById('guardar').addEventListener('click', () => { clearTimeout(relojVista); estado('Guardando…'); enviar({ guardar: limpiar(config) }); });
+    const foto = () => JSON.stringify(limpiar(config));
+    const sucio = () => !!config && foto() !== original;
+    // Lo que vuelve a leer la configuración pierde lo que esté sin guardar: se pregunta antes.
+    function conCambios(accion) { if (!sucio() || confirm('Hay cambios sin guardar y se perderán. ¿Continuar?')) accion(); }
 
     // ——— Vista previa: cada cambio se manda a la app (agrupado), que lo muestra en los widgets sin guardar.
-    let relojVista = null;
-    function programarVista() {
+    let relojVista = null, vista = '';
+    function revisar() {
       if (!config) return;
+      const actual = foto(), hay = actual !== original;
+      document.getElementById('guardar').disabled = !hay;
+      document.getElementById('descartar').hidden = !hay;
+      if (hay) estado('Cambios sin guardar'); else if (document.getElementById('estado').textContent === 'Cambios sin guardar') estado('');
+      if (actual === vista) return;
+      vista = actual;
       clearTimeout(relojVista);
       relojVista = setTimeout(() => enviar({ vistaPrevia: limpiar(config) }), 150);
     }
-    document.addEventListener('input', programarVista);
-    document.addEventListener('change', programarVista);
-    document.getElementById('abrirJson').addEventListener('click', () => enviar({ accion: 'abrirJson' }));
-    document.getElementById('abrirCarpeta').addEventListener('click', () => enviar({ accion: 'abrirCarpeta' }));
-    addEventListener('keydown', e => { if (e.ctrlKey && e.key === 's') { e.preventDefault(); document.getElementById('guardar').click(); } });
+    for (const evento of ['input', 'change', 'click']) document.addEventListener(evento, revisar);
 
-    if (puente) puente.addEventListener('message', e => {
-      const d = e.data;
-      if (!d || typeof d !== 'object') return;
-      if (d.tipo === 'ajustes') {
-        datos = d; config = d.config;
-        config.widgets = config.widgets || {}; config.escritorios = config.escritorios || {}; config.organizar = config.organizar || { activo: true, reglas: [] };
-        config.atajos = config.atajos || {}; config.atenuar = config.atenuar || { activo: true, widget: 'gran-sabio', nivel: 0.25 };
-        config.actualizaciones = config.actualizaciones || { automatico: true };
-        config.reproductor = config.reproductor || { caratulasEnLinea: true };
-        pintar();
-        estado('');
-      } else if (d.tipo === 'guardado') {
-        estado(d.ok ? 'Guardado y aplicado.' : `No se guardó: ${d.error}`, d.ok ? 'ok' : 'error');
-        if (d.ok) enviar({ pedir: 'ajustes' });
-      } else if (d.tipo === 'navegador') {
-        estado(d.mensaje, d.ok ? 'ok' : 'error');
-      }
+    function cargar(nueva) {
+      config = nueva;
+      config.widgets = config.widgets || {}; config.escritorios = config.escritorios || {}; config.organizar = config.organizar || { activo: true };
+      config.organizar.reglas = config.organizar.reglas || [];
+      for (const e of Object.values(config.escritorios)) e.ventanas = e.ventanas || [];
+      config.atajos = config.atajos || {}; config.atenuar = config.atenuar || { activo: true, widget: 'gran-sabio', nivel: 0.25 };
+      config.actualizaciones = config.actualizaciones || { automatico: true };
+      config.reproductor = config.reproductor || { caratulasEnLinea: true };
+    }
+    document.getElementById('guardar').addEventListener('click', () => { clearTimeout(relojVista); estado('Guardando…'); enviar({ guardar: limpiar(config) }); });
+    document.getElementById('descartar').addEventListener('click', () => { cargar(JSON.parse(original)); pintar(); });
+    addEventListener('keydown', e => { if (e.ctrlKey && e.key === 's') { e.preventDefault(); if (sucio()) document.getElementById('guardar').click(); } });
+
+    Escritorio.al('ajustes', d => {
+      datos = d;
+      // Activar un navegador también reenvía los ajustes: lo que esté a medio cambiar se conserva.
+      if (d.conservar && sucio()) { pintar(); return; }
+      cargar(d.config);
+      original = vista = foto();
+      pintar();
+      revisar();
     });
-    enviar({ pedir: 'ajustes' });
+    Escritorio.al('guardado', d => {
+      estado(d.ok ? 'Cambios guardados' : `No se guardó: ${d.error}`, d.ok ? 'ok' : 'error');
+      if (d.ok) Escritorio.pedir('ajustes');
+    });
+    Escritorio.al('navegador', d => estado(d.mensaje, d.ok ? 'ok' : 'error'));
+    Escritorio.al('pestana', d => ir(d.id));
+    Escritorio.pedir('ajustes');
   </script>
 </body>
 </html>

@@ -6,8 +6,8 @@
   <link rel="stylesheet" href="../comun/estilo.css">
   <script src="../comun/puente.js"></script>
   <style>
-    body { display: flex; flex-direction: column; padding: 14px 10px 8px; gap: 6px;
-      background: radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, var(--acento) 14%, var(--fondo)), var(--fondo)); }
+    body { display: flex; flex-direction: column; padding: 14px 12px 10px; gap: 6px;
+      background: radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, var(--acento) 9%, var(--fondo)), var(--fondo)); }
     .barra-superior { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px; min-height: 22px; }
     .barra-superior .encabezado { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .modo { display: none; gap: 2px; padding: 2px; border-radius: 8px; background: var(--pista); }
@@ -20,13 +20,13 @@
     .cuadricula { flex: 1; overflow-y: auto; overflow-x: hidden; display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); align-content: start; gap: 12px 4px; padding: 6px 2px;
       scrollbar-width: thin; scrollbar-color: var(--pista) transparent; }
     .app { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 2px; border-radius: 12px; min-width: 0; }
-    .app .icono { width: 52px; height: 52px; border-radius: 13px; display: grid; place-items: center; background: var(--pista); overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0,0,0,.3); transition: transform .12s; }
+    .app .icono { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(180deg, color-mix(in srgb, var(--pista) 90%, var(--alza)), var(--pista)); overflow: hidden;
+      box-shadow: inset 0 1px 0 var(--luz), var(--sombra); transition: transform .12s; }
     .app .icono img { width: 40px; height: 40px; object-fit: contain; }
     .app .icono b { font-size: 22px; color: var(--tenue); }
     .app:hover .icono { transform: scale(1.06); }
     .app:active .icono { transform: scale(.95); }
-    .app .nombre { max-width: 100%; font-size: 11px; line-height: 1.2; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+    .app .nombre { max-width: 100%; font-size: 12px; line-height: 1.2; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
     .app .punto { width: 5px; height: 5px; border-radius: 50%; background: transparent; margin-top: -1px; }
     .app.abierta .punto { background: var(--bien); }
     .app.activa .icono { outline: 2px solid var(--acento); outline-offset: 2px; }

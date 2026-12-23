@@ -41,6 +41,7 @@ internal static class Win32
     public const int DWMWA_CLOAKED = 14;
     public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
     public const int DWMWCP_ROUND = 2;
+    public const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
 
     public const uint MONITOR_DEFAULTTONEAREST = 2;
     public const int MDT_EFFECTIVE_DPI = 0;
@@ -172,6 +173,13 @@ internal static class Win32
         {
             Marshal.FreeHGlobal(memoria);
         }
+    }
+
+    /// <summary>La barra de título en oscuro, para las ventanas con marco.</summary>
+    public static void BarraOscura(IntPtr hwnd)
+    {
+        int si = 1;
+        DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref si, sizeof(int));
     }
 
     public static void RedondearEsquinas(IntPtr hwnd)
