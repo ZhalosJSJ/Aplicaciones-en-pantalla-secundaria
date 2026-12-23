@@ -47,3 +47,7 @@ Requiere el SDK de .NET 10. Compila en Windows, Linux o macOS, y solo se ejecuta
 dotnet test Escritorio.slnx
 dotnet publish src/Escritorio -c Release -o publicado
 ```
+
+## Licencia
+
+[MIT](LICENSE): puede usar, modificar y distribuir el código si conserva el aviso de autoría. La letra Figtree tiene su propia licencia, la [SIL Open Font License](src/Escritorio/integrados/comun/fuente/LICENCIA-OFL.txt).
