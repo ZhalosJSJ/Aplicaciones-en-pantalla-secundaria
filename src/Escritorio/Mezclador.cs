@@ -53,7 +53,7 @@ internal sealed class Mezclador : IDisposable
     Guid sinContexto = Guid.Empty;
     Dictionary<string, float>? atenuados;  // niveles originales mientras se atenúa
 
-    /// <summary>El nombre de proceso de este programa: la voz del Gran Sabio suena aquí y no se atenúa.</summary>
+    /// <summary>El nombre de proceso de este programa: la voz de un widget suena aquí y no se atenúa.</summary>
     static readonly string ClavePropia = ClaveDe(Process.GetCurrentProcess().ProcessName, Environment.ProcessId);
 
     public bool Atenuando => atenuados is not null;

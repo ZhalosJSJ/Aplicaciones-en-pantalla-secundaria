@@ -413,7 +413,7 @@
         el('h3', {}, 'Atenuar al hablar'),
         tarjeta(
           opcion('Bajar los demás programas', 'Mientras mantiene Espacio sobre el widget elegido.', interruptor(config.atenuar.activo, v => config.atenuar.activo = v)),
-          opcion('Widget', null, selector(Object.keys(config.widgets).map(id => ({ valor: id, texto: nombreWidget(id) })), config.atenuar.widget, v => config.atenuar.widget = v ?? '')),
+          opcion('Widget', null, selector([{ valor: '', texto: 'Ninguno' }, ...Object.keys(config.widgets).map(id => ({ valor: id, texto: nombreWidget(id) }))], config.atenuar.widget || '', v => config.atenuar.widget = v ?? '')),
           opcion('Volumen mientras habla', null, deslizador(Math.round((config.atenuar.nivel ?? 0.25) * 100), 0, 100, v => config.atenuar.nivel = v / 100)),
         ));
     }
@@ -477,7 +477,7 @@
       config.widgets = config.widgets || {}; config.escritorios = config.escritorios || {}; config.organizar = config.organizar || { activo: true };
       config.organizar.reglas = config.organizar.reglas || [];
       for (const e of Object.values(config.escritorios)) e.ventanas = e.ventanas || [];
-      config.atajos = config.atajos || {}; config.atenuar = config.atenuar || { activo: true, widget: 'gran-sabio', nivel: 0.25 };
+      config.atajos = config.atajos || {}; config.atenuar = config.atenuar || { activo: true, widget: '', nivel: 0.25 };
       config.actualizaciones = config.actualizaciones || { automatico: true };
       config.reproductor = config.reproductor || { caratulasEnLinea: true };
     }

@@ -463,7 +463,7 @@ internal sealed class VentanaWidget : Form
         return "?" + string.Join('&', pares);
     }
 
-    /// <summary>Trae el widget al frente y le da el foco al contenido (para hablarle al Gran Sabio con Espacio).</summary>
+    /// <summary>Trae el widget al frente y le da el foco al contenido (para hablarle a un asistente con Espacio).</summary>
     public void Traer()
     {
         if (IsDisposed)
@@ -590,7 +590,7 @@ internal sealed class VentanaWidget : Form
             await Cargar();
     }
 
-    /// <summary>El micrófono se concede solo a la dirección del propio widget, y solo si es local (como el Gran Sabio).</summary>
+    /// <summary>El micrófono se concede solo a la dirección del propio widget, y solo si es local.</summary>
     void PermisoPedido(object? sender, CoreWebView2PermissionRequestedEventArgs e)
     {
         if (e.PermissionKind != CoreWebView2PermissionKind.Microphone || direccion is null || !direccion.IsLoopback)

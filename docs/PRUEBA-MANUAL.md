@@ -8,7 +8,7 @@ Al terminar (o cuando algo falle), ejecute `pruebas\diagnostico.ps1` (clic derec
 
 1. Descargue **Escritorio** desde Actions → Artifacts, descomprima y abra `Escritorio.exe`. Si sale «Windows protegió su PC»: **Más información → Ejecutar de todas formas**.
 2. Debe aparecer un ícono (rombo celeste) en la bandeja, junto al reloj.
-3. En la **segunda pantalla** deben verse: el reloj arriba a la izquierda, las baterías abajo a la izquierda y, a la derecha de arriba abajo, un panel oscuro del Gran Sabio con el botón **Buscar iniciar.bat…**.
+3. En la **segunda pantalla** deben verse: el reloj arriba a la izquierda, las baterías abajo a la izquierda, y el reproductor y el rendimiento.
 4. Si solo tiene una pantalla conectada, todo va a la principal.
 
 Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado (reloj ≈ 280×120 a escala 100 %)? ¿Las esquinas son redondeadas?
@@ -34,20 +34,19 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 2. Haga clic en el widget: se actualiza al momento (cambia la hora de la esquina).
 3. Anote qué aparatos muestran porcentaje, cuáles dicen **sin dato** y cuáles no aparecen. Compare con Configuración → Bluetooth y dispositivos.
 
-## 5. Gran Sabio
+## 5. Widget de un programa local
 
-1. En el panel del Gran Sabio pulse **Buscar iniciar.bat…** y elija el `iniciar.bat` del Gran Sabio.
-2. Debe iniciarse (su consola queda minimizada) y en unos segundos el widget muestra su interfaz. **No** debe abrirse además su ventana de navegador.
-3. La primera vez pide permiso de micrófono: acéptelo. Haga clic en el widget, mantenga **Espacio** y hable: debe transcribir.
-4. Cierre la consola del Gran Sabio: el widget debe mostrar «Iniciando Gran Sabio…» y volver a levantarlo solo.
+1. Si actualiza desde una versión anterior con un widget propio (una página en `localhost`), debe seguir en su lugar, con su programa de inicio y sus atajos.
+2. Cierre ese programa: el widget muestra «Iniciando…» y vuelve a levantarlo solo, con la consola minimizada.
+3. Si usa micrófono, lo pide la primera vez y funciona al mantener **Espacio**.
 
 ## 6. Escritorios
 
-1. Bandeja → **Escritorios → Trabajo**: los tres widgets deben quedar **en columna a la derecha** (reloj, baterías, Gran Sabio ocupando el resto), sin pisarse. Globo: «Escritorio «Trabajo»: N ventanas acomodadas».
+1. Bandeja → **Escritorios → Trabajo**: los widgets deben quedar **en columna a la derecha** (reloj, rendimiento, reproductor y baterías), sin pisarse. Globo: «Escritorio «Trabajo»: N ventanas acomodadas».
 2. Abra Discord (si lo usa): debe irse a la **izquierda**, ocupando todo el espacio que dejan los widgets, sin tapar la columna.
 3. **Escritorios → Solo widgets**: misma columna, pero Discord ya no se mueve al abrirse.
 4. **Escritorios → Libre**: cada widget vuelve a su lado (reloj arriba a la izquierda, etc.).
-5. En **Trabajo**, arrastre el reloj fuera de la columna: baterías y Gran Sabio deben cerrar el hueco. **Restablecer posiciones** lo devuelve a la columna.
+5. En **Trabajo**, arrastre el reloj fuera de la columna: los demás deben cerrar el hueco. **Restablecer posiciones** lo devuelve a la columna.
 6. Abra `cmd` y ejecute `Escritorio.exe --escritorio widgets` (con la ruta completa del .exe): debe cambiar de escritorio sin abrir una segunda copia.
 
 ## 7. Organizar ventanas
@@ -91,7 +90,7 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 3. Bandeja → **Configuración…**: se abre una ventana normal (con marco, en la barra de tareas) en la pantalla donde está el mouse. Cambie el lado del reloj y pulse **Guardar cambios**: el reloj se mueve al momento. Pruebe cada sección.
 4. En **Atajos**, ponga `Ctrl+Alt+P` en «Reproducir o pausar» y guarde: con Spotify sonando, la combinación debe pausar. Ponga un atajo a un escritorio y pruébelo.
 5. En **Escritorios**, cree «juego» con `activarCon` = `notepad.exe` (para probar) y pantalla principal. Abra el Bloc de notas: debe cambiar a «juego»; ciérrelo: debe volver al escritorio anterior.
-6. **Atenuar**: con música sonando, haga clic en el Gran Sabio y mantenga Espacio: la música baja; al soltar, vuelve. Compruebe en el mezclador de Windows que el volumen de Spotify cambia y se restaura.
+6. **Atenuar**: con música sonando, elija un widget en Configuración → Sonido, haga clic en él y mantenga Espacio: la música baja; al soltar, vuelve. Compruebe en el mezclador de Windows que el volumen de Spotify cambia y se restaura.
 7. **Rendimiento**: el widget muestra CPU, RAM y, con tarjeta NVIDIA, GPU con VRAM y temperatura. Compare con el Administrador de tareas.
 
 ## 12. Tema, notas, fondos, atajo «activar» y actualizaciones
@@ -99,7 +98,7 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 1. Configuración → Apariencia → Tema «Claro» → Guardar: todos los widgets incluidos deben pasar a fondo claro (el reproductor, en sus diseños «tarjeta» y «mínimo»). Vuelva a «Oscuro».
 2. Bandeja → Widgets → marque **Notas**: aparece un bloc. Escriba algo; al segundo dice «Guardado». Salir y abrir: el texto sigue. En Configuración → Widgets → Notas ponga un archivo en OneDrive y guarde: el archivo debe crearse ahí.
 3. En un escritorio ponga «Fondos de pantalla» con una imagen para la pantalla 2 y actívelo: debe cambiar solo esa pantalla. Cambie a Libre: vuelve el fondo original.
-4. Atajos → «Traer un widget al frente» → Gran Sabio = `Ctrl+Alt+G`. Con otra app al frente, pulse la combinación: el Gran Sabio sube y, manteniendo Espacio, graba.
+4. Atajos → «Traer un widget al frente» → Notas = `Ctrl+Alt+N`. Con otra app al frente, pulse la combinación: Notas sube y puede escribir.
 5. Reloj: en Configuración → Widgets → Reloj active «Segundos» y «12 horas» y guarde.
 6. Configuración → General → **Buscar ahora**: si no hay Releases publicadas, debe decir «Ya tiene la última versión» (o avisar que no pudo consultar GitHub si no hay conexión). Cuando exista una Release más nueva, debe ofrecer instalarla y reiniciarse sola.
 

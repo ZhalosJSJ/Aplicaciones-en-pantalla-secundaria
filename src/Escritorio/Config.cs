@@ -26,7 +26,7 @@ public sealed class Config
     [JsonPropertyName("atajos")]
     public Dictionary<string, string> Atajos { get; set; } = new();
 
-    /// <summary>Bajar el volumen de los demás programas mientras se le habla a un widget (Espacio sobre el Gran Sabio).</summary>
+    /// <summary>Bajar el volumen de los demás programas mientras se le habla a un widget (Espacio sobre un asistente de voz).</summary>
     [JsonPropertyName("atenuar")]
     public AjustesAtenuar Atenuar { get; set; } = new();
 
@@ -63,19 +63,9 @@ public sealed class Config
     public static Config PorDefecto() => new()
     {
         Formato = FormatoActual,
+        Atenuar = new AjustesAtenuar { Widget = "" },
         Widgets =
         {
-            ["gran-sabio"] = new AjustesWidget
-            {
-                Titulo = "Gran Sabio",
-                Url = "http://localhost:8765",
-                Iniciar = "",
-                Entorno = new() { ["NAVEGADOR"] = "no" },
-                Ancho = 480,
-                Alto = 0,
-                Lado = "derecha",
-                Fondo = "#040817",
-            },
             ["reloj"] = new AjustesWidget
             {
                 Titulo = "Reloj",
@@ -165,7 +155,6 @@ public sealed class Config
                     ["rendimiento"] = new WidgetEnEscritorio(),
                     ["reproductor"] = new WidgetEnEscritorio(),
                     ["baterias"] = new WidgetEnEscritorio(),
-                    ["gran-sabio"] = new WidgetEnEscritorio(),
                 },
                 Ventanas =
                 {
@@ -435,10 +424,11 @@ public sealed class AjustesReproductor
     [JsonPropertyName("caratulasEnLinea")] public bool CaratulasEnLinea { get; set; } = true;
 }
 
-/// <summary>Mientras se mantiene Espacio sobre un widget (el Gran Sabio), los demás programas suenan más bajo.</summary>
+/// <summary>Mientras se mantiene Espacio sobre un widget (un asistente de voz), los demás programas suenan más bajo.</summary>
 public sealed class AjustesAtenuar
 {
     [JsonPropertyName("activo")] public bool Activo { get; set; } = true;
+    /// <summary>Vacío en una instalación nueva. Este valor es solo para archivos de versiones anteriores sin la clave: ahí era este widget.</summary>
     [JsonPropertyName("widget")] public string Widget { get; set; } = "gran-sabio";
 
     /// <summary>A qué fracción de su volumen quedan los demás (0.25 = a un cuarto).</summary>

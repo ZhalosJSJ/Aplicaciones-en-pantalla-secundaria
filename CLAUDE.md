@@ -1,8 +1,8 @@
 # Escritorio — contexto del proyecto
 
-App nativa para Windows 11 (C# / .NET 10, WinForms + WebView2) que pone widgets en la segunda pantalla por defecto, organiza ventanas de otros programas, muestra baterías de aparatos Bluetooth y trae un reproductor (lo que suene en cualquier app) con mezclador de volúmenes por programa. Todo se agrupa en «escritorios»: distribuciones con nombre (qué widgets, apilados o no, y reglas de ventanas propias) entre las que se cambia desde la bandeja o con `Escritorio.exe --escritorio <id>`. Uno de los widgets es la interfaz web del Gran Sabio (un proyecto aparte, en `http://localhost:8765`). El proyecto está en español: código, textos y respuestas.
+App nativa para Windows 11 (C# / .NET 10, WinForms + WebView2) que pone widgets en la segunda pantalla por defecto, organiza ventanas de otros programas, muestra baterías de aparatos Bluetooth y trae un reproductor (lo que suene en cualquier app) con mezclador de volúmenes por programa. Todo se agrupa en «escritorios»: distribuciones con nombre (qué widgets, apilados o no, y reglas de ventanas propias) entre las que se cambia desde la bandeja o con `Escritorio.exe --escritorio <id>`. Un widget también puede ser la página web de un programa local (`url` + `iniciar`); de fábrica no viene ninguno. El proyecto está en español: código, textos y respuestas.
 
-**El repositorio es público.** Nunca subir datos personales, rutas del equipo, claves de API ni de producto. La app guarda todo lo del equipo en `%LOCALAPPDATA%\Escritorio`, fuera del repositorio. No copiar aquí nada del `CLAUDE.md` ni del `.env` del Gran Sabio.
+**El repositorio es público.** Nunca subir datos personales, rutas del equipo, claves de API ni de producto. La app guarda todo lo del equipo en `%LOCALAPPDATA%\Escritorio`, fuera del repositorio. No copiar aquí nada de otros proyectos.
 
 **Sin dependencias para el usuario**: se publica como un único `Escritorio.exe` autocontenido (`PublishSingleFile` + `SelfContained`). No agregar nada que obligue a instalar algo aparte (Python, runtime de .NET, Node…). WebView2 viene con Windows 11.
 
@@ -65,7 +65,8 @@ App nativa para Windows 11 (C# / .NET 10, WinForms + WebView2) que pone widgets 
 - **No se cancela el cierre de ventanas**: bloquearía el apagado de Windows.
 - **Solo los widgets integrados** (`https://app.escritorio/`) pueden mandarle mensajes a la app, y solo ellos reciben datos.
 - **Micrófono**: se concede solo al origen de la `url` del propio widget, y solo si es local (loopback).
-- El Gran Sabio se inicia con `cmd /c start "" /min "<iniciar>"` y `entorno: {"NAVEGADOR": "no"}`. Su `load_dotenv` no pisa variables que ya existen, así que no abre su propia ventana de navegador.
+- El programa de un widget se inicia con `cmd /c start "" /min "<iniciar>"`, que hereda las variables de `entorno`.
+- Hasta la 0.12, el widget `gran-sabio` venía de fábrica. Ya no, pero quien lo tenga lo conserva (`AjustesAtenuar.Widget` mantiene ese valor para archivos viejos sin la clave; hay una prueba).
 - El paquete WebView2 agrega su control de WPF; el target `SinWebView2Wpf` del `.csproj` lo quita para evitar el conflicto con `WindowsBase`.
 
 ## Pendiente

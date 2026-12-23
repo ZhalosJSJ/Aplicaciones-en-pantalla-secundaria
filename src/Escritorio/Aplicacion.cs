@@ -113,7 +113,7 @@ internal sealed class Aplicacion : ApplicationContext
             horario.Reiniciar(Horario.Activa(Config.Escritorios, DateTime.Now), Estado.Escritorio);  // lo pedido manda hasta la próxima franja
         }
         AplicarEscritorio();
-        // Unos segundos después, los pesados (Gran Sabio, reproductor, baterías…), para no competir con el inicio de Windows.
+        // Unos segundos después, los pesados (páginas web, reproductor, baterías…), para no competir con el inicio de Windows.
         escalonado.Tick += (_, _) =>
         {
             escalonado.Stop();
@@ -586,7 +586,7 @@ internal sealed class Aplicacion : ApplicationContext
         GuardarEstado();
     }
 
-    /// <summary>Inicia el programa de un widget (p. ej. el iniciar.bat del Gran Sabio) con su consola minimizada.</summary>
+    /// <summary>Inicia el programa de un widget (p. ej. un iniciar.bat) con su consola minimizada.</summary>
     public void Lanzar(AjustesWidget ajustes)
     {
         try
@@ -599,7 +599,7 @@ internal sealed class Aplicacion : ApplicationContext
             }
             var titulo = ajustes.Nombre.Replace("\"", "");
             // «start /min» abre el programa minimizado y sin robar el foco. Las variables de «entorno»
-            // (como NAVEGADOR=no para el Gran Sabio) se le pasan a este cmd y «start» las hereda.
+            // (las de «entorno») se le pasan a este cmd y «start» las hereda.
             var inicio = new ProcessStartInfo("cmd.exe", $"/c start \"{titulo}\" /min \"{ruta}\"")
             {
                 UseShellExecute = false,
@@ -1009,7 +1009,7 @@ internal sealed class Aplicacion : ApplicationContext
     public void CerrarPorMemoria(long bytes)
     {
         MotivoDeCierre = $"Escritorio se cerró porque volvió a llegar a {Memoria.Formatear(bytes)} de memoria pocos minutos después de reiniciarse. "
-            + "Puede que un widget (por ejemplo, una página propia o el Gran Sabio) esté consumiendo demasiado. El detalle quedó en el registro.";
+            + "Puede que un widget (por ejemplo, una página web agregada por usted) esté consumiendo demasiado. El detalle quedó en el registro.";
         Salir();
     }
 

@@ -1,6 +1,6 @@
 # Manual de Escritorio
 
-App nativa para Windows 11 que pone **widgets** en su escritorio, **en la segunda pantalla por defecto**, y **acomoda las ventanas de otros programas** donde usted quiera. Todo se agrupa en **escritorios**: distribuciones con nombre entre las que cambia con un clic. Incluye el **Gran Sabio**, un **reloj**, las **baterías** de sus aparatos Bluetooth y un **reproductor** con el volumen de cada programa.
+App nativa para Windows 11 que pone **widgets** en su escritorio, **en la segunda pantalla por defecto**, y **acomoda las ventanas de otros programas** donde usted quiera. Todo se agrupa en **escritorios**: distribuciones con nombre entre las que cambia con un clic. Incluye un **reloj**, las **baterías** de sus aparatos Bluetooth y un **reproductor** con el volumen de cada programa.
 
 Es un solo archivo, `Escritorio.exe`. No necesita instalar Python, .NET ni nada más: trae todo adentro y usa WebView2, que ya viene con Windows 11.
 
@@ -42,7 +42,7 @@ Para mover un widget, arrástrelo desde la franja delgada de su borde superior. 
 
 Un escritorio es una distribución con nombre: qué widgets se ven, cómo se acomodan, y dónde van las ventanas de otros programas. Se cambia desde la bandeja → **Escritorios**. La configuración por defecto trae tres, que se pueden cambiar o quitar:
 
-- **Trabajo**: los widgets apilados en una columna a la derecha (reloj, rendimiento, reproductor, baterías y el Gran Sabio ocupando el resto), y Discord a la izquierda llenando todo el espacio que dejan.
+- **Trabajo**: los widgets apilados en una columna a la derecha (reloj, rendimiento, reproductor y baterías), y Discord a la izquierda llenando todo el espacio que dejan.
 - **General**: todos los widgets, cada uno donde usted lo dejó, sin reglas de ventanas.
 - **Juegos**: tema oscuro con acento rojo, y reloj, rendimiento, reproductor y baterías en una columna a la derecha.
 
@@ -57,7 +57,7 @@ Así se escriben en `config.json`:
   "trabajo": {
     "titulo": "Trabajo",
     "apilar": "derecha",
-    "widgets": { "reloj": true, "reproductor": true, "baterias": true, "gran-sabio": true },
+    "widgets": { "reloj": true, "reproductor": true, "baterias": true },
     "ventanas": [
       { "programa": "Discord.exe", "lado": "izquierda", "ancho": "100%", "alto": "100%", "abrir": "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Discord Inc\\Discord.lnk" }
     ]
@@ -170,7 +170,7 @@ El **reloj** acepta `opciones`: `formato` (`24` o `12`), `segundos` (`si`/`no`) 
 
 ## Notas
 
-El widget `notas` es un bloc que se guarda solo mientras escribe. Por defecto guarda en `%LOCALAPPDATA%\Escritorio\notas.txt`; con `"opciones": { "archivo": "%OneDrive%\\Notas\\escritorio.txt" }` lo guarda donde quiera (por ejemplo, junto a la memoria del Gran Sabio). Viene apagado: actívelo desde bandeja → Widgets.
+El widget `notas` es un bloc que se guarda solo mientras escribe. Por defecto guarda en `%LOCALAPPDATA%\Escritorio\notas.txt`; con `"opciones": { "archivo": "%OneDrive%\\Notas\\escritorio.txt" }` lo guarda donde quiera (por ejemplo, en OneDrive). Viene apagado: actívelo desde bandeja → Widgets.
 
 ## Fondos de pantalla por escritorio
 
@@ -202,11 +202,11 @@ Lo que no esté ahí sigue en `config.json` («Abrir config.json»). Al instalar
 Valen en todo Windows y se escriben como `Ctrl+Alt+P`, `Win+Shift+F5` o `Ctrl+Espacio` (las letras y números necesitan Ctrl, Alt, Shift o Win; las teclas F y las multimedia, no). En `config.json`:
 
 ```json
-"atajos": { "alternar": "Ctrl+Alt+P", "siguiente": "Ctrl+Alt+Right", "anterior": "Ctrl+Alt+Left", "libre": "Ctrl+Alt+0", "configuracion": "Ctrl+Alt+C", "activar:gran-sabio": "Ctrl+Alt+G" },
+"atajos": { "alternar": "Ctrl+Alt+P", "siguiente": "Ctrl+Alt+Right", "anterior": "Ctrl+Alt+Left", "libre": "Ctrl+Alt+0", "configuracion": "Ctrl+Alt+C", "activar:notas": "Ctrl+Alt+G" },
 "escritorios": { "trabajo": { "atajo": "Ctrl+Alt+1", … } }
 ```
 
-`activar:<widget>` trae ese widget al frente con el foco: con `activar:gran-sabio` basta pulsar la combinación y mantener Espacio para hablarle desde cualquier programa.
+`activar:<widget>` trae ese widget al frente con el foco: con `activar:notas` basta pulsar la combinación para escribir desde cualquier programa.
 
 Si otro programa ya usa una tecla, queda anotado en `registro.log` y el resto sigue funcionando.
 
@@ -220,7 +220,7 @@ Un escritorio puede activarse solo cuando se abre un programa, y volver al anter
 
 ## Atenuar al hablar
 
-Mientras mantiene **Espacio** sobre el Gran Sabio (es decir, mientras graba), los demás programas bajan a un cuarto de su volumen y vuelven al soltar. Se ajusta en Configuración → Sonido (`"atenuar": { "activo": true, "widget": "gran-sabio", "nivel": 0.25 }`). El propio Escritorio, donde suena la voz del Gran Sabio, no se baja.
+Mientras mantiene **Espacio** sobre el widget que elija (pensado para un asistente de voz), los demás programas bajan a un cuarto de su volumen y vuelven al soltar. Se elige en Configuración → Sonido; de fábrica no hay ninguno (`"atenuar": { "activo": true, "widget": "asistente", "nivel": 0.25 }`). El propio Escritorio, donde suena la voz del widget, no se baja.
 
 ## Rendimiento
 
@@ -274,14 +274,17 @@ Tiene **diez diseños**; el botón ◐ del widget los va rotando y recuerda el �
 
 El botón 🔊 abre el **mezclador**: volumen general y un deslizador por programa (con su ícono, silencio y un medidor de nivel), igual que el mezclador de Windows. Las apps que abren varias sesiones de sonido (Chrome) aparecen una sola vez y el cambio se aplica a todas.
 
-## El Gran Sabio
+## Páginas web y programas locales
 
-Aparece a la derecha de la pantalla de los widgets, de arriba abajo.
+Un widget puede mostrar una página web, también la de un programa que corra en su equipo. Agréguelo en Configuración → Widgets, o en `config.json`:
 
-- La primera vez muestra **Buscar iniciar.bat…**: indique el `iniciar.bat` del Gran Sabio. Desde entonces, si está apagado, lo inicia solo (con su consola minimizada) y sin abrir su ventana de navegador.
-- El permiso del micrófono se concede solo, y solo a la dirección local del Gran Sabio.
-- Para hablar, haga clic en el widget y mantenga Espacio, como siempre.
-- Si lo abre con su propio acceso directo (Ctrl+Alt+G) y no quiere que se abra también en el navegador, ponga `NAVEGADOR=no` en el `.env` del Gran Sabio.
+```json
+"asistente": { "titulo": "Asistente", "url": "http://localhost:8080", "iniciar": "C:\\ruta\\iniciar.bat", "ancho": 480, "alto": 0, "lado": "derecha" }
+```
+
+- Con `iniciar`, si la página local no responde, la app abre ese programa con su consola minimizada. Sin él, el widget muestra **Buscar iniciar.bat…**.
+- `entorno` le pasa variables a ese programa: `"entorno": { "NOMBRE": "valor" }`.
+- El micrófono se concede solo a la dirección del propio widget, y solo si es local.
 
 ## Configuración (`config.json`)
 

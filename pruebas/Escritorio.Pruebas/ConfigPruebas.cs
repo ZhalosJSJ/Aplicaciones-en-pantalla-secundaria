@@ -10,7 +10,7 @@ public class ConfigPruebas
     public void LaConfiguracionPorDefectoTraeLosWidgetsIncluidos()
     {
         var config = Config.PorDefecto();
-        Assert.Equal(["gran-sabio", "reloj", "baterias", "reproductor", "rendimiento", "notas", "carpeta", "calendario", "portapapeles"], config.Widgets.Keys);
+        Assert.Equal(["reloj", "baterias", "reproductor", "rendimiento", "notas", "carpeta", "calendario", "portapapeles"], config.Widgets.Keys);
         Assert.False(config.Widgets["notas"].Activo);   // disponible, pero apagado hasta que se quiera
         Assert.False(config.Widgets["carpeta"].Activo);   // disponible, pero apagado hasta que se quiera
         Assert.False(config.Widgets["calendario"].Activo);
@@ -21,7 +21,8 @@ public class ConfigPruebas
         Assert.Contains("/", config.Actualizaciones.Repositorio);
         Assert.Equal(["general", "trabajo", "juegos"], config.Escritorios.Keys);
         Assert.Equal("secundaria", config.Pantalla);
-        Assert.Equal("no", config.Widgets["gran-sabio"].Entorno!["NAVEGADOR"]);
+        Assert.All(config.Widgets.Values, w => Assert.NotNull(w.Integrado));   // de fábrica, solo lo que trae la app
+        Assert.Equal("", config.Atenuar.Widget);
         Assert.Equal("tarjeta", config.Widgets["reproductor"].Opciones!["diseno"]);
     }
 
@@ -43,6 +44,31 @@ public class ConfigPruebas
         config.Widgets.Remove("rendimiento");
         Assert.False(config.Completar());
         Assert.DoesNotContain("rendimiento", config.Widgets.Keys);
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(6)]
+    [InlineData(7)]
+    public void UnWidgetPropioQueAntesVeniaDeFabricaSeConserva(int formato)
+    {
+        string texto = """
+            { "formato": FORMATO,
+              "widgets": { "gran-sabio": { "titulo": "Gran Sabio", "url": "http://localhost:8765", "iniciar": "D:\\sabio\\iniciar.bat", "entorno": { "NAVEGADOR": "no" }, "ancho": 520, "lado": "derecha" } },
+              "escritorios": { "trabajo": { "titulo": "Trabajo", "apilar": "derecha", "widgets": { "gran-sabio": true } } } }
+            """.Replace("FORMATO", formato.ToString());
+        var config = JsonSerializer.Deserialize<Config>(texto, Json.Opciones)!;
+        config.Completar();
+        config = JsonSerializer.Deserialize<Config>(JsonSerializer.Serialize(config, Json.Opciones), Json.Opciones)!;
+
+        var widget = config.Widgets["gran-sabio"];
+        Assert.True(widget.Activo);
+        Assert.Equal("http://localhost:8765", widget.Url);
+        Assert.Equal(@"D:\sabio\iniciar.bat", widget.Iniciar);
+        Assert.Equal("no", widget.Entorno!["NAVEGADOR"]);
+        Assert.Equal(520, widget.Ancho);
+        Assert.Contains("gran-sabio", config.Escritorios["trabajo"].Widgets!.Keys);
+        Assert.Equal("gran-sabio", config.Atenuar.Widget);   // la atenuación al hablar sigue apuntando a él
     }
 
     [Fact]
