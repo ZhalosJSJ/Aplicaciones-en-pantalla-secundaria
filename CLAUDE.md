@@ -15,6 +15,8 @@ App nativa para Windows 11 (C# / .NET 10, WinForms + WebView2) que pone widgets 
 - `.github/workflows/compilar.yml` compila en `windows-latest`, sube `Escritorio-<versión>.exe` como artefacto y publica una Release con una etiqueta `v*` o cuando en `main` cambia `<Version>` y no existe su etiqueta. **Para publicar**: subir `<Version>`, anotar en `CAMBIOS.md`, subir a `main`. La app instalada busca esa Release (`Actualizaciones.cs`).
 - En las sesiones en la nube, el SDK se instala con `apt-get install dotnet-sdk-10.0` (las descargas de builds.dotnet.microsoft.com están bloqueadas; NuGet sí funciona).
 
+- Documentación: `README.md` (portada de GitHub, corta), `docs/MANUAL.md` (manual del usuario; ponerlo al día con cada función), `docs/PRUEBA-MANUAL.md`, `CAMBIOS.md` (el apartado de la versión es la descripción de la Release; sin él, CI falla).
+
 ## Arquitectura (`src/Escritorio`)
 
 - `Program.cs`: instancia única (mutex `Local\Escritorio-widgets`), `--desinstalar`, `--reemplazar` (la copia recién instalada espera a que se cierre la anterior), `--escritorio <id|libre>` (si ya hay una copia abierta, se lo manda por `WM_COPYDATA` a la ventana oculta `Comandos` y sale), `--sin-actualizar`, `--actualizado <v>`. Antes de todo llama a `Instalacion.ActualizarSiHaceFalta`.

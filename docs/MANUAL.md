@@ -1,4 +1,4 @@
-# Escritorio
+# Manual de Escritorio
 
 App nativa para Windows 11 que pone **widgets** en su escritorio, **en la segunda pantalla por defecto**, y **acomoda las ventanas de otros programas** donde usted quiera. Todo se agrupa en **escritorios**: distribuciones con nombre entre las que cambia con un clic. Incluye el **Gran Sabio**, un **reloj**, las **baterías** de sus aparatos Bluetooth y un **reproductor** con el volumen de cada programa.
 
@@ -28,6 +28,8 @@ La primera vez, Windows puede mostrar «Windows protegió su PC», porque el .ex
 | Widgets | Todos los widgets disponibles, con una marca en los que se ven: clic para mostrar u ocultar. Desde ahí también se agregan los incluidos que falten y los propios. |
 | Configuración… | Una ventana con todo lo configurable, por pestañas: general, widgets, escritorios, ventanas y atajos. Guarda y aplica al momento (Ctrl+S). |
 | Pantalla de los widgets | Elige en qué pantalla van los widgets. |
+| Ocultar widgets | Los esconde todos hasta que los vuelva a mostrar. Lo mismo hace un triple clic en una parte vacía del fondo del escritorio (se apaga en Configuración → General o con `"ocultarConTripleClic": false`). |
+| Pausar horario | Deja de cambiar de escritorio por horario hasta que lo reanude. |
 | Bloquear posición | Oculta la franja de arrastre para no moverlos sin querer. |
 | Restablecer posiciones | Los devuelve a su lugar inicial. |
 | Recargar | Vuelve a leer `config.json` y a abrir los widgets. |
@@ -42,10 +44,11 @@ Para mover un widget, arrástrelo desde la franja delgada de su borde superior. 
 
 ## Escritorios
 
-Un escritorio es una distribución con nombre: qué widgets se ven, cómo se acomodan, y dónde van las ventanas de otros programas. Se cambia desde la bandeja → **Escritorios**. La configuración por defecto trae dos:
+Un escritorio es una distribución con nombre: qué widgets se ven, cómo se acomodan, y dónde van las ventanas de otros programas. Se cambia desde la bandeja → **Escritorios**. La configuración por defecto trae tres, que se pueden cambiar o quitar:
 
 - **Trabajo**: los widgets apilados en una columna a la derecha (reloj, rendimiento, reproductor, baterías y el Gran Sabio ocupando el resto), y Discord a la izquierda llenando todo el espacio que dejan.
-- **Solo widgets**: todos los widgets, apilados a la derecha, sin reglas de ventanas.
+- **General**: todos los widgets, cada uno donde usted lo dejó, sin reglas de ventanas.
+- **Juegos**: tema oscuro con acento rojo, y reloj, rendimiento, reproductor y baterías en una columna a la derecha.
 
 **Libre (sin escritorio)** es el modo de siempre: cada widget en su `lado`, y solo las reglas generales.
 
@@ -68,7 +71,7 @@ Así se escriben en `config.json`:
     "pantalla": "principal",
     "widgets": { "baterias": { "lado": "abajo-derecha" }, "reloj": false }
   },
-  "widgets": { "titulo": "Solo widgets", "apilar": "derecha" }
+  "widgets": { "titulo": "General" }
 }
 ```
 
@@ -80,6 +83,10 @@ Así se escriben en `config.json`:
 | `atajo` | Tecla global para cambiar a este escritorio. |
 | `activarCon` | Programas que lo activan solos al abrirse; al cerrarse, se vuelve al escritorio anterior. |
 | `widgets` | Cuáles se ven y en qué orden: `true`, `false`, o un objeto con `lado`, `ancho`, `alto` o `pantalla` propios. Si falta, se ven todos. |
+| `tema`, `acento` | Tema (`oscuro`, `claro`, `auto`) y color (`"#ff4d6d"`) de los widgets en este escritorio. Si faltan, los generales. |
+| `fondos` | Fondo de pantalla por pantalla (ver abajo). |
+| `horario` | Franjas en las que se activa solo (ver «Horario»). |
+| `alTerminar` | Qué hacer al acabar la franja: `"anterior"`, `"libre"` o el id de otro escritorio. Si falta, se queda. |
 | `ventanas` | Reglas de ventanas propias de este escritorio. Mandan sobre las generales. |
 
 Dentro de un escritorio con `apilar`, las ventanas se reparten **el espacio que dejan los widgets**: `"ancho": "100%"` es «todo lo que queda al lado de la columna». Y `abrir` abre el programa (o un acceso directo del menú Inicio) si no está abierto al entrar al escritorio.
@@ -87,6 +94,16 @@ Dentro de un escritorio con `apilar`, las ventanas se reparten **el espacio que 
 Las posiciones que arrastra a mano se recuerdan por escritorio. Un widget que haya movido deja de apilarse hasta que use **Restablecer posiciones**.
 
 **Para cambiar con una tecla:** cree un acceso directo a `Escritorio.exe --escritorio trabajo` (o `--escritorio libre`), abra sus propiedades y asígnele una tecla de método abreviado.
+
+## Horario
+
+Un escritorio puede activarse solo a ciertas horas (Configuración → Escritorios):
+
+```json
+"trabajo": { "horario": [ { "dias": "lun-vie", "desde": "09:00", "hasta": "18:00" } ], "alTerminar": "anterior" }
+```
+
+`dias` acepta `todos`, rangos (`lun-vie`) y listas (`sab,dom`). Si `hasta` es menor que `desde`, la franja sigue después de la medianoche. Si usted cambia de escritorio a mano, se respeta hasta la próxima franja.
 
 ## Organizar ventanas de otros programas
 
@@ -137,6 +154,22 @@ Los widgets incluidos comparten un sistema de estilos y un **tema**: oscuro (por
 ```
 
 Eso le da las variables de color (`--fondo`, `--tinta`, `--acento`…), la tipografía y componentes como `.barra`, `.insignia` y `.boton`, y `Escritorio.opcion('nombre')` para leer sus `opciones`.
+
+También se puede ajustar, en Configuración y con vista previa en vivo:
+
+- **Acento**: el color de los detalles, general o por escritorio.
+- **Efecto**: `"efecto": "acrilico"` (vidrio esmerilado) o `"desenfoque"`, para los widgets incluidos.
+- **Opacidad y tamaño** de cada widget: `"opacidad"` de 0.2 a 1, y `"zoom"` de 50 a 200.
+- **Diseño** de cada widget, con `"opciones": { "diseno": "…" }`:
+
+| Widget | Diseños |
+|---|---|
+| `reloj` | `clasico`, `digital`, `analogico`, `texto` |
+| `baterias` | `lista`, `anillos`, `compacto` |
+| `rendimiento` | `barras`, `anillos`, `grafica`, `compacto` |
+| `notas` | `simple`, `adhesiva`, `cuaderno` |
+| `carpeta` | `cuadricula`, `lista`, `dock` |
+| `reproductor` | diez (ver «Reproductor y volúmenes») |
 
 El **reloj** acepta `opciones`: `formato` (`24` o `12`), `segundos` (`si`/`no`) y `fecha` (`si`/`no`).
 
@@ -210,7 +243,7 @@ El widget muestra **lo que se esté escuchando**, venga de donde venga: Spotify,
 
 **Si lo que suena en Brave (u otro navegador) no aparece:** el navegador tiene que publicarlo en los controles multimedia de Windows, y Brave trae esa opción («Hardware Media Key Handling») apagada. Cierre Brave del todo y, en Configuración → General → *Reproductor y navegadores*, pulse **Activar** junto a Brave: la app anota la opción en la configuración del navegador (deja una copia `Local State.escritorio.bak`). Es lo mismo que poner `brave://flags/#hardware-media-key-handling` en *Enabled*.
 
-Tiene **cinco diseños**; el botón ◐ del widget los va rotando y recuerda el último. También se fija en `config.json` con `"opciones": { "diseno": "vinilo" }`.
+Tiene **diez diseños**; el botón ◐ del widget los va rotando y recuerda el último. En su tarjeta de la configuración se elige por cuáles pasa. También se fija en `config.json` con `"opciones": { "diseno": "vinilo" }`.
 
 | Diseño | Cómo es | Tamaño sugerido |
 |---|---|---|
@@ -219,6 +252,11 @@ Tiene **cinco diseños**; el botón ◐ del widget los va rotando y recuerda el 
 | `minimo` | Una sola fila: carátula pequeña, título, pausa y siguiente. | 340 × 64 |
 | `portada` | La carátula ocupa todo el fondo y los datos van encima. | 300 × 300 |
 | `neon` | Negro con rosa y cian, fuente monoespaciada y ecualizador animado. | 340 × 200 |
+| `casete` | Etiqueta de papel y carretes que giran. | 340 × 200 |
+| `cristal` | La carátula difuminada detrás de una tarjeta de vidrio. | 340 × 200 |
+| `columna` | La carátula grande arriba; para widgets altos. | 240 × 360 |
+| `terminal` | Consola verde con líneas de barrido. | 340 × 200 |
+| `ondas` | Un ecualizador detrás de todo. | 340 × 200 |
 
 El botón 🔊 abre el **mezclador**: volumen general y un deslizador por programa (con su ícono, silencio y un medidor de nivel), igual que el mezclador de Windows. Las apps que abren varias sesiones de sonido (Chrome) aparecen una sola vez y el cambio se aplica a todas.
 
@@ -250,7 +288,7 @@ Cada widget acepta:
 
 | Clave | Para qué sirve |
 |---|---|
-| `integrado`, `archivo` o `url` | Qué muestra: un widget incluido (`reloj`, `baterias`, `reproductor`, `rendimiento`), un HTML de la carpeta de widgets, o una dirección. |
+| `integrado`, `archivo` o `url` | Qué muestra: un widget incluido (`reloj`, `baterias`, `reproductor`, `rendimiento`, `notas`, `carpeta`), un HTML de la carpeta de widgets, o una dirección. |
 | `opciones` | Pares nombre-valor que la página del widget recibe en su dirección (`?diseno=vinilo`). Sirve también para widgets propios. |
 | `titulo` | Su nombre. |
 | `ancho`, `alto` | Tamaño en píxeles a escala 100 % (se ajusta solo a la escala de la pantalla). `alto: 0` ocupa todo el alto. |
@@ -260,6 +298,7 @@ Cada widget acepta:
 | `activo` | `false` lo desactiva sin borrarlo. |
 | `iniciar` | Programa que se ejecuta si la `url` no responde. |
 | `entorno` | Variables que recibe ese programa. |
+| `opacidad`, `zoom` | Opacidad del fondo y tamaño del contenido (ver «Tema y estilo»). |
 | `fondo` | Color mientras carga, p. ej. `"#0b1220"`. |
 
 ## Crear un widget propio
@@ -275,7 +314,8 @@ Su `localStorage` se conserva entre reinicios. Los widgets de `src/Escritorio/in
 Todo queda en `%LOCALAPPDATA%\Escritorio`, nunca en el repositorio:
 
 - `config.json`: su configuración.
-- `estado.json`: posiciones de los widgets y el escritorio activo.
+- `estado.json`: posiciones de los widgets, el escritorio activo y lo elegido en cada carpeta.
+- `notas.txt`: sus notas, si no eligió otro archivo.
 - `registro.log`: registro de errores; mírelo si algo no funciona.
 - `widgets\`: sus widgets propios.
 - `webview\`: datos del navegador interno.
@@ -295,4 +335,4 @@ dotnet format Escritorio.slnx                               # formato del códig
 dotnet publish src/Escritorio -c Release -o publicado      # genera publicado/Escritorio.exe
 ```
 
-Para publicar una versión: suba `<Version>` en `src/Escritorio/Escritorio.csproj`, anote el cambio en `CAMBIOS.md` y suba a `main` (o cree la etiqueta `vX.Y.Z`): el flujo de GitHub compila, prueba y crea la Release con `Escritorio-X.Y.Z.exe`, que es la que encuentran las copias instaladas al buscar actualizaciones.
+Para publicar una versión: suba el número de `<Version>` en `src/Escritorio/Escritorio.csproj`, anote el cambio en `CAMBIOS.md` bajo un título con ese número y suba a `main` (o cree la etiqueta `vX.Y.Z`): el flujo de GitHub compila, prueba y crea la Release, con lo anotado en `CAMBIOS.md` como descripción y `Escritorio-X.Y.Z.exe`, que es la que encuentran las copias instaladas al buscar actualizaciones.

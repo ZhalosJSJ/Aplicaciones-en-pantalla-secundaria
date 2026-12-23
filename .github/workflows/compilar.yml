@@ -50,12 +50,19 @@ jobs:
           path: publicado/Escritorio-${{ steps.version.outputs.version }}.exe
           if-no-files-found: error
 
+      - name: Notas de la versión (su apartado de CAMBIOS.md)
+        shell: bash
+        run: |
+          awk -v v="${{ steps.version.outputs.version }}" '/^## /{ver=($2==v); next} ver' CAMBIOS.md > notas.md
+          grep -q '[^[:space:]]' notas.md || { echo "::error::CAMBIOS.md no tiene un apartado para esta versión"; exit 1; }
+          printf '\n---\n\nDescargue el `.exe` y ábralo. Si ya tiene Escritorio instalado, reemplaza la versión anterior.\n' >> notas.md
+
       - name: Publicar la versión
         if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && steps.version.outputs.existe == 'no')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: Escritorio ${{ steps.version.outputs.version }}
-          body: "Abra el .exe: reemplaza la versión instalada. Detalle en CAMBIOS.md."
+          body_path: notas.md
           files: publicado/Escritorio-${{ steps.version.outputs.version }}.exe
           fail_on_unmatched_files: true

@@ -119,6 +119,14 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 4. ✎ → «Las que yo elija» → **+**: lista lo abierto; agregue dos. Cierre una de ellas: queda atenuada; clic: la abre. **—** la quita. Cierre y abra Escritorio: se conserva.
 5. Agregue una segunda carpeta (Agregar widget incluido → Aplicaciones otra vez) con otra selección: cada una conserva la suya.
 
+## 15. Apariencia, ocultar y horario
+
+1. Triple clic en una parte vacía del fondo del escritorio: los widgets se esconden. Otro triple clic los devuelve, con datos del momento.
+2. Configuración → Widgets: cambie el diseño, la opacidad y el tamaño de uno; debe verse en vivo. Cierre sin guardar: vuelve a como estaba.
+3. Configuración → General → Efecto «Acrílico»: los widgets incluidos se ven como vidrio, también sin foco.
+4. Cambie entre General, Trabajo y Juegos: el tema y el acento cambian en el momento.
+5. Ponga en un escritorio una franja que empiece en dos minutos: debe activarse sola. Bandeja → «Pausar horario»: la siguiente franja no cambia nada.
+
 ## Si algo falla
 
 - Errores: `%LOCALAPPDATA%\Escritorio\registro.log`.

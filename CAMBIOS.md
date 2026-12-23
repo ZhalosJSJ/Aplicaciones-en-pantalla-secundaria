@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.10.1
+
+- Mezclador: dejarlo abierto llenaba poco a poco la memoria de Windows («Bloque paginado» y «no paginado» en el Administrador de tareas). Cada lectura dejaba vivos objetos de audio a los que Windows seguía mandando avisos. Ahora se sueltan al terminar y el audio se lee en un hilo propio. Afectaba a todas las versiones publicadas hasta la 0.10.0.
+- Documentación: portada nueva en `README.md`, y el manual (`docs/MANUAL.md`) al día con las versiones 0.8.1 a 0.10.0.
+- Las versiones de GitHub llevan como descripción los cambios de este archivo.
+
 ## 0.10.0
 
 - Tema y acento por escritorio: en Configuración → Escritorios, cada escritorio puede tener su propio tema (oscuro, claro o como Windows) y su color de acento. Sin ellos usa los generales. En Configuración → General hay además un color de acento general. Al cambiar de escritorio, los widgets que siguen en pantalla cambian de color en el momento.
