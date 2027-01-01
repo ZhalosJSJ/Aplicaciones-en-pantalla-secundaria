@@ -36,7 +36,7 @@ Tiene solo lo de todos los días. Lo demás está en **Configuración**.
 | Configuración… | Todo lo configurable. |
 | Salir | Cierra todo. |
 
-Para mover un widget, arrástrelo desde la franja delgada de su borde superior. Los widgets no aparecen en la barra de tareas ni en Alt+Tab, y vuelven detrás de las demás ventanas cuando deja de usarlos. Si conecta o desconecta una pantalla, se reacomodan solos.
+Para mover un widget, arrástrelo desde la franja delgada de su borde superior. Se pega a los bordes de la pantalla y a los demás widgets, para que queden alineados; con **Ctrl** presionado se mueve libre (se apaga en Configuración → Apariencia). Los widgets no aparecen en la barra de tareas ni en Alt+Tab, y vuelven detrás de las demás ventanas cuando deja de usarlos. Si conecta o desconecta una pantalla, se reacomodan solos.
 
 ## Escritorios
 
@@ -75,19 +75,20 @@ Así se escriben en `config.json`:
 |---|---|
 | `titulo` | Cómo aparece en el menú. |
 | `pantalla` | Pantalla de los widgets en este escritorio. Si falta, la general. |
-| `apilar` | `"derecha"` o `"izquierda"`: los widgets van en una columna de ese lado, en el orden en que están escritos, uno debajo del otro. Los de `alto: 0` se reparten lo que sobra. Sin `apilar`, cada widget va a su `lado`. |
+| `apilar` | Dónde se acomodan los widgets, en el orden en que están escritos: en columna (`"derecha"`, `"izquierda"`) o en fila (`"arriba"`, `"abajo"`). Lo que no cabe sigue en otra columna o fila. Los de `alto: 0` se reparten lo que sobra. Sin `apilar`, cada widget va a su `lado`. |
+| `parejos` | `true` (por defecto): los de una columna tienen el mismo ancho, y los de una fila, el mismo alto. `false`: cada uno con su tamaño. |
 | `atajo` | Tecla global para cambiar a este escritorio. |
 | `activarCon` | Programas que lo activan solos al abrirse; al cerrarse, se vuelve al escritorio anterior. |
 | `widgets` | Cuáles se ven y en qué orden: `true`, `false`, o un objeto con `lado`, `ancho`, `alto` o `pantalla` propios. Si falta, se ven todos. |
-| `tema`, `acento` | Tema (`oscuro`, `claro`, `auto`) y color (`"#ff4d6d"`) de los widgets en este escritorio. Si faltan, los generales. |
+| `tema`, `tono`, `acento` | Los colores de los widgets en este escritorio (ver «Apariencia»). Los que falten son los generales. |
 | `fondos` | Fondo de pantalla por pantalla (ver abajo). |
 | `horario` | Franjas en las que se activa solo (ver «Horario»). |
 | `alTerminar` | Qué hacer al acabar la franja: `"anterior"`, `"libre"` o el id de otro escritorio. Si falta, se queda. |
 | `ventanas` | Reglas de ventanas propias de este escritorio. Mandan sobre las generales. |
 
-Dentro de un escritorio con `apilar`, las ventanas se reparten **el espacio que dejan los widgets**: `"ancho": "100%"` es «todo lo que queda al lado de la columna». Y `abrir` abre el programa (o un acceso directo del menú Inicio) si no está abierto al entrar al escritorio.
+Dentro de un escritorio con `apilar`, las ventanas se reparten **el espacio que dejan los widgets**: `"ancho": "100%"` es «todo lo que queda al lado de la columna», y `"alto": "100%"`, lo que queda arriba o abajo de la fila. Y `abrir` abre el programa (o un acceso directo del menú Inicio) si no está abierto al entrar al escritorio.
 
-Las posiciones que arrastra a mano se recuerdan por escritorio. Un widget que haya movido deja de apilarse hasta que use **Restablecer posiciones**.
+Las posiciones que arrastra a mano se recuerdan por escritorio. Un widget que haya movido deja de acomodarse solo, hasta que use **Restablecer posiciones** o elija otra forma de acomodarlos.
 
 **Para cambiar con una tecla:** cree un acceso directo a `Escritorio.exe --escritorio trabajo` (o `--escritorio libre`), abra sus propiedades y asígnele una tecla de método abreviado.
 
@@ -139,38 +140,50 @@ El widget muestra la batería de este equipo (si es portátil) y la de los apara
 
 Usa el mismo dato que muestra **Configuración → Bluetooth y dispositivos**. Para aparatos Bluetooth LE que no lo publican ahí, lo lee directamente del aparato. Si uno aparece con «sin dato», el aparato no informa su batería a Windows.
 
-## Tema y estilo de los widgets
+## Apariencia
 
-Los widgets incluidos comparten un sistema de estilos y un **tema**: oscuro (por defecto), claro, o «como Windows» (`"tema": "oscuro" | "claro" | "auto"`, o Configuración → Apariencia). Un widget propio puede usar el mismo estilo y el tema con dos líneas en su `index.html`:
+Todo está en Configuración → Apariencia, con una muestra arriba. Lo que cambia se ve al instante en los widgets abiertos, y queda al pulsar **Guardar cambios**.
 
-```html
-<link rel="stylesheet" href="https://app.escritorio/comun/estilo.css">
-<script src="https://app.escritorio/comun/puente.js"></script>
-```
+| En la ventana | En `config.json` | Valores |
+|---|---|---|
+| Tema | `tema` | `oscuro`, `claro` o `auto` (como Windows) |
+| Tono | `tono` | `azul`, `grafito`, `puro` (negro o blanco liso), `bosque`, `ciruela`, `cacao` |
+| Color de acento | `acento` | Un color (`"#ff4d6d"`) o `"windows"`, el que tenga elegido en Windows. Si falta, el del tono. |
+| Letra | `letra` | `figtree` (Moderna), `redonda`, `serif` (Clásica), `estrecha`, `mono` (Máquina), `windows` |
+| Esquinas | `esquinas` | `redondeadas`, `suaves`, `rectas` |
+| Tamaño | `tamano` | De 70 a 200 %. Agranda o achica todos los widgets, con su contenido. |
+| Transparencia | `efecto` | `ninguno`, `acrilico` (vidrio) o `desenfoque` |
+| Separación | `separacion` | De 0 a 60 píxeles, entre los widgets y con el borde de la pantalla |
+| Alinear al moverlos | `iman` | `true` o `false` |
 
-Eso le da las variables de color (`--fondo`, `--tinta`, `--acento`…), la tipografía y componentes como `.barra`, `.insignia` y `.boton`, y `Escritorio.opcion('nombre')` para leer sus `opciones`.
+El tema, el tono y el acento también se pueden elegir para cada escritorio (Configuración → Escritorios).
 
-También se puede ajustar, en Configuración y con vista previa en vivo:
+Cada widget tiene además su **Opacidad del fondo** (`"opacidad"`, de 0.2 a 1), su **Zoom del contenido** (`"zoom"`, de 50 a 200) y **Sin fondo** (`"opacidad": 0`), que deja el contenido directo sobre su fondo de pantalla. En Apariencia, **Todos sin fondo** lo enciende en todos a la vez.
 
-- **Acento**: el color de los detalles, general o por escritorio.
-- **Efecto**: `"efecto": "acrilico"` (vidrio esmerilado) o `"desenfoque"`, para los widgets incluidos.
-- **Opacidad y tamaño** de cada widget: `"opacidad"` de 0.2 a 1, y `"zoom"` de 50 a 200.
-- **Diseño** de cada widget, con `"opciones": { "diseno": "…" }`:
+### Diseños
 
-| Widget | Diseños |
+En Configuración → Widgets, al abrir un widget se ven todos sus diseños dibujados con sus colores: pulse uno para usarlo. Si no ha cambiado el tamaño del widget, toma el que mejor le queda a ese diseño; si lo cambió, se respeta y aparece un botón con el sugerido.
+
+| Widget | Diseños (`"opciones": { "diseno": "…" }`) |
 |---|---|
-| `reloj` | `clasico`, `digital`, `analogico`, `texto` |
-| `baterias` | `lista`, `anillos`, `compacto` |
-| `rendimiento` | `barras`, `anillos`, `grafica`, `compacto` |
-| `notas` | `simple`, `adhesiva`, `cuaderno` |
-| `carpeta` | `cuadricula`, `lista`, `dock` |
-| `reproductor` | diez (ver «Reproductor y volúmenes») |
+| `reloj` | `clasico`, `apilado`, `linea`, `arco` (el día que va pasando), `hoja` (de calendario), `digital`, `analogico`, `texto` (la hora en palabras) |
+| `baterias` | `lista`, `mosaico`, `columnas`, `pilas`, `anillos`, `compacto` |
+| `rendimiento` | `barras`, `mosaico`, `medidores`, `columnas`, `anillos`, `grafica`, `compacto` |
+| `notas` | `simple`, `pendientes`, `papel`, `adhesiva`, `cuaderno` |
+| `carpeta` | `cuadricula`, `iconos`, `mosaico`, `lista`, `dock` |
+| `calendario` | `mes`, `mini`, `linea` (línea de tiempo), `agenda`, `semana`, `hoy` |
+| `portapapeles` | `lista`, `tira` (horizontal), `compacto`, `tarjetas`, `codigo` |
+| `reproductor` | trece (ver «Reproductor y volúmenes») |
+
+Algunos diseños traen sus propios colores (`papel`, `adhesiva`, `cuaderno`, `vinilo`, `neon`, `casete`, `terminal`…) y no siguen el tono.
 
 El **reloj** acepta `opciones`: `formato` (`24` o `12`), `segundos` (`si`/`no`) y `fecha` (`si`/`no`).
 
 ## Notas
 
 El widget `notas` es un bloc que se guarda solo mientras escribe. Por defecto guarda en `%LOCALAPPDATA%\Escritorio\notas.txt`; con `"opciones": { "archivo": "%OneDrive%\\Notas\\escritorio.txt" }` lo guarda donde quiera (por ejemplo, en OneDrive). Viene apagado: actívelo desde bandeja → Widgets.
+
+Con el diseño **Pendientes**, cada renglón es una tarea con su casilla. Se guarda en el mismo archivo de texto (las hechas empiezan con `[x]`), así que puede volver a cualquier otro diseño sin perder nada.
 
 ## Fondos de pantalla por escritorio
 
@@ -185,15 +198,15 @@ Un escritorio puede cambiar el fondo de cada pantalla al activarse, y al salir d
 Bandeja → **Configuración…** abre una ventana con las secciones a la izquierda. Los widgets, los escritorios y las reglas salen en listas: pulse uno para ver sus opciones, y **Más opciones** para lo que se usa menos.
 
 - **General**: pantalla de los widgets, triple clic, inicio con Windows, acceso directo y actualizaciones.
-- **Apariencia**: tema, color y transparencia.
-- **Widgets**: cuáles se ven, su nombre, diseño y tamaño. Abajo se agregan los incluidos, un widget propio o una página web.
-- **Escritorios**: qué widgets muestra cada uno y en qué orden, su tema, su atajo, cuándo se activa solo y sus reglas de ventanas.
+- **Apariencia**: colores, letra, esquinas, tamaño, transparencia y separación.
+- **Widgets**: cuáles se ven, su diseño, nombre y tamaño. Abajo se agregan los incluidos, un widget propio o una página web.
+- **Escritorios**: qué widgets muestra cada uno, en qué orden y cómo se acomodan, sus colores, su atajo, cuándo se activa solo y sus reglas de ventanas.
 - **Ventanas**: las reglas generales.
 - **Sonido**: carátulas, navegadores y «atenuar al hablar».
 - **Atajos**: las teclas globales.
 - **Avanzado**: restablecer posiciones, volver a leer la configuración, y abrir `config.json`, el registro o la carpeta de widgets.
 
-La apariencia, el diseño, la opacidad y el zoom se ven al instante. **Guardar cambios** (Ctrl+S) los deja fijos y **Descartar** vuelve a lo guardado.
+La apariencia, los diseños, los tamaños y los lugares se ven al instante. **Guardar cambios** (Ctrl+S) los deja fijos y **Descartar** vuelve a lo guardado.
 
 Lo que no esté ahí sigue en `config.json` («Abrir config.json»). Al instalar una versión nueva, los widgets incluidos que falten se agregan solos a su configuración (una sola vez: si después quita uno, no vuelve).
 
@@ -228,7 +241,7 @@ El widget `rendimiento` muestra el uso del procesador, la memoria y la tarjeta d
 
 ## Calendario y tareas
 
-El widget **Calendario** es propio de la app: no usa cuentas, y guarda todo en `calendario.json`. Doble clic en un día (o **+**) crea un evento, con hora, repetición, nota y aviso en la bandeja si los quiere. La pestaña **Tareas** es una lista con fecha opcional. Diseños: mes, agenda, semana y hoy.
+El widget **Calendario** es propio de la app: no usa cuentas, y guarda todo en `calendario.json`. Doble clic en un día (o **+**) crea un evento, con hora, repetición, nota y aviso en la bandeja si los quiere. La pestaña **Tareas** es una lista con fecha opcional. Diseños: mes, mini (solo el mes, para un rincón), línea (el día en una línea de tiempo), agenda, semana y hoy.
 
 ## Portapapeles
 
@@ -257,18 +270,21 @@ El widget muestra **lo que se esté escuchando**, venga de donde venga: Spotify,
 
 **Si lo que suena en Brave (u otro navegador) no aparece:** el navegador tiene que publicarlo en los controles multimedia de Windows, y Brave trae esa opción («Hardware Media Key Handling») apagada. Cierre Brave del todo y, en Configuración → Sonido, pulse **Activar** junto a Brave: la app anota la opción en la configuración del navegador (deja una copia `Local State.escritorio.bak`). Es lo mismo que poner `brave://flags/#hardware-media-key-handling` en *Enabled*.
 
-Tiene **diez diseños**; el botón ◐ del widget los va rotando y recuerda el último. En su tarjeta de la configuración se elige por cuáles pasa. También se fija en `config.json` con `"opciones": { "diseno": "vinilo" }`.
+Tiene **trece diseños**; el botón ◐ del widget los va rotando y recuerda el último. En su tarjeta de la configuración se elige por cuáles pasa. También se fija en `config.json` con `"opciones": { "diseno": "vinilo" }`.
 
 | Diseño | Cómo es | Tamaño sugerido |
 |---|---|---|
 | `tarjeta` | Carátula a la izquierda, datos a la derecha, barra y botones debajo. | 340 × 200 |
+| `lateral` | La carátula ocupa todo el lado izquierdo, de borde a borde. | 360 × 180 |
+| `cartel` | Solo letra: el título en grande y el progreso como una línea al pie. | 360 × 190 |
+| `foto` | La carátula como una foto instantánea, un poco inclinada. | 360 × 200 |
 | `vinilo` | La carátula es un disco que gira mientras suena; tonos cálidos. | 340 × 200 |
-| `minimo` | Una sola fila: carátula pequeña, título, pausa y siguiente. | 340 × 64 |
+| `minimo` | Una sola fila: carátula pequeña, título, pausa y siguiente. | 340 × 76 |
 | `portada` | La carátula ocupa todo el fondo y los datos van encima. | 300 × 300 |
 | `neon` | Negro con rosa y cian, fuente monoespaciada y ecualizador animado. | 340 × 200 |
 | `casete` | Etiqueta de papel y carretes que giran. | 340 × 200 |
 | `cristal` | La carátula difuminada detrás de una tarjeta de vidrio. | 340 × 200 |
-| `columna` | La carátula grande arriba; para widgets altos. | 240 × 360 |
+| `columna` | La carátula grande arriba; para widgets altos. | 260 × 390 |
 | `terminal` | Consola verde con líneas de barrido. | 340 × 200 |
 | `ondas` | Un ecualizador detrás de todo. | 340 × 200 |
 
@@ -305,7 +321,7 @@ Cada widget acepta:
 
 | Clave | Para qué sirve |
 |---|---|
-| `integrado`, `archivo` o `url` | Qué muestra: un widget incluido (`reloj`, `baterias`, `reproductor`, `rendimiento`, `notas`, `carpeta`), un HTML de la carpeta de widgets, o una dirección. |
+| `integrado`, `archivo` o `url` | Qué muestra: un widget incluido (`reloj`, `baterias`, `reproductor`, `rendimiento`, `notas`, `carpeta`, `calendario`, `portapapeles`), un HTML de la carpeta de widgets, o una dirección. |
 | `opciones` | Pares nombre-valor que la página del widget recibe en su dirección (`?diseno=vinilo`). Sirve también para widgets propios. |
 | `titulo` | Su nombre. |
 | `ancho`, `alto` | Tamaño en píxeles a escala 100 % (se ajusta solo a la escala de la pantalla). `alto: 0` ocupa todo el alto. |
@@ -315,8 +331,8 @@ Cada widget acepta:
 | `activo` | `false` lo desactiva sin borrarlo. |
 | `iniciar` | Programa que se ejecuta si la `url` no responde. |
 | `entorno` | Variables que recibe ese programa. |
-| `opacidad`, `zoom` | Opacidad del fondo y tamaño del contenido (ver «Tema y estilo»). |
-| `fondo` | Color mientras carga, p. ej. `"#0b1220"`. |
+| `opacidad`, `zoom` | Opacidad del fondo (`0` = sin fondo) y tamaño del contenido (ver «Apariencia»). |
+| `fondo` | Color mientras carga y de la franja para arrastrar, p. ej. `"#0b1220"`. En los widgets incluidos, de fábrica es el del tono. |
 
 ## Crear un widget propio
 
@@ -326,6 +342,15 @@ Cada widget acepta:
 
 Su `localStorage` se conserva entre reinicios. Los widgets de `src/Escritorio/integrados/` sirven de ejemplo.
 
+Para que tome el tema, el tono, la letra y el acento elegidos en la configuración, agregue dos líneas a la cabecera de su `index.html`:
+
+```html
+<link rel="stylesheet" href="https://app.escritorio/comun/estilo.css">
+<script src="https://app.escritorio/comun/puente.js"></script>
+```
+
+Eso le da las variables de color (`--fondo`, `--panel`, `--tinta`, `--acento`…), la tipografía y componentes como `.barra`, `.insignia` y `.boton`, y `Escritorio.opcion('nombre')` para leer sus `opciones`.
+
 ## Dónde guarda cada cosa
 
 Todo queda en `%LOCALAPPDATA%\Escritorio`, nunca en el repositorio:
@@ -333,6 +358,8 @@ Todo queda en `%LOCALAPPDATA%\Escritorio`, nunca en el repositorio:
 - `config.json`: su configuración.
 - `estado.json`: posiciones de los widgets, el escritorio activo y lo elegido en cada carpeta.
 - `notas.txt`: sus notas, si no eligió otro archivo.
+- `calendario.json`: eventos y tareas.
+- `portapapeles.json`: los textos copiados, si usa ese widget.
 - `registro.log`: registro de errores; mírelo si algo no funciona.
 - `widgets\`: sus widgets propios.
 - `webview\`: datos del navegador interno.

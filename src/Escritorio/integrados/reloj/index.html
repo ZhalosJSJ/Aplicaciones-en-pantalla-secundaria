@@ -6,24 +6,67 @@
   <link rel="stylesheet" href="../comun/estilo.css">
   <script src="../comun/puente.js"></script>
   <style>
-    body { display: grid; place-content: center; text-align: center; gap: 2px; padding: 8px 12px; }
-    .hora { font-family: var(--fuente-titulo); font-size: 52px; font-weight: 500; line-height: 1.05; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-    .hora small { font-size: .36em; font-weight: 500; color: var(--tenue); margin-left: 6px; letter-spacing: 0; }
-    .fecha { font-size: 14px; color: var(--tenue); }
-    .fecha[hidden], .analogico, .palabras { display: none; }
+    /* Todo se mide según la ventana: un widget más grande es un reloj más grande. --largo es lo que mide la hora en
+       altos de letra (lo pone el guion según lo que muestre); --util, el ancho disponible. */
+    body { --largo: 2.5; --util: calc(100vw - 24px); --alto-hora: min(calc(var(--util) / var(--largo)), 46vh); --alto-fecha: clamp(11px, min(5vw, 12.5vh), 30px);
+      display: grid; place-content: center; text-align: center; gap: 2px; padding: 4px 12px 8px; }
+    .hora { font-family: var(--fuente-titulo); font-size: var(--alto-hora); font-weight: 500; line-height: 1.05; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .hora small { font-size: .36em; font-weight: 500; color: var(--tenue); margin-left: .28em; letter-spacing: 0; }
+    .fecha, .corta { font-size: var(--alto-fecha); color: var(--tenue); }
+    .corta, .analogico, .arco, .hoja, .palabras, .sin-fecha .fecha { display: none; }
+
+    /* ——— Apilado: las horas sobre los minutos ——— */
+    [data-diseno="apilado"] { --alto-hora: min(46vh, 34vw); grid-template-columns: auto auto; align-items: center; column-gap: calc(var(--alto-hora) * .34); text-align: left; }
+    [data-diseno="apilado"] .hora { display: grid; line-height: .88; font-weight: 600; letter-spacing: -.04em; }
+    [data-diseno="apilado"] .hora :is(.dos, .s) { display: none; }
+    [data-diseno="apilado"] .hora .m { color: var(--acento); }
+    [data-diseno="apilado"] .hora small { position: absolute; margin: 0; right: 14px; top: 8px; font-size: 12px; }
+    [data-diseno="apilado"] .fecha { padding-left: calc(var(--alto-hora) * .34); border-left: 2px solid var(--pista); line-height: 1.35; padding-block: .3em; }
+    [data-diseno="apilado"] .fecha .coma { display: none; }
+    [data-diseno="apilado"] .fecha .nombre { display: block; font-weight: 600; font-size: 1.2em; color: var(--tinta); }
+
+    /* ——— Línea: todo en un renglón; para un widget bajito ——— */
+    [data-diseno="linea"] { --alto-hora: clamp(14px, min(calc(var(--util) / (var(--largo) + 3.9)), 52vh), 80px); --alto-fecha: calc(var(--alto-hora) * .5); display: flex; align-items: center; justify-content: center; gap: calc(var(--alto-hora) * .45); padding-block: 0 8px; }
+    [data-diseno="linea"] .hora { font-weight: 600; letter-spacing: -.02em; }
+    [data-diseno="linea"] .fecha { display: none; }
+    [data-diseno="linea"]:not(.sin-fecha) .corta { display: block; white-space: nowrap; }
+    [data-diseno="linea"]:not(.sin-fecha) .corta::before { content: ""; display: inline-block; width: 2px; height: 1.3em; margin-right: calc(var(--alto-hora) * .45); border-radius: 1px; background: var(--acento); vertical-align: -.3em; }
+
+    /* ——— Arco: lo que va del día, de medianoche a medianoche ——— */
+    [data-diseno="arco"] { --radio-arco: min(86vh, 46vw); --alto-hora: calc(var(--radio-arco) * min(.43, 1.42 / var(--largo))); --alto-fecha: clamp(10px, calc(var(--radio-arco) * .135), 26px); align-content: center; gap: 0; padding-block: 2px 8px; }
+    [data-diseno="arco"] > * { grid-area: 1 / 1; }
+    [data-diseno="arco"] .arco { display: block; width: calc(var(--radio-arco) * 2); height: auto; }
+    [data-diseno="arco"] .hora { align-self: end; margin-bottom: calc(var(--alto-fecha) * 1.45); }
+    [data-diseno="arco"].sin-fecha .hora { margin-bottom: .1em; }
+    [data-diseno="arco"] .fecha { align-self: end; }
+    .arco path { fill: none; stroke-width: 7; stroke-linecap: round; }
+    .arco .pista { stroke: var(--pista); }
+    .arco .avance { stroke: var(--acento); }
+    .arco circle { fill: var(--tinta); stroke: var(--fondo); stroke-width: 3; }
+
+    /* ——— Hoja: la de un calendario de pared, con la hora al lado ——— */
+    [data-diseno="hoja"] { --lado: min(80vh, 34vw); --alto-hora: min(calc((var(--util) - var(--lado) * 1.14) / var(--largo)), 44vh); grid-auto-flow: column; align-items: center; gap: calc(var(--lado) * .22); }
+    [data-diseno="hoja"] .fecha { display: none; }
+    [data-diseno="hoja"]:not(.sin-fecha) .hoja { display: grid; grid-template-rows: auto 1fr auto; width: calc(var(--lado) * .92); height: var(--lado); border-radius: calc(var(--lado) * .15); overflow: hidden; text-shadow: none; line-height: 1; }
+    .hoja span { font-size: calc(var(--lado) * .135); font-weight: 600; }
+    .hoja #h-mes { padding: .42em 0 .38em; background: var(--acento); color: var(--sobre-acento); }
+    .hoja #h-dia { padding-bottom: .75em; color: var(--tenue); font-weight: 500; }
+    .hoja b { align-self: center; font: 600 calc(var(--lado) * .46)/1 var(--fuente-titulo); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 
     /* ——— Digital: dígitos de pantalla con brillo ——— */
-    [data-diseno="digital"] .hora { font-family: var(--fuente-mono); font-weight: 400; font-size: 44px; letter-spacing: .04em; color: var(--acento);
-      text-shadow: 0 0 10px color-mix(in srgb, var(--acento) 60%, transparent); padding: 2px 14px; border-radius: 8px;
+    [data-diseno="digital"] { --alto-hora: min(calc(var(--util) / (var(--largo) * 1.2 + .7)), 39vh); --alto-fecha: clamp(10px, min(4.2vw, 10.5vh), 24px); }
+    [data-diseno="digital"] .hora { font-family: var(--fuente-mono); font-weight: 400; letter-spacing: .02em; color: var(--acento);
+      text-shadow: 0 0 .24em color-mix(in srgb, var(--acento) 60%, transparent); padding: .05em .3em; border-radius: .18em;
       background: color-mix(in srgb, var(--acento) 7%, transparent); border: 1px solid color-mix(in srgb, var(--acento) 25%, transparent); }
     [data-diseno="digital"] .hora small { color: inherit; opacity: .7; }
-    [data-diseno="digital"] .fecha { font-family: var(--fuente-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; margin-top: 4px; }
+    [data-diseno="digital"] .fecha { font-family: var(--fuente-mono); text-transform: uppercase; letter-spacing: .08em; margin-top: 4px; }
 
     /* ——— Analógico: esfera con agujas ——— */
-    [data-diseno="analogico"] { grid-template-columns: auto auto; align-items: center; gap: 14px; text-align: left; }
+    [data-diseno="analogico"] { --esfera: min(88vh, 46vw); --alto-fecha: clamp(12px, min(5.4vw, 13vh), 30px); grid-template-columns: auto auto; align-items: center; gap: 14px; text-align: left; }
+    [data-diseno="analogico"].sin-fecha { --esfera: min(88vh, 92vw); grid-template-columns: auto; }
     [data-diseno="analogico"] .hora { display: none; }
-    [data-diseno="analogico"] .analogico { display: block; width: min(86vh, 120px); height: min(86vh, 120px); }
-    [data-diseno="analogico"] .fecha { font-size: 15px; color: var(--tinta); max-width: 9em; }
+    [data-diseno="analogico"] .analogico { display: block; width: var(--esfera); height: var(--esfera); }
+    [data-diseno="analogico"] .fecha { color: var(--tinta); max-width: 9em; }
     .analogico .esfera { fill: var(--panel); stroke: var(--borde); stroke-width: 1; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3)); }
     .analogico .marca { stroke: var(--tenue); stroke-width: 1.2; stroke-linecap: round; }
     .analogico .marca.grande { stroke: var(--tinta); stroke-width: 2.4; }
@@ -35,12 +78,18 @@
 
     /* ——— En palabras: «Son las cinco y cuarto» ——— */
     [data-diseno="texto"] .hora { display: none; }
-    [data-diseno="texto"] .palabras { display: block; font-family: var(--fuente-titulo); font-size: 24px; line-height: 1.15; font-weight: 300; text-wrap: balance; }
+    [data-diseno="texto"] .palabras { display: block; font-family: var(--fuente-titulo); font-size: min(8.6vw, 22vh); line-height: 1.15; font-weight: 300; text-wrap: balance; }
     [data-diseno="texto"] .palabras b { font-weight: 700; color: var(--acento); }
-    [data-diseno="texto"] .fecha { margin-top: 6px; }
+    [data-diseno="texto"] .fecha { margin-top: .4em; }
   </style>
 </head>
 <body>
+  <svg class="arco" viewBox="0 0 200 107" aria-hidden="true">
+    <path class="pista" d="M8 100A92 92 0 0 1 192 100"/>
+    <path class="avance" id="avance" pathLength="100" d="M8 100A92 92 0 0 1 192 100"/>
+    <circle id="sol" r="6.5"/>
+  </svg>
+  <div class="hoja ficha" aria-hidden="true"><span id="h-mes"></span><b id="h-num"></b><span id="h-dia"></span></div>
   <div class="hora" id="hora">--:--</div>
   <svg class="analogico" viewBox="0 0 100 100" aria-hidden="true">
     <circle class="esfera" cx="50" cy="50" r="47"/>
@@ -52,27 +101,34 @@
   </svg>
   <div class="palabras" id="palabras"></div>
   <div class="fecha" id="fecha"></div>
+  <div class="corta" id="corta"></div>
   <script>
     // Opciones (config.json → "opciones"): diseno, formato 24|12, segundos si|no, fecha si|no.
+    const $ = id => document.getElementById(id);
     const formato12 = Escritorio.opcion('formato', '24') === '12';
     const conSegundos = Escritorio.opcion('segundos', 'no') === 'si';
-    const conFecha = Escritorio.opcion('fecha', 'si') !== 'no';
     const fHora = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit', ...(conSegundos ? { second: '2-digit' } : {}), hour12: formato12 });
     const fFecha = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' });
-    document.getElementById('fecha').hidden = !conFecha;
-    document.getElementById('a-segundo').style.display = conSegundos ? '' : 'none';
+    const fCorta = new Intl.DateTimeFormat('es', { weekday: 'short', day: 'numeric', month: 'short' });
+    const fMes = new Intl.DateTimeFormat('es', { month: 'long' });
+    document.body.classList.toggle('sin-fecha', Escritorio.opcion('fecha', 'si') === 'no');
+    const medirLargo = () => document.body.style.setProperty('--largo', ((conSegundos ? 3.95 : 2.5) + (formato12 ? .8 : 0)) * (document.documentElement.dataset.letra === 'mono' ? 1.22 : 1));
+    Escritorio.al('apariencia', medirLargo);
+    medirLargo();
+    $('a-segundo').style.display = conSegundos ? '' : 'none';
 
     // Las 60 marcas de la esfera (las de cada hora, más gruesas).
-    const marcas = document.getElementById('marcas');
     for (let i = 0; i < 60; i++) {
       const grande = i % 5 === 0, a = i * Math.PI / 30, r1 = grande ? 38 : 41;
       const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       l.setAttribute('class', grande ? 'marca grande' : 'marca');
       l.setAttribute('x1', 50 + Math.sin(a) * r1); l.setAttribute('y1', 50 - Math.cos(a) * r1);
       l.setAttribute('x2', 50 + Math.sin(a) * 44); l.setAttribute('y2', 50 - Math.cos(a) * 44);
-      marcas.append(l);
+      $('marcas').append(l);
     }
-    const girar = (id, grados) => document.getElementById(id).setAttribute('transform', `rotate(${grados} 50 50)`);
+    const girar = (id, grados) => $(id).setAttribute('transform', `rotate(${grados} 50 50)`);
+    const mayuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
+    const trozo = (clase, texto, etiqueta = 'span') => Object.assign(document.createElement(etiqueta), { className: clase, textContent: texto });
 
     const HORAS = ['doce', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once'];
     const MINUTOS = ['en punto', 'y cinco', 'y diez', 'y cuarto', 'y veinte', 'y veinticinco', 'y media', 'menos veinticinco', 'menos veinte', 'menos cuarto', 'menos diez', 'menos cinco'];
@@ -86,21 +142,33 @@
 
     function actualizar() {
       const ahora = new Date();
-      const partes = fHora.formatToParts(ahora);
-      const hora = partes.filter(p => p.type !== 'dayPeriod' && !(p.type === 'literal' && p.value.trim() === '')).map(p => p.value).join('').trim();
-      const periodo = partes.find(p => p.type === 'dayPeriod');
-      const caja = document.getElementById('hora');
-      caja.textContent = formato12 && hora.startsWith('0') ? hora.slice(1) : hora;
-      if (periodo) { const s = document.createElement('small'); s.textContent = periodo.value.replace(/\.\s?/g, '').toUpperCase(); caja.append(s); }
-      const h = ahora.getHours() % 12, m = ahora.getMinutes(), s = ahora.getSeconds();
-      girar('a-hora', h * 30 + m / 2);
+      const h = ahora.getHours(), m = ahora.getMinutes(), s = ahora.getSeconds();
+
+      const partes = Object.fromEntries(fHora.formatToParts(ahora).map(p => [p.type, p.value]));
+      const hora = [trozo('h', formato12 ? partes.hour.replace(/^0/, '') : partes.hour), trozo('dos', ':'), trozo('m', partes.minute)];
+      if (conSegundos) hora.push(trozo('dos s', ':'), trozo('s', partes.second));
+      if (partes.dayPeriod) hora.push(trozo('', partes.dayPeriod.replace(/\.\s?/g, '').toUpperCase(), 'small'));
+      $('hora').replaceChildren(...hora);
+
+      // «Jueves, 1 de enero»: el nombre del día va aparte para que cada diseño lo acomode.
+      const fecha = fFecha.formatToParts(ahora), nombre = fecha.find(p => p.type === 'weekday').value;
+      $('fecha').replaceChildren(trozo('nombre', mayuscula(nombre)), trozo('coma', ', '), trozo('resto', fecha.slice(fecha.findIndex(p => p.type === 'day')).map(p => p.value).join('')));
+      $('corta').textContent = mayuscula(fCorta.format(ahora).replace(',', ''));
+      $('h-mes').textContent = mayuscula(fMes.format(ahora));
+      $('h-num').textContent = ahora.getDate();
+      $('h-dia').textContent = mayuscula(nombre);
+
+      girar('a-hora', (h % 12) * 30 + m / 2);
       girar('a-minuto', m * 6 + (conSegundos ? s / 10 : 0));
       girar('a-segundo', s * 6);
-      document.getElementById('palabras').innerHTML = enPalabras(ahora);  // texto propio, sin datos de afuera
-      if (conFecha) { const fecha = fFecha.format(ahora); document.getElementById('fecha').textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1); }
+      const dia = (h * 60 + m) / 1440, angulo = Math.PI * (1 - dia);
+      $('avance').setAttribute('stroke-dasharray', `${dia * 100} 100`);
+      $('sol').setAttribute('cx', 100 + 92 * Math.cos(angulo));
+      $('sol').setAttribute('cy', 100 - 92 * Math.sin(angulo));
+      $('palabras').innerHTML = enPalabras(ahora);  // texto propio, sin datos de afuera
       setTimeout(actualizar, (conSegundos ? 1000 : 60000 - s * 1000) - ahora.getMilliseconds() + 5);
     }
-    Escritorio.diseno(['clasico', 'digital', 'analogico', 'texto']);
+    Escritorio.diseno(['clasico', 'apilado', 'linea', 'arco', 'hoja', 'digital', 'analogico', 'texto']);
     actualizar();
   </script>
 </body>

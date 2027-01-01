@@ -20,6 +20,7 @@ public sealed record Pantalla(string Nombre, Rect Area, Rect Trabajo, bool Princ
 /// <summary>Dónde va cada cosa. Sin dependencias de Windows: se prueba en cualquier sistema.</summary>
 public static class Geometria
 {
+    /// <summary>La separación de fábrica entre los widgets y con el borde de la pantalla («separacion» en config.json).</summary>
     public const int Margen = 12;
 
     public static readonly string[] Lados =
@@ -121,60 +122,196 @@ public static class Geometria
     /// <summary>Un widget para apilar: tamaño ya escalado a la pantalla. alto = 0 reparte el espacio que sobre.</summary>
     public readonly record struct Apilable(string Id, int Ancho, int Alto);
 
-    /// <summary>El resultado de apilar: dónde va cada widget y la franja vertical que ocupan entre todos.</summary>
-    public sealed record Pila(Dictionary<string, Rect> Posiciones, Rect? Columna);
+    /// <summary>El resultado de apilar: dónde va cada widget y la franja de la pantalla que ocupan entre todos.</summary>
+    public sealed record Pila(Dictionary<string, Rect> Posiciones, Rect? Franja);
 
-    /// <summary>
-    /// Apila los widgets en una columna pegada al lado pedido («derecha» o «izquierda»), en orden,
-    /// de arriba abajo y separados por el margen. Los de alto 0 se reparten el alto que sobre.
-    /// La columna es tan ancha como el widget más ancho; los angostos se alinean al borde exterior.
-    /// </summary>
-    public static Pila Apilar(Rect trabajo, IReadOnlyList<Apilable> widgets, string? lado, int margen)
+    /// <summary>Dónde se pueden apilar los widgets de un escritorio: en columna a un lado, o en fila arriba o abajo.</summary>
+    public static readonly string[] LadosDePila = ["derecha", "izquierda", "arriba", "abajo"];
+
+    static string LadoDePila(string? lado)
     {
-        var posiciones = new Dictionary<string, Rect>();
-        if (widgets.Count == 0)
-            return new Pila(posiciones, null);
-        bool izquierda = string.Equals((lado ?? "").Trim(), "izquierda", StringComparison.OrdinalIgnoreCase);
-        int libreAlto = Math.Max(trabajo.Alto - 2 * margen, 100);
-        int anchoColumna = Math.Clamp(widgets.Max(w => w.Ancho), 100, Math.Max(trabajo.Ancho - 2 * margen, 100));
-        int fijos = widgets.Where(w => w.Alto > 0).Sum(w => Math.Min(w.Alto, libreAlto));
-        int flexibles = widgets.Count(w => w.Alto <= 0);
-        int sobrante = libreAlto - fijos - (widgets.Count - 1) * margen;
-        int altoFlexible = flexibles > 0 ? Math.Max(sobrante / flexibles, 100) : 0;
-        int columnaX = izquierda ? trabajo.X + margen : trabajo.Derecha - margen - anchoColumna;
-        int y = trabajo.Y + margen;
-        foreach (var widget in widgets)
-        {
-            int ancho = Math.Min(widget.Ancho > 0 ? widget.Ancho : anchoColumna, anchoColumna);
-            int alto = widget.Alto > 0 ? Math.Min(widget.Alto, libreAlto) : altoFlexible;
-            int x = izquierda ? columnaX : columnaX + anchoColumna - ancho;
-            posiciones[widget.Id] = Dentro(new Rect(x, y, ancho, alto), trabajo);
-            y += alto + margen;
-        }
-        return new Pila(posiciones, new Rect(columnaX, trabajo.Y, anchoColumna, trabajo.Alto));
+        var limpio = (lado ?? "").Trim().ToLowerInvariant();
+        return LadosDePila.Contains(limpio) ? limpio : LadosDePila[0];
     }
 
-    /// <summary>El área de trabajo sin la columna de widgets (ni su margen): el espacio para las demás ventanas.</summary>
-    public static Rect ZonaLibre(Rect trabajo, Rect? columna, string? lado, int margen)
+    /// <summary>
+    /// Apila los widgets en orden, separados por el margen: en columna pegada a la derecha o a la izquierda
+    /// (de arriba abajo), o en fila arriba o abajo (de izquierda a derecha, centrada). Lo que no cabe sigue en
+    /// otra columna o fila hacia adentro, en lugar de montarse. Con <paramref name="parejos"/>, los de una
+    /// columna tienen el mismo ancho, y los de una fila, el mismo alto.
+    /// </summary>
+    public static Pila Apilar(Rect trabajo, IReadOnlyList<Apilable> widgets, string? lado, int margen, bool parejos = false)
     {
-        if (columna is not { } franja)
-            return trabajo;
-        if (string.Equals((lado ?? "").Trim(), "izquierda", StringComparison.OrdinalIgnoreCase))
+        if (widgets.Count == 0)
+            return new Pila(new(), null);
+        return LadoDePila(lado) switch
         {
-            int x = franja.Derecha + margen;
-            return new Rect(x, trabajo.Y, Math.Max(trabajo.Derecha - x, 100), trabajo.Alto);
+            "arriba" => EnFilas(trabajo, widgets, arriba: true, margen, parejos),
+            "abajo" => EnFilas(trabajo, widgets, arriba: false, margen, parejos),
+            "izquierda" => EnColumnas(trabajo, widgets, izquierda: true, margen, parejos),
+            _ => EnColumnas(trabajo, widgets, izquierda: false, margen, parejos),
+        };
+    }
+
+    const int MinimoFlexible = 100;  // lo menos que ocupa un widget de alto 0 al repartir el sobrante
+
+    /// <summary>
+    /// Cada columna es tan ancha como su widget más ancho; sin emparejar, los angostos se alinean al borde
+    /// exterior. Los de alto 0 se reparten el alto que sobre en su columna.
+    /// </summary>
+    static Pila EnColumnas(Rect trabajo, IReadOnlyList<Apilable> widgets, bool izquierda, int margen, bool parejos)
+    {
+        int libreAncho = Math.Max(trabajo.Ancho - 2 * margen, 100);
+        int libreAlto = Math.Max(trabajo.Alto - 2 * margen, 100);
+        int Ancho(List<Apilable> columna) => Math.Clamp(columna.Max(w => w.Ancho), 100, libreAncho);
+        var columnas = Repartir(widgets, w => w.Alto > 0 ? Math.Min(w.Alto, libreAlto) : MinimoFlexible, libreAlto, margen);
+        JuntarLasQueNoCaben(columnas, Ancho, libreAncho, margen);
+
+        var posiciones = new Dictionary<string, Rect>();
+        int ocupado = 0;  // por las columnas ya puestas, desde el borde hacia adentro y con su separación
+        foreach (var columna in columnas)
+        {
+            int anchoColumna = Ancho(columna);
+            int columnaX = izquierda ? trabajo.X + margen + ocupado : trabajo.Derecha - margen - ocupado - anchoColumna;
+            int flexibles = columna.Count(w => w.Alto <= 0);
+            int fijos = columna.Where(w => w.Alto > 0).Sum(w => Math.Min(w.Alto, libreAlto));
+            int altoFlexible = flexibles == 0 ? 0 : Math.Max((libreAlto - fijos - (columna.Count - 1) * margen) / flexibles, MinimoFlexible);
+            int y = trabajo.Y + margen;
+            foreach (var widget in columna)
+            {
+                int ancho = parejos || widget.Ancho <= 0 ? anchoColumna : Math.Min(widget.Ancho, anchoColumna);
+                int alto = widget.Alto > 0 ? Math.Min(widget.Alto, libreAlto) : altoFlexible;
+                posiciones[widget.Id] = Dentro(new Rect(izquierda ? columnaX : columnaX + anchoColumna - ancho, y, ancho, alto), trabajo);
+                y += alto + margen;
+            }
+            ocupado += anchoColumna + margen;
         }
-        return new Rect(trabajo.X, trabajo.Y, Math.Max(franja.X - margen - trabajo.X, 100), trabajo.Alto);
+        int total = ocupado - margen;
+        return new Pila(posiciones, new Rect(izquierda ? trabajo.X + margen : trabajo.Derecha - margen - total, trabajo.Y, total, trabajo.Alto));
+    }
+
+    /// <summary>
+    /// Cada fila es tan alta como su widget más alto y va centrada; sin emparejar, los bajos se alinean al
+    /// borde exterior. Los de alto 0 toman el alto de su fila.
+    /// </summary>
+    static Pila EnFilas(Rect trabajo, IReadOnlyList<Apilable> widgets, bool arriba, int margen, bool parejos)
+    {
+        int libreAncho = Math.Max(trabajo.Ancho - 2 * margen, 100);
+        int libreAlto = Math.Max(trabajo.Alto - 2 * margen, 100);
+        int Ancho(Apilable w) => Math.Min(w.Ancho > 0 ? w.Ancho : 400, libreAncho);
+        // Si todos son de alto 0 no hay a cuál parecerse: un tercio de la pantalla.
+        int Alto(List<Apilable> fila) => Math.Min(fila.Max(w => w.Alto) is > 0 and var alto ? alto : Math.Max(libreAlto / 3, 100), libreAlto);
+        var filas = Repartir(widgets, Ancho, libreAncho, margen);
+        JuntarLasQueNoCaben(filas, Alto, libreAlto, margen);
+
+        var posiciones = new Dictionary<string, Rect>();
+        int ocupado = 0;
+        foreach (var fila in filas)
+        {
+            int altoFila = Alto(fila);
+            int filaY = arriba ? trabajo.Y + margen + ocupado : trabajo.Abajo - margen - ocupado - altoFila;
+            int x = trabajo.X + Math.Max((trabajo.Ancho - fila.Sum(Ancho) - (fila.Count - 1) * margen) / 2, margen);
+            foreach (var widget in fila)
+            {
+                int alto = parejos || widget.Alto <= 0 ? altoFila : Math.Min(widget.Alto, altoFila);
+                posiciones[widget.Id] = Dentro(new Rect(x, arriba ? filaY : filaY + altoFila - alto, Ancho(widget), alto), trabajo);
+                x += Ancho(widget) + margen;
+            }
+            ocupado += altoFila + margen;
+        }
+        int total = ocupado - margen;
+        return new Pila(posiciones, new Rect(trabajo.X, arriba ? trabajo.Y + margen : trabajo.Abajo - margen - total, trabajo.Ancho, total));
+    }
+
+    /// <summary>Parte la lista en tandas (columnas o filas), en orden: una nueva cada vez que el siguiente no cabe.</summary>
+    static List<List<Apilable>> Repartir(IReadOnlyList<Apilable> widgets, Func<Apilable, int> largo, int libre, int margen)
+    {
+        var tandas = new List<List<Apilable>> { new() };
+        int usado = 0;
+        foreach (var widget in widgets)
+        {
+            int ocupa = largo(widget);
+            if (tandas[^1].Count > 0 && usado + margen + ocupa > libre)
+            {
+                tandas.Add(new());
+                usado = 0;
+            }
+            usado += (tandas[^1].Count > 0 ? margen : 0) + ocupa;
+            tandas[^1].Add(widget);
+        }
+        return tandas;
+    }
+
+    /// <summary>Si ni así caben todas en la pantalla, las que sobran se juntan con la última que entra (ahí sí se montan).</summary>
+    static void JuntarLasQueNoCaben(List<List<Apilable>> tandas, Func<List<Apilable>, int> grueso, int libre, int margen)
+    {
+        int usado = grueso(tandas[0]), caben = 1;
+        while (caben < tandas.Count && usado + margen + grueso(tandas[caben]) <= libre)
+            usado += margen + grueso(tandas[caben++]);
+        for (int i = caben; i < tandas.Count; i++)
+            tandas[caben - 1].AddRange(tandas[i]);
+        tandas.RemoveRange(caben, tandas.Count - caben);
+    }
+
+    /// <summary>El área de trabajo sin la franja de widgets (ni su margen): el espacio para las demás ventanas.</summary>
+    public static Rect ZonaLibre(Rect trabajo, Rect? franja, string? lado, int margen)
+    {
+        if (franja is not { } ocupada)
+            return trabajo;
+        switch (LadoDePila(lado))
+        {
+            case "izquierda":
+                int x = ocupada.Derecha + margen;
+                return new Rect(x, trabajo.Y, Math.Max(trabajo.Derecha - x, 100), trabajo.Alto);
+            case "arriba":
+                int y = ocupada.Abajo + margen;
+                return new Rect(trabajo.X, y, trabajo.Ancho, Math.Max(trabajo.Abajo - y, 100));
+            case "abajo":
+                return new Rect(trabajo.X, trabajo.Y, trabajo.Ancho, Math.Max(ocupada.Y - margen - trabajo.Y, 100));
+            default:
+                return new Rect(trabajo.X, trabajo.Y, Math.Max(ocupada.X - margen - trabajo.X, 100), trabajo.Alto);
+        }
+    }
+
+    /// <summary>
+    /// Imán al mover un widget: si un borde queda a menos de <paramref name="distancia"/> de un lugar prolijo, se
+    /// pega a él. Lugares: el borde de la pantalla (justo o con el margen), su centro, al lado de otro widget
+    /// (con el margen) o alineado con uno de sus bordes. Gana el más cercano; cada eje va por su cuenta.
+    /// </summary>
+    public static Rect Iman(Rect rect, Rect trabajo, IEnumerable<Rect> otros, int margen, int distancia)
+    {
+        // En orden de preferencia, por si dos quedan igual de cerca.
+        var xs = new List<int> { trabajo.X + margen, trabajo.Derecha - margen - rect.Ancho };
+        var ys = new List<int> { trabajo.Y + margen, trabajo.Abajo - margen - rect.Alto };
+        foreach (var otro in otros)
+        {
+            // «Al lado» solo tiene sentido si están frente a frente; «alineado», siempre.
+            if (rect.Y < otro.Abajo && otro.Y < rect.Abajo)
+                xs.AddRange([otro.Derecha + margen, otro.X - margen - rect.Ancho]);
+            if (rect.X < otro.Derecha && otro.X < rect.Derecha)
+                ys.AddRange([otro.Abajo + margen, otro.Y - margen - rect.Alto]);
+            xs.AddRange([otro.X, otro.Derecha - rect.Ancho]);
+            ys.AddRange([otro.Y, otro.Abajo - rect.Alto]);
+        }
+        xs.AddRange([trabajo.X, trabajo.Derecha - rect.Ancho, trabajo.X + (trabajo.Ancho - rect.Ancho) / 2]);
+        ys.AddRange([trabajo.Y, trabajo.Abajo - rect.Alto, trabajo.Y + (trabajo.Alto - rect.Alto) / 2]);
+        return rect with { X = MasCercano(rect.X, xs, distancia), Y = MasCercano(rect.Y, ys, distancia) };
+    }
+
+    static int MasCercano(int valor, List<int> lugares, int distancia)
+    {
+        int mejor = lugares.MinBy(l => Math.Abs(l - valor));  // MinBy devuelve el primero si hay empate
+        return Math.Abs(mejor - valor) <= distancia ? mejor : valor;
     }
 
     /// <summary>
     /// Dónde va un widget: su posición guardada (relativa al área de trabajo) o la de su «lado».
     /// El tamaño del archivo de configuración está en píxeles al 100 % y se escala a la pantalla.
     /// </summary>
-    public static Rect UbicarWidget(Pantalla pantalla, int ancho, int alto, string? lado, Posicion? guardada)
+    public static Rect UbicarWidget(Pantalla pantalla, int ancho, int alto, string? lado, Posicion? guardada, int margen = Margen)
     {
         int Escalar(int valor) => Escalado(valor, pantalla);
-        var rect = Posicionar(pantalla.Trabajo, Escalar(ancho), Escalar(alto), lado, Escalar(Margen));
+        var rect = Posicionar(pantalla.Trabajo, Escalar(ancho), Escalar(alto), lado, Escalar(margen));
         if (guardada is not null)
         {
             rect = new Rect(

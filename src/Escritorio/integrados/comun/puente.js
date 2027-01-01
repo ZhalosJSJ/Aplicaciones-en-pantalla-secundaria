@@ -1,32 +1,40 @@
-// Puente entre la página de un widget y Escritorio, y el tema.
-// Uso: <script src="../comun/puente.js"></script> (en la cabecera, para que el tema se aplique antes de pintar).
+// Puente entre la página de un widget y Escritorio, y el aspecto elegido en la configuración.
+// Uso: <script src="../comun/puente.js"></script> (en la cabecera, para que el aspecto se aplique antes de pintar).
 //   Escritorio.pedir('baterias')              → le pide datos a la app
 //   Escritorio.al('baterias', d => …)         → recibe cada mensaje con ese «tipo»
 //   Escritorio.enviar({ accion: 'siguiente' }) → cualquier mensaje
 //   Escritorio.opcion('formato', '24')        → una «opción» del widget (?formato=12 en la dirección)
-//   Escritorio.al('apariencia', d => …)       → el tema, el acento o la opacidad cambiaron (ya aplicados en <html>)
+//   Escritorio.al('apariencia', d => …)       → el tema, el tono, la letra, el acento o la opacidad cambiaron (ya aplicados en <html>)
 //   Escritorio.diseno(['a', 'b'])             → los diseños de la página: pone <body data-diseno> (y lo cambia en vivo)
 //   Escritorio.al('diseno', d => …)           → el diseño cambió (para las páginas que dibujan distinto según el diseño)
+//   Escritorio.muestra                        → true en una muestra de la configuración (?muestra=si): datos de ejemplo, sin la app
 window.Escritorio = (() => {
-  const puente = window.chrome && window.chrome.webview;
-  const oyentes = {};
   const parametros = new URLSearchParams(location.search);
   const opcion = (nombre, porDefecto) => parametros.get(nombre) ?? porDefecto;
+  const muestra = opcion('muestra', '') === 'si';
+  const puente = !muestra && window.chrome && window.chrome.webview;
+  const carpeta = new URL('.', document.currentScript.src);
+  const oyentes = {};
+  const repartir = d => { if (d && typeof d === 'object' && d.tipo && oyentes[d.tipo]) oyentes[d.tipo].forEach(f => f(d)); };
 
   const raiz = document.documentElement;
 
-  // Tema, acento y opacidad del fondo: llegan en la dirección y, en vivo, con {tipo:"apariencia"}
-  // (vista previa de la configuración o cambio de escritorio).
-  function aparecer(tema, opacidad, acento) {
+  // El aspecto llega en la dirección y, en vivo, con {tipo:"apariencia"} (vista previa de la configuración,
+  // cambio de escritorio o de los colores de Windows). Los colores y las letras están en estilo.css.
+  function aparecer({ tema, tono, letra, acento, opacidad }) {
     raiz.dataset.tema = ['claro', 'auto'].includes(tema) ? tema : 'oscuro';
+    raiz.dataset.tono = tono || 'azul';
+    raiz.dataset.letra = letra || 'figtree';
     ponerAcento(acento);
-    const o = Number(opacidad);
-    if (o > 0 && o < 1) { raiz.dataset.vidrio = ''; raiz.style.setProperty('--opacidad', String(o)); }
-    else { delete raiz.dataset.vidrio; raiz.style.removeProperty('--opacidad'); }
+    // Menos de 1 deja ver lo que hay detrás; 0 es sin fondo.
+    const o = opacidad === '' || opacidad === null || opacidad === undefined ? 1 : Number(opacidad);
+    const vidrio = o >= 0 && o < 1;
+    raiz.toggleAttribute('data-vidrio', vidrio);
+    raiz.toggleAttribute('data-sin-fondo', o === 0);
+    if (vidrio) raiz.style.setProperty('--opacidad', String(o)); else raiz.style.removeProperty('--opacidad');
   }
-  aparecer(opcion('tema', 'oscuro'), opcion('opacidad', '1'), opcion('acento', ''));
 
-  // Un acento propio pisa el del tema; el texto sobre él va oscuro o claro según cuánta luz tenga.
+  // Un acento propio pisa el del tono; el texto sobre él va oscuro o claro según cuánta luz tenga.
   function ponerAcento(acento) {
     if (!/^#[0-9a-f]{6}$/i.test(acento || '')) {
       raiz.style.removeProperty('--acento');
@@ -38,6 +46,9 @@ window.Escritorio = (() => {
     raiz.style.setProperty('--acento', acento);
     raiz.style.setProperty('--sobre-acento', luz > 0.35 ? '#06101c' : '#ffffff');
   }
+
+  if (muestra) raiz.dataset.muestra = '';
+  aparecer(Object.fromEntries(['tema', 'tono', 'letra', 'acento', 'opacidad'].map(n => [n, opcion(n, '')])));
 
   // Diseños: la página dice cuáles tiene (Escritorio.diseno([...])) y se pone en <body data-diseno>.
   let disenos = null;
@@ -60,21 +71,31 @@ window.Escritorio = (() => {
     cuerpo.style.animation = '';
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) entrar(); });
-  oyentes.apariencia = [d => { aparecer(d.tema, d.opacidad, d.acento); if (d.diseno) ponerDiseno(d.diseno); }];
+  oyentes.apariencia = [d => { aparecer(d); if (d.diseno) ponerDiseno(d.diseno); }];
   oyentes.salir = [() => raiz.classList.add('saliendo')];
   oyentes.entrar = [entrar];
 
-  if (puente) {
-    puente.addEventListener('message', e => {
-      const d = e.data;
-      if (d && typeof d === 'object' && d.tipo && oyentes[d.tipo]) oyentes[d.tipo].forEach(f => f(d));
+  if (puente) puente.addEventListener('message', e => repartir(e.data));
+
+  // Una muestra no habla con la app: recibe datos de ejemplo (muestra.js) y los cambios de aspecto de la página que la contiene.
+  let ejemplos = null;
+  function ejemplo(tema) {
+    ejemplos ||= new Promise((bien, mal) => {
+      const guion = document.createElement('script');
+      guion.src = new URL('muestra.js', carpeta);
+      guion.onload = () => bien(window.EscritorioMuestra);
+      guion.onerror = mal;
+      document.head.append(guion);
     });
+    ejemplos.then(datos => [datos[tema]?.() ?? []].flat().forEach(d => repartir({ tipo: tema, ...d })), () => { });
   }
+  if (muestra) window.addEventListener('message', e => { if (e.source === window.parent && e.origin === location.origin) repartir(e.data); });
 
   return {
     conectado: !!puente,
+    muestra,
     enviar: mensaje => { if (puente) puente.postMessage(mensaje); },
-    pedir: tema => { if (puente) puente.postMessage({ pedir: tema }); },
+    pedir: tema => { if (muestra) ejemplo(tema); else if (puente) puente.postMessage({ pedir: tema }); },
     al: (tipo, funcion) => { (oyentes[tipo] ||= []).push(funcion); },
     opcion,
     // Llamar desde el <body>: los diseños de la página (el primero es el de siempre). Devuelve el elegido.

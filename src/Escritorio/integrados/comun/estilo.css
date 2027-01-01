@@ -1,79 +1,117 @@
 /* Sistema de estilos de los widgets de Escritorio.
    Lo usan los widgets incluidos y puede usarlo cualquier widget propio:
      <link rel="stylesheet" href="https://app.escritorio/comun/estilo.css">
-   El tema lo pone comun/puente.js en <html data-tema="oscuro|claro|auto">. */
+   El aspecto elegido en la configuración lo pone comun/puente.js en <html>:
+     data-tema (oscuro|claro|auto), data-tono, data-letra, data-vidrio (se ve lo de atrás) y data-sin-fondo. */
 
-/* Figtree (licencia abierta OFL, en comun/fuente/): va dentro del .exe, no se instala ni se descarga nada. */
+/* Letras con licencia abierta (OFL, en comun/fuente/): van dentro del .exe, no se instala ni se descarga nada. */
 @font-face { font-family: "Figtree"; src: url("fuente/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: block; }
+@font-face { font-family: "Nunito"; src: url("fuente/nunito.woff2") format("woff2"); font-weight: 200 1000; font-display: block; }
+@font-face { font-family: "Source Serif 4"; src: url("fuente/source-serif.woff2") format("woff2"); font-weight: 200 900; font-display: block; }
+@font-face { font-family: "Sofia Sans Condensed"; src: url("fuente/sofia-estrecha.woff2") format("woff2"); font-weight: 1 1000; font-display: block; }
+
+/* ——— Tema: decide cuál de los dos colores de light-dark(claro, oscuro) se usa ——— */
+:root { color-scheme: dark; }
+:root[data-tema="claro"] { color-scheme: light; }
+:root[data-tema="auto"] { color-scheme: light dark; }
 
 :root {
-  color-scheme: dark;
-  --fondo: #0b1220;
-  --panel: #111b2e;
-  --borde: #22304a;
-  --pista: #1a2740;
-  --tinta: #d9e8ff;
-  --tenue: #8fa6c8;
-  --acento: #86e6ff;
-  --sobre-acento: #06101c;
-  --bien: #6ef0be;
-  --medio: #ffc46b;
-  --alto: #ff8a98;
-  /* Relieve: una luz tenue arriba y una sombra suave debajo. Es lo que separa las superficies, en vez de bordes. */
-  --alza: #8fb4f5;  /* hacia dónde aclaran los degradados */
-  --luz: rgba(190, 215, 255, .08);
-  --sombra: 0 1px 2px rgba(0, 0, 0, .28), 0 6px 16px -6px rgba(0, 0, 0, .38);
-  --hundido: inset 0 1px 2px rgba(0, 0, 0, .35);
+  --sobre-acento: light-dark(#ffffff, #06101c);
+  --bien: light-dark(#1f9d6a, #6ef0be);
+  --medio: light-dark(#c47a00, #ffc46b);
+  --alto: light-dark(#d8415a, #ff8a98);
+  /* Relieve: una luz tenue arriba y una sombra suave debajo. Es lo que separa las superficies, en vez de bordes.
+     --alza es hacia dónde aclaran los degradados; --cielo, el color de arriba del fondo. */
+  --luz: light-dark(rgba(255, 255, 255, .9), color-mix(in srgb, var(--alza) 9%, transparent));
+  --sombra: 0 1px 2px light-dark(rgba(22, 30, 50, .08), rgba(0, 0, 0, .28)), 0 6px 16px -6px light-dark(rgba(22, 30, 50, .16), rgba(0, 0, 0, .38));
+  --hundido: inset 0 1px 2px light-dark(rgba(22, 30, 50, .12), rgba(0, 0, 0, .35));
+  --cielo: color-mix(in srgb, var(--fondo) 94%, var(--alza));
   --radio: 12px;
   --fuente: "Figtree", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --fuente-titulo: "Figtree", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --fuente-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --fuente-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
 }
 
-:root[data-tema="claro"] {
-  color-scheme: light;
-  --fondo: #f4f7fb;
-  --panel: #ffffff;
-  --borde: #d6dfeb;
-  --pista: #e3e9f2;
-  --tinta: #16233a;
-  --tenue: #5b6b85;
-  --acento: #0b7fa8;
-  --sobre-acento: #ffffff;
-  --bien: #1f9d6a;
-  --medio: #c47a00;
-  --alto: #d8415a;
-  --alza: #ffffff;
-  --luz: rgba(255, 255, 255, .9);
-  --sombra: 0 1px 2px rgba(22, 35, 58, .08), 0 6px 16px -6px rgba(22, 35, 58, .16);
-  --hundido: inset 0 1px 2px rgba(22, 35, 58, .12);
+/* ——— Tonos: la familia de colores. Los mismos de Apariencia.cs (una prueba los compara) ——— */
+:root, :root[data-tono="azul"] {
+  --fondo: light-dark(#f4f7fb, #0b1220);
+  --panel: light-dark(#ffffff, #111b2e);
+  --borde: light-dark(#d6dfeb, #22304a);
+  --pista: light-dark(#e3e9f2, #1a2740);
+  --tinta: light-dark(#16233a, #d9e8ff);
+  --tenue: light-dark(#5b6b85, #8fa6c8);
+  --acento: light-dark(#0b7aa1, #86e6ff);
+  --alza: light-dark(#ffffff, #8fb4f5);
 }
 
-@media (prefers-color-scheme: light) {
-  :root[data-tema="auto"] {
-    color-scheme: light;
-    --fondo: #f4f7fb;
-    --panel: #ffffff;
-    --borde: #d6dfeb;
-    --pista: #e3e9f2;
-    --tinta: #16233a;
-    --tenue: #5b6b85;
-    --acento: #0b7fa8;
-    --sobre-acento: #ffffff;
-    --bien: #1f9d6a;
-    --medio: #c47a00;
-    --alto: #d8415a;
-  --alza: #ffffff;
-  --luz: rgba(255, 255, 255, .9);
-  --sombra: 0 1px 2px rgba(22, 35, 58, .08), 0 6px 16px -6px rgba(22, 35, 58, .16);
-  --hundido: inset 0 1px 2px rgba(22, 35, 58, .12);
-  }
+:root[data-tono="grafito"] {
+  --fondo: light-dark(#f5f5f6, #141517);
+  --panel: light-dark(#ffffff, #1c1e21);
+  --borde: light-dark(#dcdde0, #34373c);
+  --pista: light-dark(#e7e8ea, #282b2f);
+  --tinta: light-dark(#1c1e21, #eceef1);
+  --tenue: light-dark(#62666d, #a0a5ad);
+  --acento: light-dark(#3a6bc7, #a9c7ff);
+  --alza: light-dark(#ffffff, #b6bdc9);
 }
+
+:root[data-tono="puro"] {
+  --fondo: light-dark(#ffffff, #000000);
+  --panel: light-dark(#f6f6f7, #101113);
+  --borde: light-dark(#dedfe2, #2b2d31);
+  --pista: light-dark(#ebecee, #1c1d20);
+  --tinta: light-dark(#111214, #f2f3f5);
+  --tenue: light-dark(#5f6369, #9a9ea6);
+  --acento: light-dark(#111214, #ffffff);
+  --alza: light-dark(#ffffff, #a9adb5);
+  --cielo: var(--fondo);  /* negro de verdad, sin el degradado: en pantallas OLED no enciende nada */
+}
+
+:root[data-tono="bosque"] {
+  --fondo: light-dark(#f3f8f5, #0c1512);
+  --panel: light-dark(#ffffff, #13201b);
+  --borde: light-dark(#d2e1da, #274036);
+  --pista: light-dark(#e1ebe6, #1b2e27);
+  --tinta: light-dark(#15291f, #dcefe6);
+  --tenue: light-dark(#557063, #8fb0a2);
+  --acento: light-dark(#1b7f56, #86e3b4);
+  --alza: light-dark(#ffffff, #8fd9b6);
+}
+
+:root[data-tono="ciruela"] {
+  --fondo: light-dark(#faf6fc, #16101b);
+  --panel: light-dark(#ffffff, #211828);
+  --borde: light-dark(#e6d9ed, #3e2e4a);
+  --pista: light-dark(#eee4f3, #2d2137);
+  --tinta: light-dark(#2a1a34, #f0e5f6);
+  --tenue: light-dark(#765f85, #b29cc1);
+  --acento: light-dark(#8a45b0, #dcaeff);
+  --alza: light-dark(#ffffff, #c79fe0);
+}
+
+:root[data-tono="cacao"] {
+  --fondo: light-dark(#faf6f0, #15110e);
+  --panel: light-dark(#fffefb, #201a16);
+  --borde: light-dark(#e7dbca, #3f342b);
+  --pista: light-dark(#f0e7da, #2d251f);
+  --tinta: light-dark(#33271b, #f4e9de);
+  --tenue: light-dark(#77654f, #b8a28e);
+  --acento: light-dark(#a85d14, #ffc08a);
+  --alza: light-dark(#ffffff, #e0b48c);
+}
+
+/* ——— Letras ——— */
+:root[data-letra="redonda"] { --fuente: "Nunito", "Segoe UI", system-ui, sans-serif; --fuente-titulo: var(--fuente); }
+:root[data-letra="serif"] { --fuente: var(--fuente-serif); --fuente-titulo: var(--fuente-serif); }
+:root[data-letra="estrecha"] { --fuente: "Sofia Sans Condensed", "Bahnschrift SemiCondensed", "Segoe UI", sans-serif; --fuente-titulo: var(--fuente); }
+:root[data-letra="mono"] { --fuente: var(--fuente-mono); --fuente-titulo: var(--fuente-mono); }
+:root[data-letra="windows"] { --fuente: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; --fuente-titulo: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--fondo) 94%, var(--alza)), var(--fondo) 70%) var(--fondo);
+  background: linear-gradient(180deg, var(--cielo), var(--fondo) 70%) var(--fondo);
   color: var(--tinta);
   font: 13px/1.45 var(--fuente);
   -webkit-font-smoothing: antialiased;
@@ -81,14 +119,31 @@ body {
   user-select: none;
   overflow: hidden;
 }
-/* ——— Vidrio: con efecto o con opacidad baja, el fondo deja ver lo que hay detrás (lo pone comun/puente.js) ——— */
+
+/* ——— Vidrio: con efecto o con opacidad baja, el fondo deja ver lo que hay detrás ——— */
 :root[data-vidrio] body { background: color-mix(in srgb, var(--fondo) calc(var(--opacidad, 1) * 100%), transparent); }
+
+/* ——— Sin fondo: el contenido queda directo sobre el fondo de pantalla, sea cual sea. El texto lleva un halo del
+   color contrario y las superficies dejan ver a través. ——— */
+:root[data-sin-fondo] {
+  --halo: light-dark(rgba(255, 255, 255, .7), rgba(0, 0, 0, .55));
+  --panel: color-mix(in srgb, var(--fondo) 50%, transparent);
+  --pista: color-mix(in srgb, var(--tinta) 24%, transparent);
+  --borde: color-mix(in srgb, var(--tinta) 30%, transparent);
+  --tenue: color-mix(in srgb, var(--tinta) 86%, var(--fondo));
+}
+:root[data-sin-fondo] body { font-weight: 500; text-shadow: 0 0 1px var(--halo), 0 1px 3px var(--halo), 0 0 14px var(--halo); }
+:root[data-sin-fondo] svg { filter: drop-shadow(0 0 1px var(--halo)) drop-shadow(0 1px 2px var(--halo)); }
+:root[data-sin-fondo] :is(.boton, .insignia, .cuenta, .on, .elegido, input, select) { text-shadow: none; }
 
 /* ——— Animaciones: aparecer al abrirse o al volver a mostrarse, desvanecerse al esconderse ——— */
 /* Solo opacidad: mover o escalar la página entera obliga a redibujarla y se nota como tirones. */
 @keyframes escritorio-entrar { from { opacity: 0; } }
 body { animation: escritorio-entrar .2s ease-out backwards; }
 html.saliendo body { animation: none; opacity: 0; transition: opacity .11s ease-in; }
+/* Una muestra de la configuración no gasta en animar lo que nadie está mirando. */
+:root[data-muestra] body { animation: none; }
+:root[data-muestra] body * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   body { animation: none; }
   html.saliendo body { transition: none; }
@@ -107,20 +162,34 @@ svg:where(:not([fill])) { fill: currentColor; }
 .recortado { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vacio { color: var(--tenue); text-align: center; margin: 8px 0; }
 
-/* ——— Barra de nivel: <div class="barra"><i></i></div>, con .medio o .alto en el contenedor ——— */
+/* ——— Nivel: .medio o .alto en el contenedor cambian --nivel de verde a amarillo o rojo ——— */
+:root { --nivel: var(--bien); }
+.medio { --nivel: var(--medio); }
+.alto { --nivel: var(--alto); }
+
+/* ——— Barra: <div class="barra"><i></i></div> ——— */
 .barra { height: 6px; border-radius: 3px; background: var(--pista); box-shadow: var(--hundido); overflow: hidden; }
-.barra i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--bien); transition: width .5s, background .5s; }
-.medio .barra i { background: var(--medio); }
-.alto .barra i { background: var(--alto); }
+.barra i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--nivel); transition: width .5s, background .5s; }
 .alto .valor { color: var(--alto); }
 .sin-dato .valor { color: var(--tenue); font-weight: 400; }
 
 /* ——— Componentes chicos ——— */
+.ficha { background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 94%, var(--alza)), var(--panel)); border-radius: var(--radio); box-shadow: inset 0 1px 0 var(--luz), var(--sombra); }
+:root[data-sin-fondo] .ficha { background: var(--panel); }
 .insignia { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--pista); color: var(--tenue); white-space: nowrap; }
-.boton { font: inherit; color: var(--tinta); background: var(--pista); border: 0; border-radius: 8px; padding: 6px 13px; font-weight: 500; cursor: pointer; box-shadow: inset 0 1px 0 var(--luz), 0 1px 2px rgba(0, 0, 0, .2); transition: filter .12s; }
+.boton { font: inherit; color: var(--tinta); background: var(--pista); border: 0; border-radius: 8px; padding: 6px 13px; font-weight: 500; white-space: nowrap; cursor: pointer; box-shadow: inset 0 1px 0 var(--luz), 0 1px 2px rgba(0, 0, 0, .2); transition: filter .12s; }
 .boton:hover:not(:disabled) { filter: brightness(1.12); }
 :root[data-tema="claro"] .boton:hover:not(:disabled) { filter: brightness(.97); }
 .boton.primario { background: var(--acento); color: var(--sobre-acento); font-weight: 600; }
 .boton.peligro { color: var(--alto); }
 .boton.chico { padding: 3px 9px; font-size: 12px; }
-input[type=range] { accent-color: var(--acento); }
+/* Deslizador: una cápsula que se llena hasta el botón (la sombra del botón es lo lleno). */
+input[type=range] { appearance: none; height: 16px; margin: 0; border-radius: 8px; background: var(--pista); box-shadow: var(--hundido); overflow: hidden; cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle, var(--sobre-acento) 3px, var(--acento) 3.6px); box-shadow: -1008px 0 0 1000px var(--acento); }
+input[type=range]:disabled { opacity: .35; cursor: default; }
+input[type=range]:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+input.casilla { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border-radius: 6px; background: var(--pista); box-shadow: var(--hundido); cursor: pointer; display: grid; place-items: center; }
+input.casilla::before { content: ""; width: 10px; height: 5px; margin-top: -3px; border: solid var(--sobre-acento); border-width: 0 0 2px 2px; transform: rotate(-45deg); opacity: 0; }
+input.casilla:checked { background: var(--acento); box-shadow: none; }
+input.casilla:checked::before { opacity: 1; }
+input.casilla:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }

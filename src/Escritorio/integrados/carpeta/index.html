@@ -7,7 +7,7 @@
   <script src="../comun/puente.js"></script>
   <style>
     body { display: flex; flex-direction: column; padding: 14px 12px 10px; gap: 6px;
-      background: radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, var(--acento) 9%, var(--fondo)), var(--fondo)); }
+      background: radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, var(--acento) 9%, var(--cielo)), var(--fondo)); }
     .barra-superior { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px; min-height: 22px; }
     .barra-superior .encabezado { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .modo { display: none; gap: 2px; padding: 2px; border-radius: 8px; background: var(--pista); }
@@ -47,6 +47,30 @@
     .vacio-p { grid-column: 1 / -1; text-align: center; color: var(--tenue); margin: 18px 8px; }
     .pie { color: var(--tenue); font-size: 11px; text-align: center; padding: 0 8px; }
 
+    /* ——— Íconos: solo los íconos, sin nombres ni encabezado. «Editar» aparece al acercar el ratón ——— */
+    [data-diseno="iconos"] { padding: 6px 8px; justify-content: center; }
+    [data-diseno="iconos"]:not(.editando) .barra-superior:not(.selector *) { position: absolute; top: 2px; right: 2px; z-index: 3; padding: 0; opacity: 0; transition: opacity .15s; }
+    [data-diseno="iconos"]:not(.editando):hover .barra-superior { opacity: 1; }
+    [data-diseno="iconos"]:not(.editando) :is(#titulo, .modo) { display: none; }
+    [data-diseno="iconos"] #cuadricula { flex: 0 1 auto; max-height: 100%; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px 2px; padding: 6px 0; }
+    [data-diseno="iconos"] #cuadricula .app .nombre { display: none; }
+    [data-diseno="iconos"] #cuadricula .app { gap: 5px; }
+
+    /* ——— Mosaico: fichas con el ícono y el nombre al lado ——— */
+    [data-diseno="mosaico"] #cuadricula { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; padding: 4px 4px 8px; }
+    [data-diseno="mosaico"] #cuadricula .app { flex-direction: row; gap: 10px; padding: 9px 12px 9px 9px; border-radius: 13px; cursor: pointer;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 92%, var(--alza)), var(--panel)); box-shadow: inset 0 1px 0 var(--luz), var(--sombra); transition: filter .12s; }
+    [data-diseno="mosaico"] #cuadricula .app:hover { filter: brightness(1.08); }
+    [data-diseno="mosaico"] #cuadricula .app .icono { width: 36px; height: 36px; border-radius: 10px; flex: none; background: none; box-shadow: none; }
+    [data-diseno="mosaico"] #cuadricula .app .icono img { width: 34px; height: 34px; }
+    [data-diseno="mosaico"] #cuadricula .app .icono b { font-size: 18px; }
+    [data-diseno="mosaico"] #cuadricula .app:hover .icono { transform: none; }
+    [data-diseno="mosaico"] #cuadricula .app .nombre { flex: 1; text-align: left; font-size: 13px; font-weight: 500; }
+    [data-diseno="mosaico"] #cuadricula .app .punto { position: absolute; left: 50%; bottom: 3px; width: 16px; height: 2.5px; border-radius: 2px; margin: 0 0 0 -8px; }
+    [data-diseno="mosaico"] #cuadricula .app.activa .icono { outline: none; }
+    [data-diseno="mosaico"] #cuadricula .app.activa { box-shadow: inset 0 0 0 1.5px var(--acento), var(--sombra); }
+    [data-diseno="mosaico"] #cuadricula .app .cuenta { top: -4px; right: -3px; }
+
     /* ——— Lista: una fila por aplicación ——— */
     [data-diseno="lista"] #cuadricula { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     [data-diseno="lista"] #cuadricula .app { flex-direction: row; gap: 10px; padding: 4px 8px; border-radius: 8px; }
@@ -69,6 +93,17 @@
     [data-diseno="dock"] #cuadricula .app .icono { width: 46px; height: 46px; transform-origin: 50% 100%; transition: transform .15s ease-out; }
     [data-diseno="dock"] #cuadricula .app:hover .icono { transform: scale(1.22) translateY(-4px); }
     [data-diseno="dock"] #cuadricula .vacio-p { margin: 6px; }
+    /* Con poca altura queda solo la repisa; «Editar» aparece al acercar el ratón. */
+    @media (max-height: 125px) {
+      [data-diseno="dock"]:not(.editando) > .barra-superior { position: absolute; top: 0; right: 4px; z-index: 3; padding: 0; opacity: 0; transition: opacity .15s; }
+      [data-diseno="dock"]:not(.editando):hover > .barra-superior { opacity: 1; }
+      [data-diseno="dock"]:not(.editando) > .barra-superior :is(#titulo, .modo) { display: none; }
+    }
+    @media (max-height: 98px) {
+      body[data-diseno="dock"] { padding-block: 2px; }
+      [data-diseno="dock"] #cuadricula { padding-block: 7px 3px; }
+      [data-diseno="dock"] #cuadricula .app:hover .icono { transform: scale(1.1); }
+    }
   </style>
 </head>
 <body class="todas">
@@ -165,7 +200,7 @@
       datos = d;
       pintar();
     });
-    Escritorio.diseno(['cuadricula', 'lista', 'dock']);
+    Escritorio.diseno(['cuadricula', 'iconos', 'mosaico', 'lista', 'dock']);
     Escritorio.pedir('carpeta');
   </script>
 </body>

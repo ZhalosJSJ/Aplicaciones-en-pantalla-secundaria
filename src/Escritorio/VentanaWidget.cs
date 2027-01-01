@@ -15,8 +15,7 @@ namespace Escritorio;
 internal sealed class VentanaWidget : Form
 {
     const int AltoAsa = 8;
-    static readonly Color Tinta = Color.FromArgb(0xCF, 0xE3, 0xFF);
-    static readonly Color Luz = Color.FromArgb(0x86, 0xE6, 0xFF);
+    const int DistanciaIman = 10;  // a escala 100 %
 
     readonly Aplicacion app;
     readonly bool fijo;
@@ -26,16 +25,12 @@ internal sealed class VentanaWidget : Form
     readonly Label textoAviso;
     readonly Button botonReintentar;
     readonly Button botonBuscar;
-    readonly Color colorAsa;
-    readonly Color colorAsaEncima;
     readonly Rect inicial;
-    readonly Color fondo;
-    // Apariencia actual (cambia en vivo con la vista previa de la configuración).
-    string tema;
-    string? acento;
-    string efecto;
-    double opacidad;
-    int zoom;
+    // Apariencia actual (cambia en vivo con la vista previa de la configuración) y los colores que salen de ella.
+    Aspecto aspecto;
+    Color fondo;
+    Color colorAsa;
+    Color colorAsaEncima;
     bool activa;
     bool conectando;
     bool navegadorListo;
@@ -55,14 +50,7 @@ internal sealed class VentanaWidget : Form
         Id = id;
         Ajustes = ajustes;
         fijo = ajustes.Fijo;
-        fondo = LeerColor(ajustes.Fondo);
-        tema = ajustes.Opciones?.GetValueOrDefault("tema") ?? app.Config.TemaDe(app.EscritorioActual);
-        acento = app.Config.AcentoDe(app.EscritorioActual);
-        efecto = Apariencia.Efecto(app.Config.Efecto);
-        opacidad = Apariencia.Opacidad(ajustes.Opacidad);
-        zoom = Apariencia.Zoom(ajustes.Zoom);
-        colorAsa = Mezclar(fondo, Color.White, 0.06);
-        colorAsaEncima = Mezclar(fondo, Luz, 0.45);
+        aspecto = app.AspectoDe(app.Config, ajustes);
 
         Text = ajustes.Nombre;
         Icon = app.Icono;
@@ -73,15 +61,13 @@ internal sealed class VentanaWidget : Form
         FormBorderStyle = fijo ? FormBorderStyle.None : FormBorderStyle.Sizable;
         ShowInTaskbar = !fijo;
         MinimumSize = new Size(120, 60);
-        BackColor = fondo;
 
-        web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Traslucida ? Color.Transparent : fondo, Visible = false };
+        web = new WebView2 { Dock = DockStyle.Fill, Visible = false };
 
         textoAviso = new Label
         {
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleCenter,
-            ForeColor = Tinta,
             Font = new Font("Segoe UI", 10.5f),
         };
         botonReintentar = CrearBoton("Reintentar", (_, _) => _ = Cargar());
@@ -93,10 +79,10 @@ internal sealed class VentanaWidget : Form
         tabla.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         tabla.Controls.Add(textoAviso, 0, 0);
         tabla.Controls.Add(botones, 0, 1);
-        aviso = new Panel { Dock = DockStyle.Fill, BackColor = fondo, Visible = false };
+        aviso = new Panel { Dock = DockStyle.Fill, Visible = false };
         aviso.Controls.Add(tabla);
 
-        asa = new Panel { Dock = DockStyle.Top, Height = AltoAsa, BackColor = colorAsa, Cursor = Cursors.SizeAll, Visible = !bloqueado };
+        asa = new Panel { Dock = DockStyle.Top, Height = AltoAsa, Cursor = Cursors.SizeAll, Visible = !bloqueado };
         asa.MouseDown += Arrastrar;
         asa.MouseEnter += (_, _) => asa.BackColor = colorAsaEncima;
         asa.MouseLeave += (_, _) => asa.BackColor = colorAsa;
@@ -105,6 +91,7 @@ internal sealed class VentanaWidget : Form
         Controls.Add(web);
         Controls.Add(aviso);
         Controls.Add(asa);
+        PonerColores();
     }
 
     // --- Comportamiento de widget fijo ---
@@ -138,46 +125,120 @@ internal sealed class VentanaWidget : Form
                 Marshal.StructureToPtr(posicion, m.LParam, false);
             }
         }
-        // El acrílico va a tirones mientras se arrastra la ventana: durante el arrastre se usa el desenfoque simple.
-        const int WM_ENTERSIZEMOVE = 0x0231, WM_EXITSIZEMOVE = 0x0232;
-        if (m.Msg == WM_ENTERSIZEMOVE && Traslucida && efecto == "acrilico")
-            Win32.PonerVidrio(Handle, "desenfoque", fondo);
-        else if (m.Msg == WM_EXITSIZEMOVE && Traslucida && efecto == "acrilico")
-            AplicarVidrio();
+        switch (m.Msg)
+        {
+            case Win32.WM_ENTERSIZEMOVE:
+                // El acrílico va a tirones mientras se arrastra la ventana: durante el arrastre se usa el desenfoque simple.
+                if (EfectoDeVentana == "acrilico")
+                    Win32.PonerVidrio(Handle, "desenfoque", fondo);
+                arrastre = fijo && app.Config.Iman ? EmpezarArrastre() : null;
+                break;
+            case Win32.WM_MOVING when arrastre is { } agarre:
+                MoverConIman(agarre, m.LParam);
+                m.Result = 1;
+                return;
+            case Win32.WM_EXITSIZEMOVE:
+                arrastre = null;
+                if (EfectoDeVentana == "acrilico")
+                    AplicarVidrio();
+                break;
+        }
         base.WndProc(ref m);
     }
 
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        if (fijo)
-            Win32.RedondearEsquinas(Handle);
-        else if (tema == "oscuro")
-            Win32.BarraOscura(Handle);
         asa.Height = LogicalToDeviceUnits(AltoAsa);
-        if (Traslucida)
+        AplicarMarco();
+        if (EfectoDeVentana is not null)
             AplicarVidrio();
     }
 
-    // --- Apariencia: vidrio (acrílico, desenfoque o transparencia), tema y tamaño del contenido ---
+    // --- Imán: al arrastrarlo se pega a los bordes de la pantalla y a los otros widgets (Ctrl lo suelta) ---
+
+    /// <summary>Lo que no cambia mientras se arrastra: por dónde se agarró y qué hay alrededor.</summary>
+    sealed record Arrastre(double AgarreX, int AgarreY, List<Pantalla> Pantallas, List<Rect> Otros);
+
+    Arrastre? arrastre;
+
+    Arrastre EmpezarArrastre()
+    {
+        var raton = Cursor.Position;
+        // En X se guarda la fracción del ancho: al pasar a una pantalla con otra escala, la ventana cambia de tamaño.
+        return new Arrastre((raton.X - Left) / (double)Math.Max(Width, 1), raton.Y - Top, Pantallas.Listar(), app.OtrosWidgets(this));
+    }
+
+    /// <summary>
+    /// Windows pregunta adónde va la ventana antes de moverla. El lugar se calcula desde el ratón y no desde el
+    /// que propone: después de pegarse, el propuesto parte de ahí y costaría despegarla.
+    /// </summary>
+    void MoverConIman(Arrastre agarre, IntPtr propuesto)
+    {
+        var rect = Marshal.PtrToStructure<Win32.RECT>(propuesto).ARect();
+        var raton = Cursor.Position;
+        rect = rect with { X = raton.X - (int)Math.Round(agarre.AgarreX * rect.Ancho), Y = raton.Y - agarre.AgarreY };
+        if ((Win32.GetAsyncKeyState(Win32.VK_CONTROL) & 0x8000) == 0)
+        {
+            var pantalla = Geometria.PantallaDe(rect, agarre.Pantallas);
+            var vecinos = agarre.Otros.Where(o => Geometria.PantallaDe(o, agarre.Pantallas) == pantalla);
+            rect = Geometria.Iman(rect, pantalla.Trabajo, vecinos,
+                Geometria.Escalado(Apariencia.Separacion(app.Config.Separacion), pantalla), Geometria.Escalado(DistanciaIman, pantalla));
+        }
+        Marshal.StructureToPtr(new Win32.RECT { Left = rect.X, Top = rect.Y, Right = rect.Derecha, Bottom = rect.Abajo }, propuesto, false);
+    }
+
+    // --- Apariencia: colores, esquinas, vidrio (acrílico, desenfoque o transparencia) y tamaño del contenido ---
 
     /// <summary>Solo los widgets incluidos saben pintar su fondo con transparencia (la configuración, no).</summary>
     bool AceptaVidrio => !string.IsNullOrWhiteSpace(Ajustes.Integrado) && Ajustes.Integrado != "ajustes";
 
-    bool Traslucida => AceptaVidrio && Apariencia.Traslucida(efecto, opacidad);
+    /// <summary>Lo que se le pide a Windows para esta ventana; null = opaca.</summary>
+    string? EfectoDeVentana => AceptaVidrio ? Apariencia.EfectoDeVentana(aspecto.Efecto, aspecto.Opacidad) : null;
 
-    /// <summary>Cuánto tapa el fondo de la página; 1 = opaca.</summary>
-    double FondoDePagina => AceptaVidrio ? Apariencia.FondoDePagina(efecto, opacidad) : 1;
+    /// <summary>Cuánto tapa el fondo de la página; 1 = opaca, 0 = sin fondo.</summary>
+    double FondoDePagina => AceptaVidrio ? Apariencia.FondoDePagina(aspecto.Efecto, aspecto.Opacidad) : 1;
+
+    /// <summary>
+    /// Los colores que pinta la app y no la página: el fondo mientras carga, el aviso y la franja para arrastrar.
+    /// En los widgets incluidos son los de su tono, salvo que se haya elegido otro fondo en la configuración.
+    /// </summary>
+    void PonerColores()
+    {
+        bool propio = string.IsNullOrWhiteSpace(Ajustes.Integrado);
+        var colores = propio
+            ? Apariencia.PaletaDe(null, claro: false)
+            : Apariencia.PaletaDe(aspecto.Tono, Colores.EsClaro(aspecto.Tema));
+        fondo = LeerColor(propio || !AjustesWidget.FondoDeFabrica.Equals(Ajustes.Fondo, StringComparison.OrdinalIgnoreCase) ? Ajustes.Fondo : colores.Fondo);
+        // Donde la ventana pinta negro (alfa 0) se ve lo de atrás; la página pone encima su color con transparencia.
+        bool traslucida = EfectoDeVentana is not null;
+        BackColor = traslucida ? Color.Black : fondo;
+        web.DefaultBackgroundColor = traslucida ? Color.Transparent : fondo;
+        // La franja se confunde con el widget hasta que se le acerca el ratón.
+        colorAsa = traslucida ? Color.Black : Colores.Mezclar(fondo, ColorTranslator.FromHtml(colores.Tinta), 0.05);
+        colorAsaEncima = Colores.Mezclar(fondo, ColorTranslator.FromHtml(aspecto.Acento ?? colores.Acento), 0.45);
+        asa.BackColor = colorAsa;
+        aviso.BackColor = fondo;
+        textoAviso.ForeColor = ColorTranslator.FromHtml(colores.Tinta);
+    }
+
+    /// <summary>Esquinas y borde (fijo) o barra de título (con marco).</summary>
+    void AplicarMarco()
+    {
+        if (!IsHandleCreated)
+            return;
+        bool sinFondo = FondoDePagina == 0;
+        if (fijo)
+            Win32.RedondearEsquinas(Handle, sinFondo ? "rectas" : aspecto.Esquinas, borde: !sinFondo);
+        else
+            Win32.BarraOscura(Handle, !Colores.EsClaro(aspecto.Tema));
+    }
 
     void AplicarVidrio()
     {
-        bool traslucida = Traslucida;
-        // Donde la ventana pinta negro (alfa 0) se ve lo de atrás; la página pone encima su color con transparencia.
-        BackColor = traslucida ? Color.Black : fondo;
-        web.DefaultBackgroundColor = traslucida ? Color.Transparent : fondo;
         if (!IsHandleCreated)
             return;
-        var tipo = !traslucida ? null : efecto == "ninguno" ? "transparente" : efecto;
+        var tipo = EfectoDeVentana;
         try
         {
             if (!Win32.PonerVidrio(Handle, tipo, fondo) && tipo is not null)
@@ -190,19 +251,27 @@ internal sealed class VentanaWidget : Form
     }
 
     /// <summary>Cambia la apariencia en vivo (vista previa de la configuración, o al deshacerla).</summary>
-    public void CambiarApariencia(string tema, string? acento, string efecto, double opacidad, int zoom, string? diseno, string? titulo)
+    public void CambiarApariencia(Aspecto nuevo)
     {
         if (IsDisposed)
             return;
-        this.tema = tema;
-        this.acento = acento;
-        this.efecto = Apariencia.Efecto(efecto);
-        this.opacidad = Apariencia.Opacidad(opacidad);
-        this.zoom = Apariencia.Zoom(zoom);
+        aspecto = nuevo;
+        PonerColores();
+        AplicarMarco();
         AplicarVidrio();
         if (web.CoreWebView2 is not null)
-            web.ZoomFactor = this.zoom / 100.0;
-        Enviar(JsonSerializer.Serialize(new { tipo = "apariencia", tema = this.tema, acento = this.acento ?? "", titulo = titulo ?? "", opacidad = FondoDePagina, diseno = Apariencia.Diseno(Ajustes.Integrado, diseno) }));
+            web.ZoomFactor = aspecto.Zoom / 100.0;
+        Enviar(JsonSerializer.Serialize(new
+        {
+            tipo = "apariencia",
+            tema = aspecto.Tema,
+            tono = aspecto.Tono,
+            letra = aspecto.Letra,
+            acento = aspecto.Acento ?? "",
+            titulo = aspecto.Titulo ?? "",
+            opacidad = FondoDePagina,
+            diseno = aspecto.Diseno,
+        }));
     }
 
     /// <summary>La página se desvanece (los widgets incluidos) antes de esconderse o cerrarse.</summary>
@@ -389,7 +458,7 @@ internal sealed class VentanaWidget : Form
             var core = web.CoreWebView2;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsZoomControlEnabled = false;
-            web.ZoomFactor = zoom / 100.0;
+            web.ZoomFactor = aspecto.Zoom / 100.0;
             navegadorListo = true;
             core.SetVirtualHostNameToFolderMapping(Rutas.HostIntegrados, Rutas.Integrados, CoreWebView2HostResourceAccessKind.Allow);
             core.SetVirtualHostNameToFolderMapping(Rutas.HostPropios, Rutas.WidgetsPropios, CoreWebView2HostResourceAccessKind.Allow);
@@ -445,20 +514,26 @@ internal sealed class VentanaWidget : Form
         }
     }
 
-    /// <summary>Las «opciones» del widget, el tema y la opacidad del fondo como parámetros: ?tema=oscuro&amp;diseno=vinilo.</summary>
+    /// <summary>La apariencia y las «opciones» del widget como parámetros: ?tema=oscuro&amp;tono=azul&amp;diseno=vinilo.</summary>
     string Consulta()
     {
+        var opciones = Ajustes.Opciones ?? new();
         var pares = new List<string>();
-        if (Ajustes.Opciones is null || !Ajustes.Opciones.ContainsKey("tema"))
-            pares.Add($"tema={Uri.EscapeDataString(tema)}");
-        if (acento is not null)
-            pares.Add($"acento={Uri.EscapeDataString(acento)}");
+        // Lo que esté en «opciones» manda: se agrega al final y no se repite.
+        void Agregar(string clave, string? valor)
+        {
+            if (!string.IsNullOrWhiteSpace(valor) && !opciones.ContainsKey(clave))
+                pares.Add($"{clave}={Uri.EscapeDataString(valor)}");
+        }
+        Agregar("tema", aspecto.Tema);
+        Agregar("tono", aspecto.Tono);
+        Agregar("letra", aspecto.Letra);
+        Agregar("acento", aspecto.Acento);
         // El nombre que el usuario le puso al widget (la carpeta lo muestra arriba).
-        if (!string.IsNullOrWhiteSpace(Ajustes.Titulo) && Ajustes.Opciones?.ContainsKey("titulo") != true)
-            pares.Add($"titulo={Uri.EscapeDataString(Ajustes.Titulo)}");
+        Agregar("titulo", aspecto.Titulo);
         if (FondoDePagina < 1)
-            pares.Add($"opacidad={Apariencia.Numero(FondoDePagina)}");
-        foreach (var (clave, valor) in Ajustes.Opciones ?? new())
+            Agregar("opacidad", Apariencia.Numero(FondoDePagina));
+        foreach (var (clave, valor) in opciones)
             pares.Add($"{Uri.EscapeDataString(clave)}={Uri.EscapeDataString(valor ?? "")}");
         return "?" + string.Join('&', pares);
     }
@@ -644,7 +719,7 @@ internal sealed class VentanaWidget : Form
             AutoSize = true,
             FlatStyle = FlatStyle.Flat,
             BackColor = Color.FromArgb(0x12, 0x23, 0x3D),
-            ForeColor = Tinta,
+            ForeColor = Color.FromArgb(0xCF, 0xE3, 0xFF),
             Font = new Font("Segoe UI", 9.5f),
             Margin = new Padding(6),
             Padding = new Padding(8, 2, 8, 2),
@@ -660,16 +735,11 @@ internal sealed class VentanaWidget : Form
     {
         try
         {
-            return string.IsNullOrWhiteSpace(texto) ? Color.FromArgb(0x0B, 0x12, 0x20) : ColorTranslator.FromHtml(texto);
+            return ColorTranslator.FromHtml(string.IsNullOrWhiteSpace(texto) ? AjustesWidget.FondoDeFabrica : texto);
         }
         catch (Exception error) when (error is ArgumentException or FormatException)
         {
-            return Color.FromArgb(0x0B, 0x12, 0x20);
+            return ColorTranslator.FromHtml(AjustesWidget.FondoDeFabrica);
         }
     }
-
-    static Color Mezclar(Color a, Color b, double cuanto) => Color.FromArgb(
-        (int)(a.R + (b.R - a.R) * cuanto),
-        (int)(a.G + (b.G - a.G) * cuanto),
-        (int)(a.B + (b.B - a.B) * cuanto));
 }

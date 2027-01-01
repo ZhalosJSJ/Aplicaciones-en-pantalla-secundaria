@@ -12,6 +12,9 @@ internal static class Win32
 
     public const int WM_WINDOWPOSCHANGING = 0x0046;
     public const int WM_NCLBUTTONDOWN = 0x00A1;
+    public const int WM_MOVING = 0x0216;
+    public const int WM_ENTERSIZEMOVE = 0x0231;
+    public const int WM_EXITSIZEMOVE = 0x0232;
     public const int HTCAPTION = 2;
 
     public const uint SWP_NOSIZE = 0x0001;
@@ -40,8 +43,13 @@ internal static class Win32
 
     public const int DWMWA_CLOAKED = 14;
     public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+    public const int DWMWCP_DONOTROUND = 1;
     public const int DWMWCP_ROUND = 2;
+    public const int DWMWCP_ROUNDSMALL = 3;
     public const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+    public const int DWMWA_BORDER_COLOR = 34;
+    public const int DWMWA_COLOR_DEFAULT = -1;  // 0xFFFFFFFF
+    public const int DWMWA_COLOR_NONE = -2;     // 0xFFFFFFFE
 
     public const uint MONITOR_DEFAULTTONEAREST = 2;
     public const int MDT_EFFECTIVE_DPI = 0;
@@ -91,6 +99,7 @@ internal static class Win32
     [DllImport("user32.dll")] public static extern IntPtr MonitorFromPoint(POINT punto, uint flags);
     [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int tecla);
     public const int VK_SPACE = 0x20;
+    public const int VK_CONTROL = 0x11;
 
     [DllImport("user32.dll")]
     public static extern IntPtr SetWinEventHook(uint minimo, uint maximo, IntPtr modulo, WinEventProc funcion, uint pid, uint hilo, uint flags);
@@ -175,16 +184,27 @@ internal static class Win32
         }
     }
 
-    /// <summary>La barra de título en oscuro, para las ventanas con marco.</summary>
-    public static void BarraOscura(IntPtr hwnd)
+    /// <summary>La barra de título en oscuro o en claro, para las ventanas con marco.</summary>
+    public static void BarraOscura(IntPtr hwnd, bool oscura = true)
     {
-        int si = 1;
-        DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref si, sizeof(int));
+        int valor = oscura ? 1 : 0;
+        DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref valor, sizeof(int));
     }
 
-    public static void RedondearEsquinas(IntPtr hwnd)
+    /// <summary>
+    /// Esquinas de una ventana sin marco: «redondeadas», «suaves» (radio chico) o «rectas». Un widget sin fondo
+    /// las lleva rectas y sin borde: con cualquier otra, Windows dibuja el contorno de la ventana y su sombra.
+    /// </summary>
+    public static void RedondearEsquinas(IntPtr hwnd, string forma = "redondeadas", bool borde = true)
     {
-        int preferencia = DWMWCP_ROUND;
+        int preferencia = forma switch
+        {
+            "rectas" => DWMWCP_DONOTROUND,
+            "suaves" => DWMWCP_ROUNDSMALL,
+            _ => DWMWCP_ROUND,
+        };
         DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref preferencia, sizeof(int));
+        int color = borde ? DWMWA_COLOR_DEFAULT : DWMWA_COLOR_NONE;
+        DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref color, sizeof(int));
     }
 }

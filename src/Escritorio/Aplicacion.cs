@@ -9,7 +9,7 @@ namespace Escritorio;
 internal sealed class Aplicacion : ApplicationContext
 {
     /// <summary>Lo que hay en pantalla para el escritorio actual: cada widget y dónde va.</summary>
-    sealed record Distribucion(List<WidgetEfectivo> Widgets, Dictionary<string, Rect> Rects, Pantalla Pantalla, Rect? Columna, string? Lado, int Margen);
+    sealed record Distribucion(List<WidgetEfectivo> Widgets, Dictionary<string, Rect> Rects, Pantalla Pantalla, Rect? Franja, string? Lado, int Margen);
 
     readonly Comandos comandos = new();
     readonly NotifyIcon bandeja;
@@ -41,6 +41,7 @@ internal sealed class Aplicacion : ApplicationContext
     readonly Dictionary<int, Action> accionesDeAtajo = new();
     Dictionary<string, WidgetEfectivo> efectivos = new();
     VentanaWidget? ventanaAjustes;
+    Config? borrador;  // lo que se está editando en esa ventana, sin guardar
     bool atenuando;
     // Escritorio automático: a cuál volver cuando se cierre la ventana que lo activó.
     IntPtr ventanaDisparadora;
@@ -135,6 +136,7 @@ internal sealed class Aplicacion : ApplicationContext
         if (escritorioPedido is not null && EscritorioActual is not null)
             organizador.AlEntrarA(EscritorioActual);
         SystemEvents.DisplaySettingsChanged += PantallasCambiaron;
+        Colores.Cambiaron += ColoresCambiaron;
         Registro.Info($"Escritorio {Instalacion.Version} iniciado");
         if (reiniciadaPorMemoria)
             Avisar($"Escritorio se reinició porque había llegado a {Memoria.Formatear(Memoria.Limite)} de memoria.");
@@ -468,44 +470,52 @@ internal sealed class Aplicacion : ApplicationContext
 
     // --- Widgets ---
 
-    Pantalla PantallaDeWidgets(List<Pantalla>? pantallas = null) =>
-        Geometria.ElegirPantalla(pantallas ?? Pantallas.Listar(), EscritorioActual?.Pantalla ?? Config.Pantalla);
+    /// <summary>El escritorio actual tal como está en esa configuración (la guardada o la que se está editando).</summary>
+    Escritorio? EscritorioEn(Config config) => EscritorioActualId is { } id ? config.Escritorios.GetValueOrDefault(id) : null;
+
+    Pantalla PantallaDeWidgets(List<Pantalla>? pantallas = null, Config? config = null) =>
+        Geometria.ElegirPantalla(pantallas ?? Pantallas.Listar(), EscritorioEn(config ?? Config)?.Pantalla ?? (config ?? Config).Pantalla);
 
     string ClavePosicion(string id) => EscritorioActualId is { } escritorio ? $"{escritorio}/{id}" : id;
 
-    Distribucion CalcularDistribucion()
+    /// <summary>Dónde va cada widget del escritorio actual según esa configuración (por defecto, la guardada).</summary>
+    Distribucion CalcularDistribucion(Config? config = null)
     {
+        config ??= Config;
         var pantallas = Pantallas.Listar();
-        var porDefecto = PantallaDeWidgets(pantallas);
-        var escritorio = EscritorioActual;
-        var lista = Config.WidgetsDe(escritorio);
+        var porDefecto = PantallaDeWidgets(pantallas, config);
+        var escritorio = EscritorioEn(config);
+        var lista = config.WidgetsDe(escritorio);
         var rects = new Dictionary<string, Rect>();
         var apilables = new List<Geometria.Apilable>();
-        int margen = Geometria.Escalado(Geometria.Margen, porDefecto);
+        int separacion = Apariencia.Separacion(config.Separacion);
+        int margen = Geometria.Escalado(separacion, porDefecto);
+        bool deNuevo = config.AcomodaDeNuevo(EscritorioActualId, Config);
         foreach (var widget in lista)
         {
+            int ancho = Apariencia.ConTamano(widget.Ancho, config.Tamano), alto = Apariencia.ConTamano(widget.Alto, config.Tamano);
             var pantalla = widget.Pantalla is null ? porDefecto : Geometria.ElegirPantalla(pantallas, widget.Pantalla);
             // En un escritorio que no apila, lo que no se movió ahí queda donde está en el modo libre.
-            var guardada = Estado.Posiciones.GetValueOrDefault(ClavePosicion(widget.Id))
+            var guardada = deNuevo ? null : Estado.Posiciones.GetValueOrDefault(ClavePosicion(widget.Id))
                 ?? (escritorio is not null && escritorio.Apilar is null ? Estado.Posiciones.GetValueOrDefault(widget.Id) : null);
             // Se apilan los de la pantalla de los widgets que el usuario no haya movido a mano.
             if (escritorio?.Apilar is not null && pantalla.Nombre == porDefecto.Nombre && guardada is null)
-                apilables.Add(new Geometria.Apilable(widget.Id, Geometria.Escalado(widget.Ancho, porDefecto), Geometria.Escalado(widget.Alto, porDefecto)));
+                apilables.Add(new Geometria.Apilable(widget.Id, Geometria.Escalado(ancho, porDefecto), Geometria.Escalado(alto, porDefecto)));
             else
-                rects[widget.Id] = Geometria.UbicarWidget(pantalla, widget.Ancho, widget.Alto, widget.Lado, guardada);
+                rects[widget.Id] = Geometria.UbicarWidget(pantalla, ancho, alto, widget.Lado, guardada, separacion);
         }
-        var pila = Geometria.Apilar(porDefecto.Trabajo, apilables, escritorio?.Apilar, margen);
+        var pila = Geometria.Apilar(porDefecto.Trabajo, apilables, escritorio?.Apilar, margen, escritorio?.Parejos ?? false);
         foreach (var (id, rect) in pila.Posiciones)
             rects[id] = rect;
-        return new Distribucion(lista, rects, porDefecto, pila.Columna, escritorio?.Apilar, margen);
+        return new Distribucion(lista, rects, porDefecto, pila.Franja, escritorio?.Apilar, margen);
     }
 
-    /// <summary>El espacio para las ventanas de otros programas en esa pantalla: lo que no ocupa la columna de widgets.</summary>
+    /// <summary>El espacio para las ventanas de otros programas en esa pantalla: lo que no ocupan los widgets acomodados.</summary>
     public Rect EspacioVentanas(Pantalla pantalla)
     {
         var distribucion = CalcularDistribucion();
         return pantalla.Nombre == distribucion.Pantalla.Nombre
-            ? Geometria.ZonaLibre(pantalla.Trabajo, distribucion.Columna, distribucion.Lado, distribucion.Margen)
+            ? Geometria.ZonaLibre(pantalla.Trabajo, distribucion.Franja, distribucion.Lado, distribucion.Margen)
             : pantalla.Trabajo;
     }
 
@@ -566,6 +576,15 @@ internal sealed class Aplicacion : ApplicationContext
     }
 
     void PantallasCambiaron(object? sender, EventArgs e) => EnUI(AplicarEscritorio);
+
+    /// <summary>El acento o el modo claro de Windows cambiaron: los siguen los widgets con «Color de Windows» o tema «Como Windows».</summary>
+    void ColoresCambiaron() => EnUI(() => AplicarApariencia(borrador ?? Config));
+
+    /// <summary>Dónde están los demás widgets a la vista, para alinear el que se está moviendo.</summary>
+    public List<Rect> OtrosWidgets(VentanaWidget ventana) =>
+        widgets.Where(w => w != ventana && !w.IsDisposed && !w.Cerrando && w.Visible)
+            .Select(w => new Rect(w.Left, w.Top, w.Width, w.Height))
+            .ToList();
 
     /// <summary>El usuario soltó un widget: se recuerda dónde, relativo a la pantalla del widget.</summary>
     public void PosicionCambiada(VentanaWidget ventana)
@@ -776,7 +795,10 @@ internal sealed class Aplicacion : ApplicationContext
         ventanaAjustes.FormClosed += (_, _) =>
         {
             ventanaAjustes = null;
-            AplicarApariencia(Config);  // si se cerró sin guardar, la vista previa se deshace
+            borrador = null;
+            // Si se cerró sin guardar, la vista previa se deshace.
+            AplicarApariencia(Config);
+            Recolocar(Config);
         };
         ventanaAjustes.Show();
         ventanaAjustes.Activate();
@@ -799,11 +821,22 @@ internal sealed class Aplicacion : ApplicationContext
             incluidos = Config.PorDefecto().Widgets.Where(w => w.Value.Integrado is not null).Select(w => new { id = w.Key, integrado = w.Value.Integrado, titulo = w.Value.Titulo, plantilla = w.Value }),
             escritorioActual = EscritorioActualId,
             lados = Geometria.Lados,
+            lugares = Geometria.LadosDePila,
             disenos = Apariencia.Disenos,
+            tonos = Apariencia.Tonos.Select(t => new { id = t, oscuro = ColoresDeMuestra(t, claro: false), claro = ColoresDeMuestra(t, claro: true) }),
+            acentoWindows = new { oscuro = Colores.AcentoDeWindows(claro: false), claro = Colores.AcentoDeWindows(claro: true) },
+            letras = Apariencia.Letras,
+            esquinas = Apariencia.FormasDeEsquina,
             acciones = Config.AccionesDeAtajo,
             efectos = Apariencia.Efectos,
         }, Json.Opciones);
         ventana.Enviar(json);
+
+        static object ColoresDeMuestra(string tono, bool claro)
+        {
+            var paleta = Apariencia.PaletaDe(tono, claro);
+            return new { fondo = paleta.Fondo, acento = paleta.Acento };
+        }
     }
 
     void GuardarDesdeAjustes(VentanaWidget ventana, JsonElement guardar)
@@ -823,7 +856,10 @@ internal sealed class Aplicacion : ApplicationContext
                         throw new JsonException($"Horario del escritorio «{escritorio.Nombre(id)}»: {problema}");
             }
             nueva.Formato = Config.FormatoActual;
+            foreach (var id in nueva.Escritorios.Keys.Where(id => nueva.AcomodaDeNuevo(id, Config)))
+                OlvidarPosiciones(id);
             Config = nueva;
+            borrador = null;
             GuardarConfig();
             AplicarConfigNueva();
             ventana.Enviar(JsonSerializer.Serialize(new { tipo = "guardado", ok = true }));
@@ -836,15 +872,18 @@ internal sealed class Aplicacion : ApplicationContext
     }
 
     /// <summary>
-    /// Vista previa: mientras se edita la configuración, los widgets en pantalla toman el tema, el efecto,
-    /// la opacidad y el tamaño de lo que se está editando, sin guardar nada.
+    /// Vista previa: mientras se edita la configuración, los widgets en pantalla toman los colores, la letra, el
+    /// diseño, el tamaño y el lugar de lo que se está editando, sin guardar nada.
     /// </summary>
     void VistaPrevia(JsonElement vista)
     {
         try
         {
-            if (JsonSerializer.Deserialize<Config>(vista.GetRawText(), Json.Opciones) is { } borrador)
-                AplicarApariencia(borrador);
+            if (JsonSerializer.Deserialize<Config>(vista.GetRawText(), Json.Opciones) is not { } nuevo)
+                return;
+            borrador = nuevo;
+            AplicarApariencia(nuevo);
+            Recolocar(nuevo);
         }
         catch (Exception error) when (error is JsonException or NotSupportedException)
         {
@@ -856,15 +895,30 @@ internal sealed class Aplicacion : ApplicationContext
     {
         foreach (var ventana in widgets.Where(w => !w.IsDisposed && !w.Cerrando))
             AplicarApariencia(config, ventana);
+        // La ventana de configuración lleva los mismos colores que los widgets.
+        if (ventanaAjustes is { IsDisposed: false })
+            AplicarApariencia(config, ventanaAjustes);
     }
 
-    /// <summary>El tema y el acento son los del escritorio actual (o los generales), tal como están en esa configuración.</summary>
-    void AplicarApariencia(Config config, VentanaWidget ventana)
+    void AplicarApariencia(Config config, VentanaWidget ventana) =>
+        ventana.CambiarApariencia(AspectoDe(config, config.Widgets.GetValueOrDefault(ventana.Id) ?? ventana.Ajustes));
+
+    /// <summary>Cómo se ve un widget en el escritorio actual, con el color de Windows ya leído si es el elegido.</summary>
+    public Aspecto AspectoDe(Config config, AjustesWidget ajustes)
     {
-        var escritorio = Estado.Escritorio is { } id ? config.Escritorios.GetValueOrDefault(id) : null;
-        var ajustes = config.Widgets.GetValueOrDefault(ventana.Id) ?? ventana.Ajustes;
-        var tema = ajustes.Opciones?.GetValueOrDefault("tema") ?? config.TemaDe(escritorio);
-        ventana.CambiarApariencia(tema, config.AcentoDe(escritorio), config.Efecto, ajustes.Opacidad, ajustes.Zoom, ajustes.Opciones?.GetValueOrDefault("diseno"), ajustes.Titulo);
+        var aspecto = config.AspectoDe(ajustes, EscritorioEn(config));
+        return aspecto.Acento == Apariencia.AcentoDeWindows
+            ? aspecto with { Acento = Colores.AcentoDeWindows(Colores.EsClaro(aspecto.Tema)) }
+            : aspecto;
+    }
+
+    /// <summary>Mueve los widgets abiertos a donde los pone esa configuración, sin abrir ni cerrar ninguno.</summary>
+    void Recolocar(Config config)
+    {
+        var rects = CalcularDistribucion(config).Rects;
+        foreach (var ventana in widgets.Where(w => !w.IsDisposed && !w.Cerrando))
+            if (rects.TryGetValue(ventana.Id, out var rect))
+                ventana.Colocar(rect);
     }
 
     /// <summary>Tras cambiar la configuración en memoria: se rehacen los widgets y los atajos.</summary>
@@ -1047,7 +1101,8 @@ internal sealed class Aplicacion : ApplicationContext
             menu.Items.Add("Instalar en este equipo", null, (_, _) => Instalar());
         menu.Items.Add("Configuración…", null, (_, _) => AbrirAjustes());
         menu.Items.Add("Salir", null, (_, _) => Salir());
-        EstiloMenu.Aplicar(menu, Config.TemaDe(EscritorioActual), Config.AcentoDe(EscritorioActual));
+        var aspecto = AspectoDe(Config, new AjustesWidget());
+        EstiloMenu.Aplicar(menu, aspecto.Tema, aspecto.Tono, aspecto.Acento);
     }
 
     /// <summary>Texto para el menú: corto, y con «&amp;» escapado (si no, el menú lo toma como atajo).</summary>
@@ -1064,12 +1119,17 @@ internal sealed class Aplicacion : ApplicationContext
     /// <summary>Olvida las posiciones movidas a mano en el escritorio actual (o en el modo libre).</summary>
     void Restablecer()
     {
-        var prefijo = EscritorioActualId is { } escritorio ? escritorio + "/" : "";
+        OlvidarPosiciones(EscritorioActualId);
+        AplicarEscritorio();
+    }
+
+    /// <summary>Olvida dónde se dejaron los widgets en un escritorio (null = en el modo libre).</summary>
+    void OlvidarPosiciones(string? escritorio)
+    {
         foreach (var clave in Estado.Posiciones.Keys.ToList())
-            if (prefijo.Length > 0 ? clave.StartsWith(prefijo, StringComparison.Ordinal) : !clave.Contains('/'))
+            if (escritorio is null ? !clave.Contains('/') : clave.StartsWith(escritorio + "/", StringComparison.Ordinal))
                 Estado.Posiciones.Remove(clave);
         GuardarEstado();
-        AplicarEscritorio();
     }
 
     /// <summary>Cierra los widgets y los vuelve a crear con lo que diga config.json ahora.</summary>
@@ -1115,6 +1175,7 @@ internal sealed class Aplicacion : ApplicationContext
     public void Salir()
     {
         SystemEvents.DisplaySettingsChanged -= PantallasCambiaron;
+        Colores.Cambiaron -= ColoresCambiaron;
         atenuador.Stop();
         reloj.Dispose();
         escalonado.Dispose();

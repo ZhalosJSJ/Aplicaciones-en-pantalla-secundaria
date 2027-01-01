@@ -4,19 +4,24 @@
 
 Widgets para Windows 11 que viven en su segunda pantalla, junto con un organizador de ventanas. Todo se agrupa en «escritorios» entre los que se cambia con un clic, una tecla, un horario o al abrir un programa.
 
-![Widgets de Escritorio: reloj, rendimiento, baterías, reproductor, portapapeles, calendario y carpeta de aplicaciones](docs/imagenes/widgets.png)
+![Widgets de Escritorio: reloj, rendimiento, baterías, reproductor, portapapeles, carpeta de aplicaciones, calendario y notas](docs/imagenes/widgets.png)
 
 *Los widgets reales de la app, con datos de ejemplo.*
 
 ## Qué trae
 
-- **Reproductor**: lo que suene en cualquier programa, con diez diseños y un mezclador de volumen por aplicación.
+- **Reproductor**: lo que suene en cualquier programa, con trece diseños y un mezclador de volumen por aplicación.
 - **Aplicaciones**: una carpeta como las del celular, con los programas abiertos o los que usted elija.
 - **Calendario y tareas**: propio de la app, sin cuentas, con eventos que se repiten y avisos.
 - **Portapapeles**: guarda en hojas los textos que copia. Omite lo que los gestores de contraseñas marcan como privado.
 - **Baterías** de los aparatos Bluetooth, **rendimiento** del equipo, **reloj** y **notas**.
-- **Escritorios**: qué widgets se ven, dónde va cada ventana, y su propio tema, color y fondo.
+- **Escritorios**: qué widgets se ven, dónde va cada ventana, y sus propios colores y fondo.
+- **Apariencia**: 55 diseños entre todos los widgets, tema claro u oscuro, seis tonos, seis letras, vidrio o sin fondo. Se eligen viéndolos.
 - **Widgets propios**: cualquier página HTML o dirección web.
+
+![Seis combinaciones de tono, letra, tema y diseños: azul, grafito claro, sin fondo, ciruela con vidrio, cacao claro y bosque](docs/imagenes/aspectos.jpg)
+
+*Los mismos widgets con otros tonos, letras y diseños.*
 
 ## Instalar
 
@@ -52,4 +57,4 @@ dotnet publish src/Escritorio -c Release -o publicado
 
 ## Licencia
 
-[MIT](LICENSE): puede usar, modificar y distribuir el código si conserva el aviso de autoría. La letra Figtree tiene su propia licencia, la [SIL Open Font License](src/Escritorio/integrados/comun/fuente/LICENCIA-OFL.txt).
+[MIT](LICENSE): puede usar, modificar y distribuir el código si conserva el aviso de autoría. Las letras incluidas (Figtree, Nunito, Source Serif 4 y Sofia Sans Condensed) tienen su propia licencia, la [SIL Open Font License](src/Escritorio/integrados/comun/fuente/LICENCIA-OFL.txt).

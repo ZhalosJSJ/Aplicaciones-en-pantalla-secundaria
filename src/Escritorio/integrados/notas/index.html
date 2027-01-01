@@ -17,9 +17,34 @@
     }
     textarea::placeholder { color: var(--tenue); }
     :root[data-tema="claro"] textarea { font-weight: 450; }
+    /* Sin fondo no hay superficie: el texto va un poco más firme. */
+    :root[data-sin-fondo] body:not([data-diseno="papel"], [data-diseno="adhesiva"]) textarea { font-weight: 500; }
+
+    /* ——— Pendientes: cada renglón es una tarea con su casilla ——— */
+    .pendientes { display: none; }
+    [data-diseno="pendientes"] #texto { display: none; }
+    [data-diseno="pendientes"] .pendientes { display: flex; flex-direction: column; gap: 1px; overflow-y: auto; margin: 0 -6px; scrollbar-width: thin; scrollbar-color: var(--pista) transparent; }
+    .tarea { display: grid; grid-template-columns: 18px minmax(0, 1fr) 18px; align-items: start; gap: 9px; padding: 5px 6px; border-radius: 8px; }
+    .tarea:hover { background: color-mix(in srgb, var(--pista) 60%, transparent); }
+    .tarea .casilla { margin-top: 1px; }
+    .tarea textarea { field-sizing: content; height: auto; min-height: 20px; padding: 0; font: 14px/20px var(--fuente); overflow: hidden; }
+    .tarea.hecha textarea { color: var(--tenue); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--tenue) 60%, transparent); }
+    .tarea button { height: 20px; color: var(--tenue); opacity: 0; }
+    .tarea:is(:hover, :focus-within) button { opacity: 1; }
+    .tarea button:hover { color: var(--alto); }
+    .tarea.nueva input { visibility: hidden; }
+    .tarea.nueva::before { content: "+"; position: absolute; width: 18px; text-align: center; font-size: 18px; line-height: 20px; color: var(--tenue); pointer-events: none; }
+
+    /* ——— Papel: una página de libro, con letra con remates ——— */
+    [data-diseno="papel"] { color-scheme: light; --tinta: #3a3124; --tenue: #857660; --acento: #a5552f; --pista: #e6dbc4; background: radial-gradient(130% 120% at 50% 0, #fdf9ef 40%, #f3ead6) !important; color: var(--tinta); padding: 18px 26px 16px; }
+    [data-diseno="papel"] textarea { font: 16px/1.6 var(--fuente-serif); color: var(--tinta); }
+    [data-diseno="papel"] header { padding-bottom: 7px; border-bottom: 1px solid color-mix(in srgb, var(--tinta) 18%, transparent); }
+    [data-diseno="papel"] .encabezado { font: 600 14px var(--fuente-serif); color: var(--acento); }
+    /* El papel tapa aunque el widget no tenga fondo: su texto no lleva halo. */
+    :root body:is([data-diseno="papel"], [data-diseno="adhesiva"]) { text-shadow: none; }
 
     /* ——— Nota adhesiva: papel amarillo, letra de mano, una sombra leve ——— */
-    [data-diseno="adhesiva"] { --tinta: #3b3216; --tenue: #7d6d3a; background: linear-gradient(180deg, #fff3a8 0%, #ffe97a 100%) !important; color: var(--tinta); }
+    [data-diseno="adhesiva"] { color-scheme: light; --tinta: #3b3216; --tenue: #7d6d3a; background: linear-gradient(180deg, #fff3a8 0%, #ffe97a 100%) !important; color: var(--tinta); }
     [data-diseno="adhesiva"] textarea { font: 17px/1.45 "Segoe Print", "Ink Free", "Comic Sans MS", cursive; color: var(--tinta); }
     [data-diseno="adhesiva"] header::before { content: ""; position: absolute; top: 0; left: 50%; width: 64px; height: 14px; margin-left: -32px; background: rgba(255, 255, 255, .45); border-radius: 0 0 3px 3px; }
     [data-diseno="adhesiva"] .encabezado { color: var(--tenue); }
@@ -36,8 +61,9 @@
   </style>
 </head>
 <body>
-  <header><span class="encabezado">Notas</span><span class="estado oculto" id="estado"></span></header>
+  <header><span class="encabezado" id="titulo">Notas</span><span class="estado oculto" id="estado"></span></header>
   <textarea id="texto" placeholder="Escriba aquí. Se guarda solo." spellcheck="false"></textarea>
+  <div class="pendientes" id="pendientes"></div>
 
   <script>
     const caja = document.getElementById('texto');
@@ -67,11 +93,68 @@
 
     Escritorio.al('notas', d => {
       if (typeof d.texto !== 'string') return;
-      if (d.texto !== caja.value && caja.value === guardado) caja.value = d.texto;
+      if (d.texto !== caja.value && caja.value === guardado) { caja.value = d.texto; pintarPendientes(); }
       guardado = d.texto;
       if (d.archivo) caja.title = d.archivo;
     });
-    Escritorio.diseno(['simple', 'adhesiva', 'cuaderno']);
+
+    // ——— Pendientes: el mismo texto, visto como lista. Cada renglón es una tarea; hecha = empieza con «[x] ».
+    const enPendientes = () => document.body.dataset.diseno === 'pendientes';
+    const leer = renglon => { const m = /^\s*(?:\[([ xX]?)\]\s?)?(.*)$/.exec(renglon); return { hecha: /x/i.test(m[1] || ''), texto: m[2] }; };
+    const escribir = ({ hecha, texto }) => (hecha ? '[x] ' : '') + texto;
+    function cambiar(renglones) {
+      caja.value = renglones.join('\n');
+      clearTimeout(temporizador);
+      temporizador = setTimeout(guardar, 700);
+    }
+
+    // foco: el renglón donde seguir escribiendo después de pintar («fin» = el de agregar).
+    function pintarPendientes(foco = null) {
+      if (!enPendientes()) return;
+      const lista = document.getElementById('pendientes');
+      const renglones = caja.value.split('\n');
+      const filas = renglones.flatMap((r, i) => r.trim() || i === foco ? [filaPendiente(renglones, i)] : []);  // los vacíos siguen en el archivo
+      const nueva = document.createElement('div');
+      nueva.className = 'tarea nueva';
+      nueva.innerHTML = '<input type="checkbox" class="casilla" disabled><textarea rows="1" placeholder="Agregar" spellcheck="false" aria-label="Tarea nueva"></textarea>';
+      const entrada = nueva.querySelector('textarea');
+      const agregar = () => {
+        const nuevas = entrada.value.split('\n').filter(x => x.trim());
+        entrada.value = '';  // al redibujar pierde el foco y vuelve a pasar por aquí: que no la agregue otra vez
+        if (nuevas.length) cambiar([...(caja.value ? caja.value.replace(/\n+$/, '').split('\n') : []), ...nuevas]);
+        return nuevas.length > 0;
+      };
+      entrada.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (agregar()) pintarPendientes('fin'); } });
+      entrada.addEventListener('blur', () => { if (agregar()) pintarPendientes(); });
+      lista.replaceChildren(...filas, nueva);
+      const quedan = renglones.filter(r => r.trim() && !leer(r).hecha).length, total = renglones.filter(r => r.trim()).length;
+      document.getElementById('titulo').textContent = total ? `Notas · ${quedan ? `${quedan} por hacer` : 'todo hecho'}` : 'Notas';
+      const destino = foco === 'fin' ? entrada : foco === null ? null : lista.querySelector(`[data-i="${foco}"] textarea`);
+      if (destino) { destino.focus(); destino.setSelectionRange(destino.value.length, destino.value.length); }
+    }
+
+    function filaPendiente(renglones, i) {
+      const t = leer(renglones[i]);
+      const fila = document.createElement('div');
+      fila.className = 'tarea' + (t.hecha ? ' hecha' : '');
+      fila.dataset.i = i;
+      fila.innerHTML = '<input type="checkbox" class="casilla" aria-label="Hecha"><textarea rows="1" spellcheck="false" aria-label="Tarea"></textarea><button title="Quitar" tabindex="-1">×</button>';
+      const [marca, texto, quitar] = fila.children;
+      marca.checked = t.hecha;
+      texto.value = t.texto;
+      marca.addEventListener('change', () => { renglones[i] = escribir({ hecha: marca.checked, texto: texto.value }); cambiar(renglones); pintarPendientes(); });
+      texto.addEventListener('input', () => { renglones[i] = escribir({ hecha: marca.checked, texto: texto.value }); cambiar(renglones); if (texto.value.includes('\n')) pintarPendientes(i); });
+      texto.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); renglones.splice(i + 1, 0, ''); cambiar(renglones); pintarPendientes(i + 1); }
+        else if (e.key === 'Backspace' && !texto.value) { e.preventDefault(); borrar(); }
+      });
+      const borrar = () => { renglones.splice(i, 1); cambiar(renglones); pintarPendientes(i > 0 ? i - 1 : 'fin'); };
+      quitar.addEventListener('click', () => { renglones.splice(i, 1); cambiar(renglones); pintarPendientes(); });
+      return fila;
+    }
+    Escritorio.al('diseno', () => { document.getElementById('titulo').textContent = 'Notas'; pintarPendientes(); });
+
+    Escritorio.diseno(['simple', 'pendientes', 'papel', 'adhesiva', 'cuaderno']);
     Escritorio.pedir('notas');
   </script>
 </body>

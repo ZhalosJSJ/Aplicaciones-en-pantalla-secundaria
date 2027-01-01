@@ -1,5 +1,42 @@
 # Cambios
 
+## 0.14.0
+
+Veinte diseños nuevos, una galería para elegirlos viéndolos y más opciones para que los widgets se vean bien en la pantalla. Lo que ya tenía queda como estaba, salvo que los widgets en columna ahora tienen el mismo ancho (ver «Acomodar»).
+
+### Diseños nuevos
+
+- **Reloj:** apilado, línea, arco (el día que va pasando) y hoja de calendario. En todos, la hora crece con el tamaño del widget.
+- **Reproductor:** lateral (la carátula de borde a borde), cartel (solo letra, con el título en grande) y foto (una instantánea). Ya son trece.
+- **Baterías:** mosaico, columnas y pilas.
+- **Rendimiento:** mosaico, medidores y columnas.
+- **Notas:** pendientes (cada renglón es una tarea con su casilla, en el mismo archivo de texto) y papel.
+- **Aplicaciones:** íconos y mosaico.
+- **Calendario:** mini (solo el mes) y línea (el día en una línea de tiempo, con la hora actual marcada).
+- **Portapapeles:** tira horizontal.
+
+### Elegir mirando
+
+- Configuración → Widgets muestra todos los diseños de cada widget dibujados con sus colores. Al pulsar uno se usa, y el widget toma el tamaño que mejor le queda; si usted había cambiado el tamaño, se respeta.
+- Configuración → Apariencia tiene una muestra con tres widgets. Los cambios de lugar y de tamaño también se ven en vivo antes de guardar.
+
+### Apariencia
+
+- **Tono:** seis familias de colores (azul, grafito, puro, bosque, ciruela y cacao), en claro y en oscuro. También por escritorio.
+- **Color de acento de Windows:** los widgets siguen el que tenga elegido en Windows, y cambian con él.
+- **Letra:** moderna (la de siempre), redonda, clásica, estrecha, de máquina o la de Windows. No hay que instalar ninguna.
+- **Sin fondo:** el contenido queda directo sobre el fondo de pantalla. En un widget o en todos a la vez.
+- **Esquinas** redondeadas, suaves o rectas; **tamaño** general de 70 a 200 %, y **separación** entre widgets.
+- La ventana de configuración y el menú de la bandeja usan los mismos colores.
+- **Widgets pequeños:** los diseños esconden lo secundario y achican la carátula para que nada se monte.
+
+### Acomodar
+
+- Los widgets de un escritorio se pueden poner en columna (derecha o izquierda) o en fila (arriba o abajo). Si no caben, siguen en otra columna o fila en lugar de montarse.
+- En columna tienen el mismo ancho, y en fila el mismo alto. Se apaga en Configuración → Escritorios → «Todos del mismo tamaño».
+- Elegir otra forma de acomodar en un escritorio olvida lo que se había movido a mano en él.
+- Al arrastrar un widget, se pega a los bordes de la pantalla y a los otros widgets. Con Ctrl presionado, no.
+
 ## 0.13.0
 
 Reúne lo hecho desde la 0.10.0, la última publicada.

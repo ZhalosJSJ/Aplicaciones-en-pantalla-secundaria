@@ -6,49 +6,83 @@
   <link rel="stylesheet" href="../comun/estilo.css">
   <script src="../comun/puente.js"></script>
   <style>
+    /* --p es el uso (0 a 100) y --nivel, su color: los pone cada medida y cada diseño los dibuja a su manera. */
     body { padding: 12px 18px; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
     .fila { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 4px; }
-    .fila[hidden] { display: none; }
+    body .fila[hidden] { display: none; }
     .fila .barra { grid-column: 1 / 4; }
+    .fila .barra i { width: calc(var(--p) * 1%); }
     .detalle { color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-    .anillo, .grafica { display: none; }
+    .anillo, .medidor, .grafica { display: none; }
+    :is(.anillo, .medidor) * { fill: none; stroke-linecap: round; }
+    :is(.anillo, .medidor) .pista { stroke: var(--pista); }
+    :is(.anillo, .medidor) .nivel { stroke: var(--nivel); stroke-dasharray: var(--p) 100; transition: stroke-dasharray .5s, stroke .5s; }
+    .grafica polyline { fill: none; stroke: var(--nivel); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+    .grafica polygon { fill: color-mix(in srgb, var(--nivel) 18%, transparent); stroke: none; }
     /* Con cuatro filas (hay temperatura), más juntas para que quepan en el mismo alto. */
-    body:has(#temp:not([hidden])) { gap: 5px; padding-top: 8px; padding-bottom: 8px; }
-    body:has(#temp:not([hidden])) .fila { row-gap: 2px; }
+    body.cuatro { gap: 6px; padding-top: 8px; padding-bottom: 8px; }
+    .cuatro .fila { row-gap: 3px; line-height: 1.15; }
+    .cuatro .fila .valor { font-size: 15px; }
+    .fila .valor { white-space: nowrap; }
+    @media (max-height: 130px) { body.cuatro { gap: 3px; padding-top: 5px; padding-bottom: 5px; } .cuatro .fila { row-gap: 1px; } }
 
-    /* ——— Anillos: tres círculos lado a lado ——— */
-    [data-diseno="anillos"] { flex-direction: row; justify-content: space-evenly; align-items: center; gap: 6px; padding: 8px 10px; }
+    /* ——— Mosaico: una ficha por medida, con su gráfica del último minuto ——— */
+    body[data-diseno="mosaico"]:not(.midiendo) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-content: stretch; gap: 8px; padding: 10px; }
+    body[data-diseno="mosaico"].cuatro { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    [data-diseno="mosaico"] .fila { position: relative; overflow: hidden; grid-template: "nombre valor" auto "grafica grafica" minmax(0, 1fr) / auto 1fr; padding: 7px 11px 0; gap: 2px 8px;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 94%, var(--alza)), var(--panel)); border-radius: var(--radio); box-shadow: inset 0 1px 0 var(--luz), var(--sombra); }
+    [data-diseno="mosaico"] .encabezado { grid-area: nombre; }
+    [data-diseno="mosaico"] .fila .valor { grid-area: valor; justify-self: end; font-size: 18px; }
+    [data-diseno="mosaico"] :is(.detalle, .barra) { display: none; }
+    @media (max-width: 240px) { [data-diseno="mosaico"] .fila { padding-inline: 8px; } [data-diseno="mosaico"] .fila .valor { font-size: 15px; } [data-diseno="mosaico"] .grafica { width: calc(100% + 16px); margin: 0 -8px; } }
+    [data-diseno="mosaico"] .grafica { display: block; grid-area: grafica; width: calc(100% + 22px); height: 100%; min-height: 12px; margin: 0 -11px; }
+
+    /* ——— Medidores: media esfera con el número adentro ——— */
+    [data-diseno="medidores"], body[data-diseno="medidores"].cuatro { flex-direction: row; align-items: center; justify-content: space-evenly; gap: 2px 8px; padding: 6px 12px; }
+    [data-diseno="medidores"] { --m: min(calc((100vw - 48px) / 3), 118vh); }
+    [data-diseno="medidores"].cuatro { --m: min(calc((100vw - 48px) / 4), 118vh); }
+    [data-diseno="medidores"] .fila { display: flex; flex-direction: column; align-items: center; gap: 0; position: relative; }
+    [data-diseno="medidores"] .medidor { display: block; width: var(--m); height: auto; }
+    .medidor * { stroke-width: 9; }
+    [data-diseno="medidores"] .fila .valor { order: 1; margin-top: calc(var(--m) * -.29); font-size: clamp(12px, calc(var(--m) * .21), 34px); line-height: 1.15; }
+    [data-diseno="medidores"] .encabezado { order: 2; font-size: clamp(10px, calc(var(--m) * .145), 15px); line-height: 1.35; }
+    [data-diseno="medidores"] :is(.detalle, .barra) { display: none; }
+    /* Con cuatro y alto suficiente, dos por fila y más grandes. */
+    @media (min-height: 122px) and (max-aspect-ratio: 3/1) { body[data-diseno="medidores"].cuatro { --m: min(calc((100vw - 48px) / 2), 62vh); display: grid; grid-template-columns: auto auto; align-content: space-evenly; } }
+
+    /* ——— Columnas: una cápsula alta por medida ——— */
+    [data-diseno="columnas"], body[data-diseno="columnas"].cuatro { flex-direction: row; justify-content: space-evenly; align-items: stretch; gap: 6px; padding: 10px 12px 8px; }
+    [data-diseno="columnas"] .fila { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; flex: 1; }
+    [data-diseno="columnas"] .valor { order: 1; font-size: 14px; white-space: nowrap; }
+    [data-diseno="columnas"] .barra { order: 2; position: relative; flex: 1; width: clamp(22px, 9vw, 48px); height: auto; min-height: 20px; border-radius: 11px; }
+    [data-diseno="columnas"] .barra i { position: absolute; inset: auto 0 0; width: auto; height: calc(var(--p) * 1%); min-height: 11px; border-radius: 11px; background: linear-gradient(180deg, color-mix(in srgb, var(--nivel) 82%, white), var(--nivel)); transition: height .5s, background .5s; }
+    [data-diseno="columnas"] .encabezado { order: 3; font-size: 12px; }
+    [data-diseno="columnas"] .detalle { display: none; }
+
+    /* ——— Anillos: un círculo por medida ——— */
+    [data-diseno="anillos"] { --m: min(64px, 70vh, calc(33vw - 14px)); }
+    [data-diseno="anillos"].cuatro { --m: min(64px, 70vh, calc(25vw - 12px)); }
+    [data-diseno="anillos"], body[data-diseno="anillos"].cuatro { flex-direction: row; justify-content: space-evenly; align-items: center; gap: 6px; padding: 8px 10px; }
     [data-diseno="anillos"] .fila { display: flex; flex-direction: column; align-items: center; position: relative; gap: 2px; min-width: 0; flex: 1; }
-    [data-diseno="anillos"] .fila[hidden] { display: none; }
-    [data-diseno="anillos"] .anillo { display: block; width: min(64px, 70vh); height: min(64px, 70vh); transform: rotate(-90deg); }
-    [data-diseno="anillos"] .anillo circle { fill: none; stroke-width: 5; }
-    [data-diseno="anillos"] .anillo .pista { stroke: var(--pista); }
-    [data-diseno="anillos"] .anillo .nivel { stroke: var(--bien); stroke-linecap: round; transition: stroke-dasharray .5s, stroke .5s; }
-    [data-diseno="anillos"] .medio .anillo .nivel { stroke: var(--medio); }
-    [data-diseno="anillos"] .alto .anillo .nivel { stroke: var(--alto); }
-    [data-diseno="anillos"] .valor { position: absolute; top: calc(min(64px, 70vh) / 2); transform: translateY(-50%); font-size: 13px; }
+    [data-diseno="anillos"] .anillo { display: block; width: var(--m); height: var(--m); transform: rotate(-90deg); }
+    .anillo * { stroke-width: 5; }
+    [data-diseno="anillos"] .fila .valor { position: absolute; top: calc(var(--m) / 2); transform: translateY(-50%); font-size: clamp(10px, calc(var(--m) * .21), 13px); white-space: nowrap; }
     [data-diseno="anillos"] .encabezado { order: 2; }
-    [data-diseno="anillos"] .detalle, [data-diseno="anillos"] .barra { display: none; }
+    [data-diseno="anillos"] :is(.detalle, .barra) { display: none; }
 
     /* ——— Gráfica: lo de los últimos 60 segundos ——— */
-    [data-diseno="grafica"] { gap: 6px; padding: 10px 12px; }
-    [data-diseno="grafica"] .fila { flex: 1; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+    [data-diseno="grafica"], body[data-diseno="grafica"].cuatro { gap: 5px; padding: 8px 12px; }
+    [data-diseno="grafica"] .fila { flex: 1; min-height: 0; grid-template-rows: auto minmax(0, 1fr); row-gap: 2px; }
     [data-diseno="grafica"] .barra { display: none; }
-    [data-diseno="grafica"] .grafica { display: block; grid-column: 1 / 4; width: 100%; height: 100%; min-height: 14px; }
-    .grafica polyline { fill: none; stroke: var(--bien); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-    .grafica polygon { fill: color-mix(in srgb, var(--bien) 18%, transparent); stroke: none; }
-    .medio .grafica polyline { stroke: var(--medio); } .medio .grafica polygon { fill: color-mix(in srgb, var(--medio) 18%, transparent); }
-    .alto .grafica polyline { stroke: var(--alto); } .alto .grafica polygon { fill: color-mix(in srgb, var(--alto) 18%, transparent); }
+    [data-diseno="grafica"] .grafica { display: block; grid-column: 1 / 4; width: 100%; height: 100%; min-height: 10px; }
 
     /* ——— Compacto: una sola línea ——— */
-    [data-diseno="compacto"] { flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 4px 14px; padding: 6px 10px; }
-    body[data-diseno="compacto"]:has(#temp:not([hidden])) { gap: 4px 12px; }
+    [data-diseno="compacto"], body[data-diseno="compacto"].cuatro { flex-flow: row wrap; align-items: center; align-content: center; justify-content: center; gap: 4px 12px; padding: 6px 10px; }
     [data-diseno="compacto"] .fila { display: flex; gap: 6px; align-items: baseline; }
-    [data-diseno="compacto"] .fila[hidden] { display: none; }
-    [data-diseno="compacto"] .detalle, [data-diseno="compacto"] .barra { display: none; }
+    [data-diseno="compacto"] :is(.detalle, .barra) { display: none; }
   </style>
 </head>
-<body>
+<body class="midiendo">
   <div class="fila" id="cpu"><span class="encabezado">CPU</span><span class="detalle">Procesador</span><span class="valor">—</span><div class="barra"><i></i></div></div>
   <div class="fila" id="ram"><span class="encabezado">RAM</span><span class="detalle">—</span><span class="valor">—</span><div class="barra"><i></i></div></div>
   <div class="fila" id="gpu" hidden><span class="encabezado">GPU</span><span class="detalle">—</span><span class="valor">—</span><div class="barra"><i></i></div></div>
@@ -61,10 +95,11 @@
     const historia = { cpu: [], ram: [], gpu: [], temp: [] };
     const SVG = 'http://www.w3.org/2000/svg';
 
-    // Cada fila lleva también su anillo y su gráfica; el diseño decide qué se ve.
+    // Cada fila lleva también su anillo, su medidor y su gráfica; el diseño decide qué se ve.
     for (const id of Object.keys(historia)) {
       const fila = document.getElementById(id);
-      fila.insertAdjacentHTML('afterbegin', '<svg class="anillo" viewBox="0 0 40 40" aria-hidden="true"><circle class="pista" cx="20" cy="20" r="16"/><circle class="nivel" cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="0 100"/></svg>');
+      fila.insertAdjacentHTML('afterbegin', '<svg class="anillo" viewBox="0 0 40 40" aria-hidden="true"><circle class="pista" cx="20" cy="20" r="16"/><circle class="nivel" cx="20" cy="20" r="16" pathLength="100"/></svg>'
+        + '<svg class="medidor" viewBox="0 0 100 56" aria-hidden="true"><path class="pista" d="M6 50A44 44 0 0 1 94 50"/><path class="nivel" pathLength="100" d="M6 50A44 44 0 0 1 94 50"/></svg>');
       const g = document.createElementNS(SVG, 'svg');
       g.setAttribute('class', 'grafica'); g.setAttribute('viewBox', `0 0 ${PUNTOS - 1} 100`); g.setAttribute('preserveAspectRatio', 'none');
       g.append(document.createElementNS(SVG, 'polygon'), document.createElementNS(SVG, 'polyline'));
@@ -79,8 +114,7 @@
       fila.className = 'fila' + (p >= limites[1] ? ' alto' : p >= limites[0] ? ' medio' : '');
       fila.querySelector('.detalle').textContent = detalle;
       fila.querySelector('.valor').textContent = valor;
-      fila.querySelector('.barra i').style.width = `${p}%`;
-      fila.querySelector('.anillo .nivel').setAttribute('stroke-dasharray', `${p} 100`);
+      fila.style.setProperty('--p', p);
       const serie = historia[id];
       serie.push(p);
       if (serie.length > PUNTOS) serie.shift();
@@ -92,6 +126,7 @@
 
     Escritorio.al('rendimiento', d => {
       document.getElementById('vacio').hidden = true;
+      document.body.classList.remove('midiendo');
       if (Number.isFinite(d.cpu)) pintar('cpu', d.cpu, 'Procesador', `${d.cpu} %`);
       if (d.ram) {
         const uso = (d.ram.usada / d.ram.total) * 100;
@@ -116,8 +151,9 @@
       } else {
         document.getElementById('temp').hidden = true;
       }
+      document.body.classList.toggle('cuatro', !document.getElementById('temp').hidden);
     });
-    Escritorio.diseno(['barras', 'anillos', 'grafica', 'compacto']);
+    Escritorio.diseno(['barras', 'mosaico', 'medidores', 'columnas', 'anillos', 'grafica', 'compacto']);
     Escritorio.pedir('rendimiento');
   </script>
 </body>

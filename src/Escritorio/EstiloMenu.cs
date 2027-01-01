@@ -1,6 +1,5 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
-using Microsoft.Win32;
 
 namespace Escritorio;
 
@@ -19,21 +18,22 @@ internal sealed class EstiloMenu : ToolStripProfessionalRenderer
 
     static readonly Font Letra = CrearLetra();
 
-    EstiloMenu(bool claro, Color? propio)
+    EstiloMenu(Paleta colores, bool claro, string? propio)
     {
-        fondo = ColorTranslator.FromHtml(claro ? "#ffffff" : "#111b2e");
-        encima = ColorTranslator.FromHtml(claro ? "#e8eef6" : "#1f2d48");
-        linea = ColorTranslator.FromHtml(claro ? "#e3e9f2" : "#22304a");
-        tinta = ColorTranslator.FromHtml(claro ? "#16233a" : "#d9e8ff");
-        tenue = ColorTranslator.FromHtml(claro ? "#8a97ab" : "#5f7597");
-        acento = propio ?? ColorTranslator.FromHtml(claro ? "#0b7fa8" : "#86e6ff");
+        fondo = ColorTranslator.FromHtml(colores.Panel);
+        encima = ColorTranslator.FromHtml(colores.Pista);
+        linea = ColorTranslator.FromHtml(claro ? colores.Pista : colores.Borde);
+        tinta = ColorTranslator.FromHtml(colores.Tinta);
+        tenue = Colores.Mezclar(ColorTranslator.FromHtml(colores.Tenue), fondo, 0.4);
+        acento = ColorTranslator.FromHtml(propio ?? colores.Acento);
         RoundedEdges = false;
     }
 
-    /// <summary>Viste el menú ya construido (y sus submenús) con el tema y el acento actuales.</summary>
-    public static void Aplicar(ContextMenuStrip menu, string tema, string? acento)
+    /// <summary>Viste el menú ya construido (y sus submenús) con el tema, el tono y el acento («#rrggbb») actuales.</summary>
+    public static void Aplicar(ContextMenuStrip menu, string tema, string tono, string? acento)
     {
-        var estilo = new EstiloMenu(EsClaro(tema), acento is null ? null : ColorTranslator.FromHtml(acento));
+        bool claro = Colores.EsClaro(tema);
+        var estilo = new EstiloMenu(Apariencia.PaletaDe(tono, claro), claro, acento);
         menu.Renderer = estilo;
         menu.Font = Letra;
         menu.BackColor = estilo.fondo;
@@ -60,9 +60,6 @@ internal sealed class EstiloMenu : ToolStripProfessionalRenderer
         if (sender is ToolStripDropDown { IsHandleCreated: true } menu)
             Win32.RedondearEsquinas(menu.Handle);
     }
-
-    static bool EsClaro(string tema) => tema == "claro"
-        || (tema == "auto" && Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1) is 1);
 
     static Font CrearLetra()
     {

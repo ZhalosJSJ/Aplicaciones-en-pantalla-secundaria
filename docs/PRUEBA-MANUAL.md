@@ -46,7 +46,7 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 2. Abra Discord (si lo usa): debe irse a la **izquierda**, ocupando todo el espacio que dejan los widgets, sin tapar la columna.
 3. **Escritorios → Solo widgets**: misma columna, pero Discord ya no se mueve al abrirse.
 4. **Escritorios → Libre**: cada widget vuelve a su lado (reloj arriba a la izquierda, etc.).
-5. En **Trabajo**, arrastre el reloj fuera de la columna: los demás deben cerrar el hueco. **Restablecer posiciones** lo devuelve a la columna.
+5. En **Trabajo**, arrastre el reloj fuera de la columna: los demás deben cerrar el hueco. Configuración → Avanzado → **Restablecer** lo devuelve a la columna.
 6. Abra `cmd` y ejecute `Escritorio.exe --escritorio widgets` (con la ruta completa del .exe): debe cambiar de escritorio sin abrir una segunda copia.
 
 ## 7. Organizar ventanas
@@ -78,7 +78,7 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 1. Sin nada sonando, el widget dice «Nada en reproducción» con los botones apagados.
 2. Reproduzca algo en Spotify: deben aparecer título, artista, álbum, carátula y la barra avanzando. Pausa, siguiente y anterior deben funcionar; clic en la barra salta a ese punto.
 3. Reproduzca un video de YouTube en el navegador con Spotify en pausa: debe aparecer un selector con las dos apps; elija cada una.
-4. Pulse ◐ cinco veces: tarjeta → vinilo (el disco gira) → mínimo → portada (carátula de fondo) → neón (ecualizador) → tarjeta. Cierre y abra la app: conserva el último.
+4. Pulse ◐ varias veces: pasa por los trece diseños y vuelve al primero (en «vinilo» el disco gira; en «neón» se mueve el ecualizador). Cierre y abra la app: conserva el último.
 5. Pulse 🔊: lista «General» y los programas con sonido, con ícono y medidor moviéndose. Baje el volumen de Chrome o Discord: debe cambiar solo ese programa (compárelo con el mezclador de Windows). Pruebe silenciar y volver a activar. Esc o ✕ cierra el panel.
    - **Memoria**: deje el panel abierto con música sonando una hora o más. En el Administrador de tareas (Rendimiento → Memoria), «Bloque paginado» y «Bloque no paginado» deben quedar estables (menos de 1–2 GB) y Escritorio debe usar poca CPU. Cambie la salida de sonido (por ejemplo, a auriculares Bluetooth) con el panel abierto: la lista debe seguir funcionando.
 6. En `config.json`, ponga `"opciones": { "diseno": "portada" }` al reproductor, con `"ancho": 300, "alto": 300`, y **Recargar**: debe abrir con ese diseño.
@@ -133,7 +133,7 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 3. **Widgets → Agregar o cambiar…** abre Configuración en Widgets; **Ventanas → Ver las reglas…**, en Ventanas (también si la ventana ya estaba abierta).
 4. Cambie algo y pulse **Descartar**: vuelve a lo guardado, también en los widgets.
 5. Avanzado → **Recargar**, **Restablecer** y abrir el registro. Widgets → **Elegir archivo…** con un widget propio.
-6. La letra es Figtree en widgets y configuración: la «g» y la «a» son simples y redondeadas.
+6. La letra es Figtree en la configuración (siempre) y en los widgets (salvo que elija otra): la «g» y la «a» son simples y redondeadas.
 
 ## 17. Calendario, portapapeles y memoria
 
@@ -142,6 +142,18 @@ Qué mirar: ¿aparecieron en la pantalla correcta? ¿Tienen el tamaño esperado 
 3. Copie un texto: aparece en la hoja marcada. Un clic en otro lo vuelve a copiar.
 4. Pase el ratón por el ícono de la bandeja: dice la memoria y los widgets abiertos.
 5. Rendimiento: la fila TEMP coincide con el programa de su tarjeta de video.
+
+## 18. Diseños y apariencia (0.14.0)
+
+1. Al instalar sobre la 0.13.0, los widgets siguen con su diseño, sus colores y su lugar. En los escritorios con columna (Trabajo, Juegos), ahora tienen todos el mismo ancho.
+2. Configuración → Widgets → abra cada uno: se ven sus diseños dibujados, no cuadros vacíos. Pulse varios: el widget de la pantalla cambia al instante, con su tamaño. **Descartar** lo devuelve todo.
+3. Configuración → Apariencia: pruebe cada tono y cada letra, en oscuro y en claro. También cambian la ventana de configuración (sus colores), su barra de título y el menú de la bandeja.
+4. Color de acento → «De Windows». Cambie el color en Windows (Personalización → Colores): los widgets lo siguen solos.
+5. **Todos sin fondo**: no debe quedar borde, sombra ni rectángulo alrededor de los widgets, y el texto se lee sobre su fondo de pantalla. Arrastre uno desde su borde superior: se puede agarrar igual.
+6. Esquinas «suaves» y «rectas»; tamaño 130 %; separación 0 y 40: se ven al instante y los widgets en columna no se montan.
+7. Arrastre un widget cerca de un borde y de otro widget: se pega y queda alineado. Con Ctrl presionado, se mueve libre. Pruébelo también pasando de una pantalla a otra, si tienen escalas distintas.
+8. Configuración → Escritorios → Trabajo → «Arriba» y luego «A la izquierda»: los widgets se acomodan así, y la regla de Discord llena lo que queda.
+9. Notas → «Pendientes»: agregue tres tareas seguidas con Enter y marque una. Cambie a «Simple»: se ven como texto, sin repetidas.
 
 ## Si algo falla
 

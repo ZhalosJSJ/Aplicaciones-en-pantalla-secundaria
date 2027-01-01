@@ -44,6 +44,20 @@
     .confirmar span { flex: 1; }
 
     .recorte .n { display: none; }
+    /* Poca altura: primero los textos. */
+    @media (max-height: 250px) { body { padding-block: 10px 8px; gap: 8px; } .pie { display: none; } }
+    @media (max-height: 190px) { header, .buscar { display: none; } }
+
+    /* ——— Tira: fichas una al lado de la otra; la rueda del ratón las pasa ——— */
+    [data-diseno="tira"] .lista { flex-direction: row; gap: 9px; overflow: auto hidden; padding: 2px 2px 8px; margin: 0 -2px; scroll-snap-type: x proximity; scroll-padding: 2px; }
+    [data-diseno="tira"] .recorte { flex: 0 0 clamp(128px, 54vw, 230px); display: flex; flex-direction: column; padding: 11px 13px 9px; border-radius: 13px; scroll-snap-align: start;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 94%, var(--alza)), var(--panel)); box-shadow: inset 0 1px 0 var(--luz), var(--sombra); }
+    [data-diseno="tira"] .recorte:hover { background: color-mix(in srgb, var(--acento) 10%, var(--panel)); }
+    [data-diseno="tira"] .recorte .texto { flex: 1; min-height: 0; display: block; font-size: 13px; line-height: 1.45; mask: linear-gradient(#000 calc(100% - 22px), transparent); }
+    [data-diseno="tira"] .recorte .cuando { margin-top: 4px; }
+    [data-diseno="tira"] .vacio { margin: auto; }
+    @media (max-height: 250px) { [data-diseno="tira"] :is(header, .buscar, .pie) { display: none; } body[data-diseno="tira"] { padding: 10px 12px 6px; gap: 8px; } }
+    @media (max-height: 130px) { [data-diseno="tira"] .recorte .cuando { display: none; } body[data-diseno="tira"] { padding-top: 7px; gap: 5px; } }
 
     /* ——— Compacto: una línea numerada por texto, sin pie ——— */
     [data-diseno="compacto"] { padding: 8px 8px 6px; gap: 6px; }
@@ -72,8 +86,7 @@
     [data-diseno="codigo"] .hoja, [data-diseno="codigo"] .buscar, [data-diseno="codigo"] .pie { font-family: var(--fuente-mono); border-radius: 4px; }
     [data-diseno="codigo"] .lista { gap: 6px; }
     [data-diseno="codigo"] .recorte { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; padding: 6px 24px 6px 0; border-radius: 5px;
-      background: color-mix(in srgb, #000 38%, var(--panel)); border: 1px solid var(--borde); }
-    [data-tema="claro"] [data-diseno="codigo"] .recorte { background: color-mix(in srgb, #000 5%, var(--panel)); }
+      background: light-dark(color-mix(in srgb, #000 5%, var(--panel)), color-mix(in srgb, #000 38%, var(--panel))); border: 1px solid var(--borde); }
     [data-diseno="codigo"] .recorte:hover { border-color: var(--acento); }
     [data-diseno="codigo"] .recorte .n { display: block; grid-row: span 2; padding: 0 7px 0 9px; border-right: 1px solid var(--borde); color: var(--acento); font-size: 11px; opacity: .8; }
     [data-diseno="codigo"] .recorte .texto { font-size: 11.5px; line-height: 1.45; -webkit-line-clamp: 6; }
@@ -159,7 +172,9 @@
       const mas = Object.assign(document.createElement('button'), { className: 'mas', textContent: '+', title: 'Nueva hoja' });
       mas.onclick = () => enviar('nueva', { nombre: 'Hoja' });
       cont.append(mas);
-      cont.querySelector('.hoja.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      // No con scrollIntoView: en la galería de la configuración movería también esa página.
+      const elegida = cont.querySelector('.hoja.on');
+      if (elegida) cont.scrollLeft = Math.max(0, elegida.offsetLeft + elegida.offsetWidth - cont.offsetLeft - cont.clientWidth);
     }
 
     function pintarLista() {
@@ -193,6 +208,11 @@
       $('vaciar').disabled = !hoja.elementos.length;
     }
     $('buscar').addEventListener('input', pintarLista);
+    $('lista').addEventListener('wheel', e => {
+      if (document.body.dataset.diseno !== 'tira' || e.deltaX || e.ctrlKey) return;
+      $('lista').scrollLeft += e.deltaY;
+      e.preventDefault();
+    }, { passive: false });
     $('vaciar').onclick = () => {
       const hoja = activa();
       if (hoja) confirmar(`¿Vaciar la hoja «${hoja.nombre}»?`, () => enviar('vaciar', { hoja: hoja.id }));
@@ -207,7 +227,7 @@
     });
     $('titulo').textContent = Escritorio.opcion('titulo', '') || 'Portapapeles';
     Escritorio.al('apariencia', d => { $('titulo').textContent = (d.titulo || '').trim() || 'Portapapeles'; });
-    Escritorio.diseno(['lista', 'compacto', 'tarjetas', 'codigo']);
+    Escritorio.diseno(['lista', 'tira', 'compacto', 'tarjetas', 'codigo']);
     pintar();
     Escritorio.pedir('portapapeles');
   </script>

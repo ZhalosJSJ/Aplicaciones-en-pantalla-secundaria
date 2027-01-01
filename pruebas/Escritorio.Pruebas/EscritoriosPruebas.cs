@@ -67,7 +67,7 @@ public class EscritoriosPruebas
         Assert.Equal(Trabajo.Abajo - M, asistente.Abajo);
         Assert.Equal(480, asistente.Ancho);
         // La columna es tan ancha como el más ancho.
-        Assert.Equal(new Rect(Trabajo.Derecha - M - 480, Trabajo.Y, 480, Trabajo.Alto), pila.Columna);
+        Assert.Equal(new Rect(Trabajo.Derecha - M - 480, Trabajo.Y, 480, Trabajo.Alto), pila.Franja);
     }
 
     [Fact]
@@ -83,8 +83,8 @@ public class EscritoriosPruebas
     {
         var pila = Geometria.Apilar(Trabajo, [], "derecha", M);
         Assert.Empty(pila.Posiciones);
-        Assert.Null(pila.Columna);
-        Assert.Equal(Trabajo, Geometria.ZonaLibre(Trabajo, pila.Columna, "derecha", M));
+        Assert.Null(pila.Franja);
+        Assert.Equal(Trabajo, Geometria.ZonaLibre(Trabajo, pila.Franja, "derecha", M));
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public class EscritoriosPruebas
     {
         // El caso del ejemplo: widgets apilados a la derecha y Discord ocupando el resto.
         var pila = Geometria.Apilar(Trabajo, [new("asistente", 480, 0)], "derecha", M);
-        var libre = Geometria.ZonaLibre(Trabajo, pila.Columna, "derecha", M);
+        var libre = Geometria.ZonaLibre(Trabajo, pila.Franja, "derecha", M);
         var regla = new Regla { Programa = "Discord.exe", Lado = "izquierda", Ancho = Medida.Porcentaje(100), Alto = Medida.Porcentaje(100) };
         var destino = Reglas.Destino(regla, libre, new Rect(0, 0, 800, 600));
         Assert.Equal(libre, destino);

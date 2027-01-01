@@ -34,13 +34,37 @@ public sealed class Config
     [JsonPropertyName("tema")]
     public string Tema { get; set; } = "oscuro";
 
-    /// <summary>Color de acento de los widgets («#ff4d6d»); si falta, el del tema.</summary>
+    /// <summary>Familia de colores del fondo: «azul» (por defecto), «grafito», «puro», «bosque», «ciruela» o «cacao».</summary>
+    [JsonPropertyName("tono")]
+    public string Tono { get; set; } = "azul";
+
+    /// <summary>Color de acento de los widgets («#ff4d6d») o «windows» (el elegido en Windows); si falta, el del tono.</summary>
     [JsonPropertyName("acento")]
     public string? Acento { get; set; }
+
+    /// <summary>Letra de los widgets incluidos: «figtree» (por defecto), «redonda», «serif», «estrecha», «mono» o «windows».</summary>
+    [JsonPropertyName("letra")]
+    public string Letra { get; set; } = "figtree";
 
     /// <summary>Efecto de las ventanas de los widgets incluidos: «ninguno», «acrilico» (vidrio esmerilado) o «desenfoque».</summary>
     [JsonPropertyName("efecto")]
     public string Efecto { get; set; } = "ninguno";
+
+    /// <summary>Esquinas de los widgets: «redondeadas» (por defecto), «suaves» o «rectas».</summary>
+    [JsonPropertyName("esquinas")]
+    public string Esquinas { get; set; } = "redondeadas";
+
+    /// <summary>Tamaño general en porcentaje (70 a 200): agranda o achica todos los widgets, con su contenido.</summary>
+    [JsonPropertyName("tamano")]
+    public int Tamano { get; set; } = 100;
+
+    /// <summary>Espacio entre los widgets y con el borde de la pantalla, en píxeles al 100 % (0 a 60).</summary>
+    [JsonPropertyName("separacion")]
+    public int Separacion { get; set; } = Geometria.Margen;
+
+    /// <summary>Al mover un widget, se pega a los bordes de la pantalla y a los otros widgets (Ctrl lo suelta).</summary>
+    [JsonPropertyName("iman")]
+    public bool Iman { get; set; } = true;
 
     [JsonPropertyName("actualizaciones")]
     public AjustesActualizaciones Actualizaciones { get; set; } = new();
@@ -189,9 +213,38 @@ public sealed class Config
     public string TemaDe(Escritorio? escritorio) =>
         string.IsNullOrWhiteSpace(escritorio?.Tema) ? Tema : escritorio!.Tema!;
 
-    /// <summary>El acento que ven los widgets en un escritorio: el suyo, el general o ninguno (el del tema).</summary>
+    /// <summary>El tono que ven los widgets en un escritorio: el suyo, o el general.</summary>
+    public string TonoDe(Escritorio? escritorio) =>
+        Apariencia.Tono(string.IsNullOrWhiteSpace(escritorio?.Tono) ? Tono : escritorio!.Tono);
+
+    /// <summary>El acento que ven los widgets en un escritorio: el suyo, el general o ninguno (el del tono).</summary>
     public string? AcentoDe(Escritorio? escritorio) =>
         Apariencia.Acento(escritorio?.Acento) ?? Apariencia.Acento(Acento);
+
+    /// <summary>Cómo se ve un widget en un escritorio, con todo resuelto.</summary>
+    /// <remarks>La ventana de configuración lleva los colores, pero no la letra ni el tamaño general: siempre se tiene que poder leer.</remarks>
+    public Aspecto AspectoDe(AjustesWidget ajustes, Escritorio? escritorio) => new()
+    {
+        Tema = ajustes.Opciones?.GetValueOrDefault("tema") ?? TemaDe(escritorio),
+        Tono = TonoDe(escritorio),
+        Letra = Apariencia.Letra(ajustes.Integrado == "ajustes" ? null : Letra),
+        Acento = AcentoDe(escritorio),
+        Efecto = Apariencia.Efecto(Efecto),
+        Opacidad = Apariencia.Opacidad(ajustes.Opacidad),
+        Zoom = Apariencia.ConTamano(Apariencia.Zoom(ajustes.Zoom), ajustes.Integrado == "ajustes" ? 100 : Tamano),
+        Esquinas = Apariencia.Esquinas(Esquinas),
+        Diseno = Apariencia.Diseno(ajustes.Integrado, ajustes.Opciones?.GetValueOrDefault("diseno")),
+        Titulo = ajustes.Titulo,
+    };
+
+    /// <summary>
+    /// Si esta configuración le da a un escritorio otra forma de acomodar los widgets: lo que se había movido a
+    /// mano en él ya no cuenta (un widget movido a mano no se apila, y parecería que el cambio no hizo nada).
+    /// </summary>
+    public bool AcomodaDeNuevo(string? escritorio, Config anterior) =>
+        escritorio is not null
+        && Escritorios.GetValueOrDefault(escritorio)?.Apilar is { } lado
+        && lado != anterior.Escritorios.GetValueOrDefault(escritorio)?.Apilar;
 
     /// <summary>
     /// Pone al día una configuración de una versión anterior: agrega los widgets incluidos que no
@@ -344,9 +397,12 @@ public sealed class AjustesWidget
 
     /// <summary>Sin marco, fuera de la barra de tareas y detrás de las demás ventanas.</summary>
     [JsonPropertyName("fijo")] public bool Fijo { get; set; } = true;
-    [JsonPropertyName("fondo")] public string Fondo { get; set; } = "#0b1220";
+    [JsonPropertyName("fondo")] public string Fondo { get; set; } = FondoDeFabrica;
 
-    /// <summary>Opacidad del fondo (0.2 a 1; el contenido queda nítido). Solo en los widgets incluidos.</summary>
+    /// <summary>Sin cambiar, los widgets incluidos usan en su lugar el fondo de su tono.</summary>
+    public const string FondoDeFabrica = "#0b1220";
+
+    /// <summary>Opacidad del fondo (0.2 a 1; el contenido queda nítido), o 0: sin fondo. Solo en los widgets incluidos.</summary>
     [JsonPropertyName("opacidad")] public double Opacidad { get; set; } = 1;
 
     /// <summary>Tamaño del contenido en porcentaje (50 a 200): agranda o achica el texto y lo demás.</summary>
@@ -364,8 +420,14 @@ public sealed class Escritorio
     [JsonPropertyName("pantalla"), JsonConverter(typeof(TextoFlexible))]
     public string? Pantalla { get; set; }
 
-    /// <summary>«derecha» o «izquierda»: los widgets se apilan en una columna de ese lado, en orden.</summary>
+    /// <summary>
+    /// Los widgets se acomodan en orden: en columna («derecha» o «izquierda») o en fila («arriba» o «abajo»).
+    /// Si falta, cada uno queda en su lugar.
+    /// </summary>
     [JsonPropertyName("apilar")] public string? Apilar { get; set; }
+
+    /// <summary>Al acomodarlos: todos del mismo ancho en una columna, o del mismo alto en una fila.</summary>
+    [JsonPropertyName("parejos")] public bool Parejos { get; set; } = true;
 
     /// <summary>Qué widgets se ven (true, false o ajustes de posición). Si falta, todos.</summary>
     [JsonPropertyName("widgets")] public Dictionary<string, WidgetEnEscritorio>? Widgets { get; set; }
@@ -385,7 +447,10 @@ public sealed class Escritorio
     /// <summary>Tema de los widgets en este escritorio («oscuro», «claro», «auto»); si falta, el general.</summary>
     [JsonPropertyName("tema")] public string? Tema { get; set; }
 
-    /// <summary>Color de acento en este escritorio («#ff4d6d»); si falta, el general.</summary>
+    /// <summary>Familia de colores en este escritorio («grafito»…); si falta, la general.</summary>
+    [JsonPropertyName("tono")] public string? Tono { get; set; }
+
+    /// <summary>Color de acento en este escritorio («#ff4d6d» o «windows»); si falta, el general.</summary>
     [JsonPropertyName("acento")] public string? Acento { get; set; }
 
     /// <summary>Franjas en las que la app cambia sola a este escritorio.</summary>
