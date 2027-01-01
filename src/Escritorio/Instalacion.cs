@@ -115,7 +115,7 @@ internal static class Instalacion
         }
         catch (Exception error)
         {
-            Registro.Error("No se pudo actualizar la copia instalada", error);
+            Registro.Error($"No se pudo actualizar la copia instalada (otra copia abierta: {HayOtraCopia()})", error);
             MessageBox.Show(
                 $"No se pudo reemplazar la versión instalada:\n\n{error.Message}\n\nCierre Escritorio desde la bandeja y vuelva a abrir este archivo.",
                 Nombre, MessageBoxButtons.OK, MessageBoxIcon.Warning);
