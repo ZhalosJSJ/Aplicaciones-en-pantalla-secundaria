@@ -23,13 +23,13 @@
     [data-diseno="mosaico"] { display: flex; flex-direction: column; padding: 12px; }
     [data-diseno="mosaico"] header { margin: 0 4px 8px; }
     [data-diseno="mosaico"] ul { flex: 1; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); grid-auto-rows: minmax(64px, 1fr); gap: 8px; }
-    [data-diseno="mosaico"] li { position: relative; overflow: hidden; grid-template: "icono valor" auto "nombre nombre" 1fr / 22px minmax(0, 1fr); padding: 10px 12px; gap: 0 8px; font-size: 13px;
+    [data-diseno="mosaico"] li { container-type: inline-size; position: relative; overflow: hidden; grid-template: "icono valor" auto "nombre nombre" 1fr / 22px minmax(0, 1fr); padding: 10px 12px; gap: 0 8px; font-size: 13px;
       background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 94%, var(--alza)), var(--panel)); border-radius: var(--radio); box-shadow: inset 0 1px 0 var(--luz), var(--sombra); }
     [data-diseno="mosaico"] li .barra { grid-area: auto; position: absolute; inset: 0; height: auto; border-radius: 0; background: none; box-shadow: none; }
     [data-diseno="mosaico"] li .barra i { position: absolute; inset: auto 0 0; width: auto; height: calc(var(--p) * 1%); border-radius: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--nivel) 36%, transparent), color-mix(in srgb, var(--nivel) 16%, transparent)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--nivel) 50%, transparent); transition: height .5s; }
     [data-diseno="mosaico"] li > :not(.barra) { position: relative; z-index: 1; }
     [data-diseno="mosaico"] li > svg:first-child { grid-area: icono; color: var(--tinta); }
-    [data-diseno="mosaico"] li .valor { grid-area: valor; justify-self: end; font-size: clamp(15px, 6.4vw, 19px); white-space: nowrap; color: var(--tinta); }
+    [data-diseno="mosaico"] li .valor { grid-area: valor; justify-self: end; font-size: clamp(13px, 14.5cqi, 19px); white-space: nowrap; color: var(--tinta); }
     [data-diseno="mosaico"] li .nombre { grid-area: nombre; align-self: end; max-width: 100%; color: var(--tenue); }
 
     /* ——— Columnas: una cápsula alta por aparato ——— */

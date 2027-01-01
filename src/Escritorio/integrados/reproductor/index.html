@@ -231,7 +231,7 @@
       }
       [data-diseno="cristal"] { --chica: clamp(34px, calc(100vh - 88px), 84px); .reproductor { margin: 6px; } }
       [data-diseno="casete"] { .eq { display: none; } .reproductor { margin: 4px; padding: 6px 10px; gap: 5px; } #alternar { width: 32px; height: 32px; } }
-      body :is(.fuente, .album) { display: none; }
+      body:not([data-diseno="lateral"], [data-diseno="foto"], [data-diseno="cartel"]) :is(.fuente, .album) { display: none; }
     }
     /* Sin alto para la carátula, «columna» queda en los datos y los botones. */
     @media (max-height: 200px) {
