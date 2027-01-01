@@ -107,7 +107,8 @@ internal static class Instalacion
         try
         {
             CerrarOtrasCopias();
-            CopiarConReintentos(Actual, Exe);
+            if (Archivos.Reemplazar(Actual, Exe))
+                Registro.Info("La copia instalada seguía bloqueada; se apartó para poner la nueva");
             LimpiarCarpeta();
             Registrar();
             Registro.Info($"Actualizado de {instalada?.ToString() ?? "una versión anterior"} a {Version}");
@@ -196,47 +197,6 @@ internal static class Instalacion
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            return false;
-        }
-    }
-
-    static void CopiarConReintentos(string origen, string destino)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(destino)!);
-        // Recién cerrada, la copia anterior puede seguir bloqueada un rato (o la revisa el antivirus).
-        for (int intento = 1; ; intento++)
-        {
-            try
-            {
-                File.Copy(origen, destino, overwrite: true);
-                return;
-            }
-            catch (IOException) when (intento < 10)
-            {
-                Thread.Sleep(300);
-            }
-            catch (IOException) when (ApartarBloqueado(destino))
-            {
-                // Windows deja renombrar un .exe en uso aunque no deje escribirlo: el nombre queda libre.
-                File.Copy(origen, destino, overwrite: true);
-                return;
-            }
-        }
-    }
-
-    /// <summary>Renombra el .exe bloqueado a «.viejo» para poder copiar el nuevo; LimpiarCarpeta lo borra después.</summary>
-    static bool ApartarBloqueado(string ruta)
-    {
-        string apartado = Path.ChangeExtension(ruta, $".viejo-{Environment.ProcessId}");
-        try
-        {
-            File.Move(ruta, apartado);
-            Registro.Info($"La copia instalada seguía bloqueada; se apartó como {Path.GetFileName(apartado)}");
-            return true;
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-            Registro.Error("No se pudo apartar la copia instalada bloqueada", error);
             return false;
         }
     }

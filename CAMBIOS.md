@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.14.1
+
+**Versión de prueba**, igual que la 0.14.0, con un arreglo:
+
+- **Actualizar:** ya no falla con «Access to the path … is denied» cuando la versión anterior tarda en cerrarse.
+
+Lo nuevo de la 0.14 (veinte diseños, galería, tonos, letras y más) está en las [notas de la 0.14.0](https://github.com/ZhalosJSJ/Aplicaciones-en-pantalla-secundaria/releases/tag/v0.14.0).
+
 ## 0.14.0
 
 **Versión de prueba.** Ya se puede usar e instalar, pero faltan comprobaciones en Windows; la definitiva saldrá con un número mayor.

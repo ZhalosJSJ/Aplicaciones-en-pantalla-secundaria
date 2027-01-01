@@ -13,6 +13,7 @@
     <Compile Include="../../src/Escritorio/Config.cs" Link="App/Config.cs" />
     <Compile Include="../../src/Escritorio/Medios.cs" Link="App/Medios.cs" />
     <Compile Include="../../src/Escritorio/Versiones.cs" Link="App/Versiones.cs" />
+    <Compile Include="../../src/Escritorio/Archivos.cs" Link="App/Archivos.cs" />
     <Compile Include="../../src/Escritorio/Teclas.cs" Link="App/Teclas.cs" />
     <Compile Include="../../src/Escritorio/Navegadores.cs" Link="App/Navegadores.cs" />
     <Compile Include="../../src/Escritorio/Carpetas.cs" Link="App/Carpetas.cs" />
