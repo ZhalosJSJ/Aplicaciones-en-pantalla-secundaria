@@ -2,6 +2,8 @@
 
 ## 0.14.0
 
+**Versión de prueba.** Ya se puede usar e instalar, pero faltan comprobaciones en Windows; la definitiva saldrá con un número mayor.
+
 Veinte diseños nuevos, una galería para elegirlos viéndolos y más opciones para que los widgets se vean bien en la pantalla. Lo que ya tenía queda como estaba, salvo que los widgets en columna ahora tienen el mismo ancho (ver «Acomodar»).
 
 ### Diseños nuevos
